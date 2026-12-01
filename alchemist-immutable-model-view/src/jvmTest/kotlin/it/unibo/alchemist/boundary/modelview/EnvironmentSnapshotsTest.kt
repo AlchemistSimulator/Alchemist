@@ -9,42 +9,15 @@
 
 package it.unibo.alchemist.boundary.modelview
 
-import it.unibo.alchemist.boundary.kotlindsl.environment
-import it.unibo.alchemist.boundary.kotlindsl.simulation2D
 import it.unibo.alchemist.boundary.modelview.EnvironmentSnapshots.snapshot
-import it.unibo.alchemist.model.Environment
-import it.unibo.alchemist.model.SupportedIncarnations
-import it.unibo.alchemist.model.deployments.point
-import it.unibo.alchemist.model.networks.connectWithinDistance
-import it.unibo.alchemist.model.positions.Euclidean2DPosition
-import it.unibo.alchemist.model.reactions.genericReaction
-import it.unibo.alchemist.model.timedistributions.DiracComb
-import it.unibo.alchemist.test.environmentTestReaction
+import it.unibo.alchemist.boundary.modelview.util.Scenarios
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class EnvironmentSnapshotsTest {
-    private val environment: Environment<Any, Euclidean2DPosition> =
-        simulation2D(SupportedIncarnations.get<Any, Euclidean2DPosition>("protelis").orElseThrow()) {
-            environment {
-                networkModel(connectWithinDistance(1.5))
-                globalProgram(DiracComb(2.0), environmentTestReaction(DiracComb(2.0)))
-                deployments {
-                    listOf(0.0 to 0.0, 1.0 to 0.0, 5.0 to 5.0).forEachIndexed { index, (x, y) ->
-                        deploy(point(x, y)) {
-                            if (index == 0) {
-                                contents { "x"(3.0) }
-                            }
-                            withTimeDistribution(DiracComb<Any>(1.0)) {
-                                program(genericReaction())
-                            }
-                        }
-                    }
-                }
-            }
-        }.getDefault<Any, Euclidean2DPosition>().environment
+    private val environment = Scenarios.threeNodes()
 
     private val ids = environment.nodes.current.map { it.id }
 

@@ -166,7 +166,9 @@ Five layers, each depending only on those above it:
 - [x] **Time distributions describe themselves.** Only `DiracComb` overrides `toString`; the others print `Class@hash`, which is what a reaction's time distribution shows. Give each one a `toString` with its parameters, and `SAPEREExponentialTime` its rate equation, which today only `SAPERENodeReaction.schedulingAsString` (protected) shows.
 - [x] **Complete types, partial instances.** A snapshot holds only what its consumer asked for: GraphQL, the selection set of the query; the UI, the selected nodes and the values its effects need (Phase 3). Whatever was not asked is absent, never empty, so absent and empty stay distinct. Node values, environment reactions, links, and each part of a node's details (contents, reactions, properties, through `NodeDetailsRequest`) are `null` unless asked for; positions are always sent. ProtoBuf reads an empty collection back as `null`, so only JSON keeps the two apart.
 - [x] **Snapshot builder** (JVM): builds a snapshot from an `Environment` and a `SnapshotRequest` (values, detailed nodes, link limit, value limits), on the simulation thread, in one go, so that every part refers to the same step. Links are a stable sample, the lowest XXH32 scores; composeui's own sampling (`EdgeSnapshot`, `EdgeKey`) goes when the UI moves to snapshots.
-- [ ] **Freshness and cost.** Latest snapshot wins (conflated `StateFlow`): a slow consumer skips snapshots, but never shows an old one; the last one after pause or termination is always sent. Over the network, node data may go as changes against the last snapshot received, keyed by node id, with a full snapshot on (re)connection.
+- [ ] **Freshness and cost.**
+  - [x] Latest snapshot wins (conflated `StateFlow`): a slow consumer skips snapshots, but never shows an old one; the last one after pause or termination is always sent. `SnapshotMonitor` publishes once initialized, at the steps its consumer marks as due, when the request changes, on `refresh()` (called after pausing), and at the end.
+  - [ ] Over the network (Phase 4), node data may go as changes against the last snapshot received, keyed by node id, with a full snapshot on (re)connection.
 
 ### Layer 5: the UI on layer 2
 
@@ -174,7 +176,7 @@ Five layers, each depending only on those above it:
   - `LocalSession` (JVM): in memory, wrapping the current `EngineUiCallbacks` logic and the snapshot builder.
   - `RemoteSession` (common): through a service, in Phase 4.
 - [ ] **Environment inspector.** Show the environment's reactions, read-only, like those of a node: in an inspector panel opened when no node is selected, or from a control in the bottom bar. The snapshot carries them only while the panel is open.
-- [ ] The engine monitor and the demo produce snapshots; the view reads them, and `ViewportScene` keeps only UI state (selection, camera, dialogs, link visibility).
+- [ ] The engine monitor and the demo produce snapshots; the view reads them, and `ViewportScene` keeps only UI state (selection, camera, dialogs, link visibility). Through `SnapshotMonitor`, which also fixes a stale scene: today a jump or Step refreshes time and step, but the nodes only if the step where it paused was due for a frame.
 - [ ] **Projection abstraction**: `WorldProjection` with an identity/Euclidean implementation now and Web Mercator in Phase 5. Camera, hit-testing, selection and drag must work through it.
 - [ ] Move the demo controller onto a `FakeSession` so the browser demo exercises the same code paths.
 

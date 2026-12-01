@@ -24,6 +24,7 @@ kotlin {
         }
         jvmMain {
             dependencies {
+                api(libs.kotlin.coroutines.core)
                 implementation(libs.noncrypto.hash)
             }
         }

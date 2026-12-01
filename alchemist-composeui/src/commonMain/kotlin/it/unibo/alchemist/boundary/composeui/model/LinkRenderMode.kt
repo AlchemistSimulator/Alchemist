@@ -18,7 +18,4 @@ internal enum class LinkRenderMode {
 
     /** Only a sample of the links is drawn. */
     SAMPLED,
-
-    /** Too many links: none is drawn. */
-    HIDDEN,
 }

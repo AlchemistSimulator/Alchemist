@@ -9,14 +9,14 @@
 
 package it.unibo.alchemist.boundary.composeui.demo
 
-import it.unibo.alchemist.boundary.composeui.model.callbacks.AlchemistUiCallbacks
 import it.unibo.alchemist.boundary.composeui.model.pacing.PacingMode
+import it.unibo.alchemist.boundary.composeui.session.SimulationSession
 import it.unibo.alchemist.boundary.composeui.view.state.ComposeUiStateStore
 
 /**
  * The speed limit of the demo scene, which only records it.
  */
-internal class DemoPace(private val store: ComposeUiStateStore) : AlchemistUiCallbacks.Pace {
+internal class DemoPace(private val store: ComposeUiStateStore) : SimulationSession.Pace {
     override suspend fun setMode(mode: PacingMode) = store.update {
         it.copy(controls = it.controls.withPacingMode(mode))
     }

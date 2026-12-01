@@ -14,7 +14,9 @@ import it.unibo.alchemist.model.positions.Euclidean2DPosition
 import it.unibo.alchemist.test.startSimulation
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlinx.coroutines.runBlocking
 
 class SnapshotMonitorTest {
     private val simulation = Scenarios.threeNodes().simulation
@@ -51,6 +53,18 @@ class SnapshotMonitorTest {
         simulation.startSimulation(steps = 1)
         monitor.request = SnapshotRequest(values = setOf("x"))
         assertTrue(monitor.hasValues)
+    }
+
+    @Test
+    fun `a refresh completes with a snapshot taken after it, or with none before the start`() {
+        val monitor = monitor { _, _ -> false }
+        val early = monitor.refresh()
+        assertTrue(early.isCompleted)
+        assertNull(runBlocking { early.await() })
+        simulation.startSimulation(steps = 1)
+        val refreshed = monitor.refresh()
+        assertTrue(refreshed.isCompleted)
+        assertEquals(monitor.snapshots.value, runBlocking { refreshed.await() })
     }
 
     private fun monitor(isDue: (Double, Long) -> Boolean) =

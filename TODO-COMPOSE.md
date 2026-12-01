@@ -172,13 +172,14 @@ Five layers, each depending only on those above it:
 
 ### Layer 5: the UI on layer 2
 
-- [ ] **Session abstraction** in `commonMain`: a `SimulationSession` with `snapshots: StateFlow<…>`, what to include (selection, effect requirements), commands (play, pause, step, go to time/step, move/clone/delete nodes, set concentrations, set pacing), and the active effect configuration.
-  - `LocalSession` (JVM): in memory, wrapping the current `EngineUiCallbacks` logic and the snapshot builder.
+- [x] **Session abstraction** in `commonMain`: a `SimulationSession` with `snapshots: StateFlow<…>`, what to include (selection, effect requirements), commands (play, pause, step, go to time/step, move/clone/delete nodes, set concentrations, set pacing), and the active effect configuration (Phase 3). The UI derives its `SnapshotRequest` from the selection and the links toggle, and folds each snapshot into its state (`ComposeUiController.sync`). Dialogs and the pace still go to the UI store: `RemoteSession` will need them as results or state of their own.
+  - [x] `LocalSession` (JVM): in memory, on the engine commands and a `SnapshotMonitor`, fed by `ComposeMonitor` at the steps its frame schedule picks.
   - `RemoteSession` (common): through a service, in Phase 4.
 - [ ] **Environment inspector.** Show the environment's reactions, read-only, like those of a node: in an inspector panel opened when no node is selected, or from a control in the bottom bar. The snapshot carries them only while the panel is open.
-- [ ] The engine monitor and the demo produce snapshots; the view reads them, and `ViewportScene` keeps only UI state (selection, camera, dialogs, link visibility). Through `SnapshotMonitor`, which also fixes a stale scene: today a jump or Step refreshes time and step, but the nodes only if the step where it paused was due for a frame.
+- [x] The engine monitor and the demo produce snapshots; the view reads them. Commands wait for a fresh snapshot, so a jump or Step shows the nodes where it paused. composeui's own link sampling (`EdgeSnapshot`, `EdgeKey`) and adapters are gone; the inspector shows the node properties.
+- [ ] `ViewportScene` keeps only UI state (selection, camera, dialogs, link visibility): it still holds the nodes and links of the last snapshot, converted.
 - [ ] **Projection abstraction**: `WorldProjection` with an identity/Euclidean implementation now and Web Mercator in Phase 5. Camera, hit-testing, selection and drag must work through it.
-- [ ] Move the demo controller onto a `FakeSession` so the browser demo exercises the same code paths.
+- [x] Move the demo controller onto a `FakeSession` so the browser demo exercises the same code paths: `DemoSession` keeps a full snapshot, and publishes what the request asks for.
 
 ---
 
@@ -231,6 +232,7 @@ Five layers, each depending only on those above it:
   - It works on headless machines; print the URL at startup.
 - [ ] **Bundle packaging.** Copy the `wasmJsBrowserDistribution` output into the JVM jar's resources at build time, so `alchemist run sim.yml` with `mode: browser` needs nothing else.
 - [ ] **`RemoteSession`** (common, Apollo client): snapshots through the subscription, commands through mutations.
+- [ ] **Remove the demo** once `RemoteSession` works: drop `DemoSession` and the rest of `demo/` from `commonMain`, so the browser connects to a simulation or says that none is attached, and move a small fake session into `commonTest` for the tests that drive the UI loop without an engine.
   - reconnect handling;
   - snapshots throttled to the FPS the client asks for;
   - effect configuration changes sent to the server, so it extracts the right data.

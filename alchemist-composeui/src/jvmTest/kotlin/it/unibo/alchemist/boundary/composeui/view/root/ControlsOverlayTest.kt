@@ -38,7 +38,7 @@ import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.v2.runComposeUiTest
 import it.unibo.alchemist.boundary.composeui.model.AlchemistUiState
 import it.unibo.alchemist.boundary.composeui.model.SimulationControlsState
-import it.unibo.alchemist.boundary.composeui.model.callbacks.NoOpUiCallbacks
+import it.unibo.alchemist.boundary.composeui.session.NoOpSession
 import it.unibo.alchemist.boundary.composeui.view.state.ComposeUiController
 import it.unibo.alchemist.boundary.composeui.view.state.ComposeUiStateStore
 import it.unibo.alchemist.boundary.composeui.view.viewport.LocalViewportFocus
@@ -122,7 +122,7 @@ class ControlsOverlayTest {
                         controls = SimulationControlsState(),
                         nodeCount = 0,
                         showLinks = false,
-                        controller = ComposeUiController(ComposeUiStateStore(AlchemistUiState()), NoOpUiCallbacks),
+                        controller = ComposeUiController(ComposeUiStateStore(AlchemistUiState()), NoOpSession),
                         dockVisible = true,
                         onToggleDock = {},
                         helpVisible = false,

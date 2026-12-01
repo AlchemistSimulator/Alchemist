@@ -10,7 +10,6 @@
 package it.unibo.alchemist.boundary.composeui.model
 
 import androidx.compose.runtime.Immutable
-import it.unibo.alchemist.boundary.composeui.util.DisplayValues.typeName
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
 
@@ -34,13 +33,13 @@ internal data class ValueEditorState(val molecule: String, val values: Immutable
         ?.map(NodeValue::value)
         ?.distinct()
         ?.singleOrNull()
-        ?.toString()
+        ?.text
         .orEmpty()
 
     /** The type of the values, and in how many nodes the molecule is missing. */
     val typeText: String = run {
         val held = values.filter(NodeValue::holds)
-        val types = held.map { it.value.typeName() }.distinct().joinToString(", ")
+        val types = held.mapNotNull(NodeValue::type).distinct().joinToString(", ")
         val absent = values.size - held.size
         when {
             held.isEmpty() -> "absent"
@@ -66,6 +65,6 @@ internal data class ValueEditorState(val molecule: String, val values: Immutable
                 ?.let { ValueEditorState(molecule, it.toImmutableList()) }
         }
 
-        private fun NodeValue.describe(): String = if (holds) value.toString() else "absent"
+        private fun NodeValue.describe(): String = value?.text ?: "absent"
     }
 }

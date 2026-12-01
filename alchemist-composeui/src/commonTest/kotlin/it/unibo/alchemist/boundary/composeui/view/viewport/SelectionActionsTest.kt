@@ -14,9 +14,9 @@ import androidx.compose.ui.unit.IntSize
 import it.unibo.alchemist.boundary.composeui.model.AlchemistUiState
 import it.unibo.alchemist.boundary.composeui.model.ViewportNode
 import it.unibo.alchemist.boundary.composeui.model.ViewportScene
-import it.unibo.alchemist.boundary.composeui.model.callbacks.AlchemistUiCallbacks
-import it.unibo.alchemist.boundary.composeui.model.callbacks.NoOpUiCallbacks
 import it.unibo.alchemist.boundary.composeui.model.drag.NodePositionUpdate
+import it.unibo.alchemist.boundary.composeui.session.NoOpSession
+import it.unibo.alchemist.boundary.composeui.session.SimulationSession
 import it.unibo.alchemist.boundary.composeui.view.state.ComposeUiController
 import it.unibo.alchemist.boundary.composeui.view.state.ComposeUiStateStore
 import kotlin.test.Test
@@ -84,9 +84,9 @@ class SelectionActionsTest {
     private class Recorder {
         val calls = mutableListOf<Pair<String, List<Any>>>()
 
-        private val callbacks = object : AlchemistUiCallbacks by NoOpUiCallbacks {
-            override val nodes: AlchemistUiCallbacks.Nodes = object :
-                AlchemistUiCallbacks.Nodes by NoOpUiCallbacks.nodes {
+        private val callbacks = object : SimulationSession by NoOpSession {
+            override val nodes: SimulationSession.Nodes = object :
+                SimulationSession.Nodes by NoOpSession.nodes {
                 override suspend fun move(nodePositions: List<NodePositionUpdate>) {
                     calls += "move" to nodePositions
                 }

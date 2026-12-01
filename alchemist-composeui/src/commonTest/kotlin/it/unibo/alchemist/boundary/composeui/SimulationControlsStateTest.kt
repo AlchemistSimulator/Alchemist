@@ -10,19 +10,18 @@
 package it.unibo.alchemist.boundary.composeui
 
 import it.unibo.alchemist.boundary.composeui.SimulationControlsConfig.MAX_UI_FPS
-import it.unibo.alchemist.boundary.composeui.demo.DemoUiCallbacks
-import it.unibo.alchemist.boundary.composeui.demo.DemoUiState
 import it.unibo.alchemist.boundary.composeui.model.AlchemistUiState
 import it.unibo.alchemist.boundary.composeui.model.InspectorState.NodeGroup
 import it.unibo.alchemist.boundary.composeui.model.QuickJumps
 import it.unibo.alchemist.boundary.composeui.model.SimulationControlsState
-import it.unibo.alchemist.boundary.composeui.model.SimulationStatus
 import it.unibo.alchemist.boundary.composeui.model.ViewportScene
 import it.unibo.alchemist.boundary.composeui.model.pacing.Pacing
 import it.unibo.alchemist.boundary.composeui.model.pacing.PacingMode
 import it.unibo.alchemist.boundary.composeui.util.DisplayValues.formatCompact
-import it.unibo.alchemist.boundary.composeui.view.state.ComposeUiController
+import it.unibo.alchemist.boundary.composeui.util.TestControllers.catchUp
+import it.unibo.alchemist.boundary.composeui.util.TestControllers.syncedDemo
 import it.unibo.alchemist.boundary.composeui.view.state.ComposeUiStateStore
+import it.unibo.alchemist.boundary.modelview.SimulationStatus
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -72,13 +71,14 @@ class SimulationControlsStateTest {
     }
 
     @Test
-    fun `demo controller toggles links without changing selection`() = runTest {
-        val controller = ComposeUiController(DemoUiState.initial, ::DemoUiCallbacks)
-        controller.store.update { it.withSelection(listOf(3)) }
-
-        controller.callbacks.display.toggleLinks()
-
+    fun `showing links asks the simulation for them, keeping the selection`() = runTest {
+        val controller = syncedDemo()
+        controller.edits.selection.select(listOf(3))
+        assertTrue(controller.store.state.scene.edges.isEmpty())
+        controller.edits.links.toggle()
+        catchUp()
         assertTrue(controller.store.state.scene.showLinks)
+        assertTrue(controller.store.state.scene.edges.isNotEmpty())
         assertEquals(listOf(3), controller.store.state.selectedNodeIds)
     }
 
@@ -143,11 +143,10 @@ class SimulationControlsStateTest {
 
     @Test
     fun `demo controller advances one step when to step is empty`() = runTest {
-        val controller = ComposeUiController(DemoUiState.initial, ::DemoUiCallbacks)
+        val controller = syncedDemo()
         val start = controller.store.state.controls.step
-
-        controller.callbacks.transport.runToStep(assertNotNull(controller.edits.jumps.stepTarget()))
-
+        controller.session.transport.runToStep(assertNotNull(controller.edits.jumps.stepTarget()))
+        catchUp()
         assertEquals(start + 1, controller.store.state.controls.step)
     }
 
@@ -182,24 +181,22 @@ class SimulationControlsStateTest {
 
     @Test
     fun `demo controller quick jumps run ahead from the current step and time`() = runTest {
-        val controller = ComposeUiController(DemoUiState.initial, ::DemoUiCallbacks)
+        val controller = syncedDemo()
         val start = controller.store.state.controls
-
-        controller.callbacks.transport.jumpStepBy(10)
+        controller.session.transport.jumpStepBy(10)
+        catchUp()
         assertEquals(start.step + 10, controller.store.state.controls.step)
-
         val afterSteps = controller.store.state.controls.time
-        controller.callbacks.transport.jumpTimeBy(100.0)
+        controller.session.transport.jumpTimeBy(100.0)
+        catchUp()
         assertEquals(afterSteps + 100.0, controller.store.state.controls.time)
     }
 
     @Test
     fun `demo controller rejects backward time jumps`() = runTest {
-        val controller = ComposeUiController(DemoUiState.initial, ::DemoUiCallbacks)
-
+        val controller = syncedDemo()
         controller.edits.jumps.setTimeInput("1.5")
-        controller.callbacks.transport.runToTime(assertNotNull(controller.edits.jumps.timeTarget()))
-
+        controller.session.transport.runToTime(assertNotNull(controller.edits.jumps.timeTarget()))
         val dialog = controller.store.state.controls.dialog
         assertNotNull(dialog)
         assertEquals("Invalid time", dialog.title)
@@ -207,37 +204,31 @@ class SimulationControlsStateTest {
 
     @Test
     fun `demo controller updates fps on submit`() = runTest {
-        val controller = ComposeUiController(DemoUiState.initial, ::DemoUiCallbacks)
-
+        val controller = syncedDemo()
         controller.edits.frameRate.setInput("120")
         controller.edits.frameRate.apply()
-
         assertEquals(MAX_UI_FPS, controller.store.state.controls.uiFps)
         assertEquals(MAX_UI_FPS.toString(), controller.store.state.controls.fpsInput)
     }
 
     @Test
     fun `demo controller pauses at the jump target even if running`() = runTest {
-        val controller = ComposeUiController(DemoUiState.initial, ::DemoUiCallbacks)
-        controller.store.update {
-            it.copy(
-                controls = it.controls.copy(status = SimulationStatus.RUNNING),
-            )
-        }
-
+        val controller = syncedDemo()
+        controller.session.transport.play()
+        catchUp()
+        assertEquals(SimulationStatus.RUNNING, controller.store.state.controls.status)
         controller.edits.jumps.setStepInput("99")
-        controller.callbacks.transport.runToStep(assertNotNull(controller.edits.jumps.stepTarget()))
-
+        controller.session.transport.runToStep(assertNotNull(controller.edits.jumps.stepTarget()))
+        catchUp()
         assertEquals(SimulationStatus.PAUSED, controller.store.state.controls.status)
         assertEquals(99L, controller.store.state.controls.step)
     }
 
     @Test
-    fun `selecting several nodes builds a group inspector`() {
-        val controller = ComposeUiController(DemoUiState.initial, ::DemoUiCallbacks)
-
+    fun `selecting several nodes builds a group inspector`() = runTest {
+        val controller = syncedDemo()
         controller.edits.selection.select(listOf(1, 3))
-
+        catchUp()
         assertEquals(listOf(1, 3), controller.store.state.selectedNodeIds)
         val inspector = controller.store.state.inspector as NodeGroup
         assertEquals(listOf(1, 3), inspector.nodeIds)

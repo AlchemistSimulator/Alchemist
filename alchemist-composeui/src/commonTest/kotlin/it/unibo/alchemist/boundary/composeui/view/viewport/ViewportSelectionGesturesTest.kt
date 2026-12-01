@@ -13,7 +13,7 @@ import androidx.compose.ui.unit.IntSize
 import it.unibo.alchemist.boundary.composeui.model.AlchemistUiState
 import it.unibo.alchemist.boundary.composeui.model.ViewportNode
 import it.unibo.alchemist.boundary.composeui.model.ViewportScene
-import it.unibo.alchemist.boundary.composeui.model.callbacks.NoOpUiCallbacks
+import it.unibo.alchemist.boundary.composeui.session.NoOpSession
 import it.unibo.alchemist.boundary.composeui.view.state.ComposeUiController
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -71,7 +71,6 @@ class ViewportSelectionGesturesTest {
         val BOX_START = Offset(40f, 0f)
         val BOX_END = Offset(100f, 20f)
         val SIZE = IntSize(200, 100)
-
         val scene = ViewportScene(
             nodes = (1..3).map { ViewportNode(id = it, coordinates = persistentListOf(0.0, 0.0)) }.toImmutableList(),
         )
@@ -101,7 +100,7 @@ class ViewportSelectionGesturesTest {
                 .movedTo(to, secondaryPressed = false)
             val controller = ComposeUiController(
                 AlchemistUiState(scene = scene).withSelection(selected.toList()),
-            ) { NoOpUiCallbacks }
+            ) { NoOpSession }
             gestures.release(drag)?.invoke(controller)
             return controller.store.state.selectedNodeIds
         }

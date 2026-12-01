@@ -7,16 +7,23 @@
  * as described in the file LICENSE in the Alchemist distribution's top directory.
  */
 
-package it.unibo.alchemist.boundary.composeui.model.callbacks
+package it.unibo.alchemist.boundary.composeui.session
 
 import it.unibo.alchemist.boundary.composeui.model.drag.NodePositionUpdate
 import it.unibo.alchemist.boundary.composeui.model.pacing.PacingMode
+import it.unibo.alchemist.boundary.modelview.SimulationSnapshot
+import it.unibo.alchemist.boundary.modelview.SnapshotRequest
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 
 /**
- * Callbacks that do nothing, for previews and tests.
+ * A session that sends no snapshots and ignores every command, for previews and tests.
  */
-internal object NoOpUiCallbacks : AlchemistUiCallbacks {
-    override val transport: AlchemistUiCallbacks.Transport = object : AlchemistUiCallbacks.Transport {
+internal object NoOpSession : SimulationSession {
+    override val snapshots: StateFlow<SimulationSnapshot?> = MutableStateFlow<SimulationSnapshot?>(null).asStateFlow()
+
+    override val transport: SimulationSession.Transport = object : SimulationSession.Transport {
         override suspend fun play() = Unit
 
         override suspend fun pause() = Unit
@@ -32,13 +39,13 @@ internal object NoOpUiCallbacks : AlchemistUiCallbacks {
         override suspend fun jumpStepBy(delta: Long) = Unit
     }
 
-    override val pace: AlchemistUiCallbacks.Pace = object : AlchemistUiCallbacks.Pace {
+    override val pace: SimulationSession.Pace = object : SimulationSession.Pace {
         override suspend fun setMode(mode: PacingMode) = Unit
 
         override suspend fun setRateInput(value: String) = Unit
     }
 
-    override val nodes: AlchemistUiCallbacks.Nodes = object : AlchemistUiCallbacks.Nodes {
+    override val nodes: SimulationSession.Nodes = object : SimulationSession.Nodes {
         override suspend fun move(nodePositions: List<NodePositionUpdate>) = Unit
 
         override suspend fun clone(copies: List<NodePositionUpdate>) = Unit
@@ -51,9 +58,5 @@ internal object NoOpUiCallbacks : AlchemistUiCallbacks {
         override suspend fun removeMolecule(nodeIds: List<Int>, molecule: String) = Unit
     }
 
-    override val display: AlchemistUiCallbacks.Display = object : AlchemistUiCallbacks.Display {
-        override suspend fun inspect(nodeIds: List<Int>) = Unit
-
-        override suspend fun toggleLinks() = Unit
-    }
+    override fun request(request: SnapshotRequest) = Unit
 }

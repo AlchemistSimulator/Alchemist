@@ -13,7 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import it.unibo.alchemist.boundary.composeui.demo.DemoUiCallbacks
+import it.unibo.alchemist.boundary.composeui.demo.DemoSession
 import it.unibo.alchemist.boundary.composeui.demo.DemoUiState
 import it.unibo.alchemist.boundary.composeui.view.root.AlchemistUiRoot
 import it.unibo.alchemist.boundary.composeui.view.state.ComposeUiController
@@ -23,7 +23,7 @@ import it.unibo.alchemist.boundary.composeui.view.state.ComposeUiController
  */
 @Composable
 internal fun app(
-    controller: ComposeUiController = remember { ComposeUiController(DemoUiState.initial, ::DemoUiCallbacks) },
+    controller: ComposeUiController = remember { ComposeUiController(DemoUiState.initial, ::DemoSession) },
 ) {
     val state by controller.store.stateFlow.collectAsState()
     AlchemistUiRoot(

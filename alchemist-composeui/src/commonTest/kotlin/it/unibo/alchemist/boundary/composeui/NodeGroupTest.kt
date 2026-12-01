@@ -9,14 +9,15 @@
 
 package it.unibo.alchemist.boundary.composeui
 
+import it.unibo.alchemist.boundary.composeui.demo.DemoSnapshots.content
 import it.unibo.alchemist.boundary.composeui.model.AlchemistUiState
 import it.unibo.alchemist.boundary.composeui.model.InspectorState.NodeGroup
 import it.unibo.alchemist.boundary.composeui.model.InspectorState.NodeGroup.Companion.MIXED_CONCENTRATION_PLACEHOLDER
 import it.unibo.alchemist.boundary.composeui.model.InspectorState.SingleNode
-import it.unibo.alchemist.boundary.composeui.model.Labeled
 import it.unibo.alchemist.boundary.composeui.model.NodeValue
 import it.unibo.alchemist.boundary.composeui.model.ViewportNode
 import it.unibo.alchemist.boundary.composeui.model.ViewportScene
+import it.unibo.alchemist.boundary.modelview.ValueSnapshot
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
@@ -32,18 +33,15 @@ class NodeGroupTest {
                 ViewportNode(
                     id = 10,
                     coordinates = persistentListOf(-2.0, 5.0),
-                    concentrations = persistentListOf(
-                        Labeled("shared", 1),
-                        Labeled("variant", "A"),
-                    ),
+                    concentrations = persistentListOf(content("shared", 1), content("variant", "A")),
                 ),
                 ViewportNode(
                     id = 20,
                     coordinates = persistentListOf(4.0, -1.0),
                     concentrations = persistentListOf(
-                        Labeled("shared", 1),
-                        Labeled("variant", "B"),
-                        Labeled("partial", "yes"),
+                        content("shared", 1),
+                        content("variant", "B"),
+                        content("partial", "yes"),
                     ),
                 ),
             ).toImmutableList(),
@@ -56,15 +54,15 @@ class NodeGroupTest {
         assertEquals(4.0, inspector.position.first { it.label == "Max X" }.value)
         assertEquals(-1.0, inspector.position.first { it.label == "Min Y" }.value)
         assertEquals(5.0, inspector.position.first { it.label == "Max Y" }.value)
-        assertEquals(1, inspector.concentrations.first { it.label == "shared" }.value)
+        assertEquals(ValueSnapshot.of(1), inspector.concentrations.first { it.label == "shared" }.value)
         assertEquals(MIXED_CONCENTRATION_PLACEHOLDER, inspector.concentrations.first { it.label == "variant" }.value)
         assertEquals(MIXED_CONCENTRATION_PLACEHOLDER, inspector.concentrations.first { it.label == "partial" }.value)
         assertEquals<List<NodeValue>>(
-            listOf(NodeValue(10, true, "A"), NodeValue(20, true, "B")),
+            listOf(NodeValue(10, ValueSnapshot.of("A"), "String"), NodeValue(20, ValueSnapshot.of("B"), "String")),
             inspector.valuesByNode.getValue("variant"),
         )
         assertEquals(
-            listOf(NodeValue(10, false), NodeValue(20, true, "yes")),
+            listOf(NodeValue(10), NodeValue(20, ValueSnapshot.of("yes"), "String")),
             inspector.valuesByNode.getValue("partial"),
         )
     }

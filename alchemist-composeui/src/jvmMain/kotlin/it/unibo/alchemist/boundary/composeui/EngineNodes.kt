@@ -9,8 +9,8 @@
 
 package it.unibo.alchemist.boundary.composeui
 
-import it.unibo.alchemist.boundary.composeui.model.callbacks.AlchemistUiCallbacks
 import it.unibo.alchemist.boundary.composeui.model.drag.NodePositionUpdate
+import it.unibo.alchemist.boundary.composeui.session.SimulationSession
 import it.unibo.alchemist.model.Environment
 import it.unibo.alchemist.model.Position
 
@@ -20,7 +20,7 @@ import it.unibo.alchemist.model.Position
  * If a move, a copy, a deletion or a molecule removal fails, the user gets a dialog;
  * a value that fails is returned to the caller.
  */
-internal class EngineNodes<T, P : Position<P>>(private val bridge: EngineBridge<T, P>) : AlchemistUiCallbacks.Nodes {
+internal class EngineNodes<T, P : Position<P>>(private val bridge: EngineBridge<T, P>) : SimulationSession.Nodes {
     override suspend fun move(nodePositions: List<NodePositionUpdate>) = change {
         nodePositions.forEach { (nodeId, coordinates) ->
             moveNodeTo(nodeWithId(nodeId), makePosition(coordinates))
@@ -56,7 +56,7 @@ internal class EngineNodes<T, P : Position<P>>(private val bridge: EngineBridge<
 
     private suspend fun apply(action: Environment<T, P>.() -> Unit): Result<Unit> =
         bridge.onSimulationThread { bridge.simulation.environment.action() }
-            .onSuccess { bridge.syncSimulationState(refreshScene = true) }
+            .onSuccess { bridge.sync() }
 
     private suspend fun change(action: Environment<T, P>.() -> Unit) = bridge.whileActive {
         apply(action).onFailure {

@@ -25,23 +25,8 @@ class SceneReactionsTest {
     )
 
     @Test
-    fun `only the requested nodes without reactions are uninspected`() {
-        assertEquals(listOf(2), scene.uninspected(listOf(1, 2, MISSING)))
-    }
-
-    @Test
-    fun `received reactions fill the missing ones, and never replace those of a frame`() {
-        val filled: ViewportScene = scene.withMissingReactions(mapOf(1 to listOf("stale"), 2 to listOf("a", "b")))
-        assertEquals<List<List<String>?>>(listOf(listOf("fresh"), listOf("a", "b")), filled.nodes.map { it.reactions })
-    }
-
-    @Test
     fun `a group inspector carries the reactions of each node`() {
         val inspector = assertIs<NodeGroup>(scene.toInspectorState(listOf(1, 2)))
         assertEquals(mapOf(1 to listOf("fresh"), 2 to null), inspector.reactionsByNode)
-    }
-
-    private companion object {
-        const val MISSING = 42
     }
 }

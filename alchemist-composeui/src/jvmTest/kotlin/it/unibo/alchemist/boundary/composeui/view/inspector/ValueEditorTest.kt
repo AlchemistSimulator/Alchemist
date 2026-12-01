@@ -18,6 +18,7 @@ import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.v2.runComposeUiTest
 import it.unibo.alchemist.boundary.composeui.model.NodeValue
 import it.unibo.alchemist.boundary.composeui.model.ValueEditorState
+import it.unibo.alchemist.boundary.modelview.ValueSnapshot
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -63,7 +64,7 @@ class ValueEditorTest {
         @Composable
         fun EditorOfX(onEdit: suspend (String) -> Result<Unit> = { Result.success(Unit) }, onClose: () -> Unit = {}) {
             ValueEditor(
-                editor = ValueEditorState("x", persistentListOf(NodeValue(nodeId = 1, holds = true, value = 1.5))),
+                editor = ValueEditorState("x", persistentListOf(NodeValue(1, ValueSnapshot.of(1.5), "Double"))),
                 onEdit = onEdit,
                 onClose = onClose,
             )

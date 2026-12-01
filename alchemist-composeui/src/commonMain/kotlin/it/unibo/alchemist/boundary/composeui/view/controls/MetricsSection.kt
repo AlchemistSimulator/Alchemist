@@ -20,11 +20,11 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import it.unibo.alchemist.boundary.composeui.model.SimulationControlsState
-import it.unibo.alchemist.boundary.composeui.model.SimulationStatus
 import it.unibo.alchemist.boundary.composeui.view.theme.Danger
 import it.unibo.alchemist.boundary.composeui.view.theme.Positive
 import it.unibo.alchemist.boundary.composeui.view.theme.PrimaryAccent
 import it.unibo.alchemist.boundary.composeui.view.theme.SecondaryAccent
+import it.unibo.alchemist.boundary.modelview.SimulationStatus
 
 private val readoutSpacing = 4.dp
 

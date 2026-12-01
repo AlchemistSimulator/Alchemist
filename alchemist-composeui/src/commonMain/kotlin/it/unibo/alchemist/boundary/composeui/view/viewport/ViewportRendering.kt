@@ -27,7 +27,6 @@ import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 
 internal const val FULL_EDGE_RENDER_LIMIT = 20_000
-internal const val SAMPLED_EDGE_RENDER_LIMIT = 200_000
 internal const val MAX_DRAWN_EDGES_PER_FRAME = 5_000
 private const val SPATIAL_INDEX_THRESHOLD = 2_000
 private const val SPATIAL_INDEX_CELL_SIZE = 64f
@@ -91,7 +90,6 @@ private fun ViewportSceneCache.visibleEdges(screenPositions: List<Offset?>): Imm
         else -> when (scene.linkRenderMode) {
             LinkRenderMode.FULL -> indexedEdges.size
             LinkRenderMode.SAMPLED -> MAX_DRAWN_EDGES_PER_FRAME
-            LinkRenderMode.HIDDEN -> 0
         }
     }
     return indexedEdges

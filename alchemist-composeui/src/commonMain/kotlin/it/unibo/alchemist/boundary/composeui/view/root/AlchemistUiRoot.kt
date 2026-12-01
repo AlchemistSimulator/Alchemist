@@ -71,14 +71,9 @@ private val helpMargin = 8.dp
 @Composable
 internal fun AlchemistUiRoot(state: AlchemistUiState, controller: ComposeUiController) {
     val coroutineScope = rememberCoroutineScope()
-    val transport = controller.callbacks.transport
-    val nodes = controller.callbacks.nodes
-    // Frames carry reactions only for the nodes selected when taken: ask for those of newly selected nodes.
-    LaunchedEffect(state.selectedNodeIds) {
-        state.scene.uninspected(state.selectedNodeIds)
-            .takeIf { it.isNotEmpty() }
-            ?.let { controller.callbacks.display.inspect(it) }
-    }
+    val transport = controller.session.transport
+    val nodes = controller.session.nodes
+    LaunchedEffect(controller) { controller.sync() }
     MaterialTheme(
         colors = MaterialTheme.colors.copy(
             primary = PrimaryAccent,

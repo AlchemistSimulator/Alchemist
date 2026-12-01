@@ -10,6 +10,10 @@
 package it.unibo.alchemist.boundary.composeui.model
 
 import androidx.compose.runtime.Immutable
+import it.unibo.alchemist.boundary.composeui.view.viewport.FULL_EDGE_RENDER_LIMIT
+import it.unibo.alchemist.boundary.modelview.NodeDetailsRequest
+import it.unibo.alchemist.boundary.modelview.SimulationSnapshot
+import it.unibo.alchemist.boundary.modelview.SnapshotRequest
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 
@@ -30,6 +34,13 @@ internal data class AlchemistUiState(
     val inspector: InspectorState? = null,
     val valueEditor: ValueEditorState? = null,
 ) {
+    /** What the snapshots must hold to show this state: the details of the selected nodes, and the links if shown. */
+    val snapshotRequest: SnapshotRequest
+        get() = SnapshotRequest(
+            details = NodeDetailsRequest(nodes = selectedNodeIds.toSet()),
+            maxLinks = FULL_EDGE_RENDER_LIMIT.takeIf { scene.showLinks },
+        )
+
     /** This state, showing a dialog. */
     internal fun withDialog(title: String, message: String): AlchemistUiState = copy(
         controls = controls.copy(dialog = ControlDialogState(title, message)),
@@ -50,6 +61,12 @@ internal data class AlchemistUiState(
             },
         )
     }
+
+    /** This state, showing [snapshot]; the selection keeps the nodes still there. */
+    internal fun withSnapshot(snapshot: SimulationSnapshot): AlchemistUiState = copy(
+        scene = scene.withSnapshot(snapshot),
+        controls = controls.copy(time = snapshot.time, step = snapshot.step, status = snapshot.status),
+    ).withSelection(selectedNodeIds)
 
     /**
      * This state, with [molecule] of the nodes [nodeIds] open in the value editor,

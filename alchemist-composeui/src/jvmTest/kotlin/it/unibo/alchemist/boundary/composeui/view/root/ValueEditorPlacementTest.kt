@@ -13,11 +13,11 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.v2.runComposeUiTest
+import it.unibo.alchemist.boundary.composeui.demo.DemoSnapshots.content
 import it.unibo.alchemist.boundary.composeui.model.AlchemistUiState
-import it.unibo.alchemist.boundary.composeui.model.Labeled
 import it.unibo.alchemist.boundary.composeui.model.ViewportNode
 import it.unibo.alchemist.boundary.composeui.model.ViewportScene
-import it.unibo.alchemist.boundary.composeui.model.callbacks.NoOpUiCallbacks
+import it.unibo.alchemist.boundary.composeui.session.NoOpSession
 import it.unibo.alchemist.boundary.composeui.view.app
 import it.unibo.alchemist.boundary.composeui.view.state.ComposeUiController
 import kotlin.test.Test
@@ -31,12 +31,12 @@ class ValueEditorPlacementTest {
         val node = ViewportNode(
             id = 1,
             coordinates = persistentListOf(0.0, 0.0),
-            concentrations = persistentListOf(Labeled("x", "a long value")),
+            concentrations = persistentListOf(content("x", "a long value")),
         )
         val state = AlchemistUiState(scene = ViewportScene(nodes = persistentListOf(node)))
             .withSelection(listOf(1))
             .withValueEditorToggled(listOf(1), "x")
-        setContent { app(ComposeUiController(state) { NoOpUiCallbacks }) }
+        setContent { app(ComposeUiController(state) { NoOpSession }) }
         // As wide as the inspector can get.
         onNodeWithContentDescription("Resize the inspector").performMouseInput {
             moveTo(center)

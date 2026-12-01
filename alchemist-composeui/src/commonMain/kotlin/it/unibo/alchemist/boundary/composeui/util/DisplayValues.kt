@@ -9,6 +9,8 @@
 
 package it.unibo.alchemist.boundary.composeui.util
 
+import it.unibo.alchemist.boundary.modelview.ValueSnapshot
+
 /**
  * Turns values into text for the UI.
  */
@@ -19,12 +21,15 @@ internal object DisplayValues {
     private const val SHORTEST_RANGE = 3
 
     /**
-     * Decimals get three digits, `null` becomes empty, anything else uses [toString].
+     * Decimals get three digits, whole numbers none, `null` becomes empty;
+     * simulation values use their text, anything else [toString].
      */
     fun Any?.toDisplayString(): String = when (this) {
         null -> ""
         is Double -> formatFixed(DISPLAYED_DECIMALS)
         is Float -> toDouble().formatFixed(DISPLAYED_DECIMALS)
+        is ValueSnapshot.Numeric -> text.toLongOrNull()?.toString() ?: value.formatFixed(DISPLAYED_DECIMALS)
+        is ValueSnapshot -> text
         else -> toString()
     }
 
@@ -74,9 +79,6 @@ internal object DisplayValues {
         .joinToString(", ") { run ->
             if (run.last - run.first + 1 >= SHORTEST_RANGE) "[${run.first}..${run.last}]" else run.joinToString(", ")
         }
-
-    /** The name of the type of this value, or `null` for a missing one. */
-    fun Any?.typeName(): String = this?.let { it::class.simpleName ?: "unnamed type" } ?: "null"
 
     private fun Long.compact(unit: Long, suffix: String): String =
         (if (this % unit == 0L) (this / unit).toString() else (toDouble() / unit).formatFixed(1)) + suffix

@@ -9,27 +9,25 @@
 
 package it.unibo.alchemist.boundary.composeui
 
-import it.unibo.alchemist.boundary.composeui.adapter.AlchemistEnvironments.toViewport
-import it.unibo.alchemist.boundary.composeui.adapter.AlchemistSimulations.toSimulationStatus
 import it.unibo.alchemist.boundary.composeui.model.AlchemistUiState
 import it.unibo.alchemist.boundary.composeui.model.ControlDialogState
 import it.unibo.alchemist.boundary.composeui.view.state.ComposeUiStateStore
+import it.unibo.alchemist.boundary.modelview.SnapshotMonitor
 import it.unibo.alchemist.core.Simulation
 import it.unibo.alchemist.core.SimulationState
-import it.unibo.alchemist.model.Environment
 import it.unibo.alchemist.model.Position
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.completeWith
 import kotlinx.coroutines.withContext
 
 /**
- * What the engine callbacks share: publishing to the [store] what the [simulation] does,
- * running code on the simulation thread, and refusing commands once the simulation has ended.
+ * What the engine commands share: running code on the simulation thread, taking new [snapshots] of the
+ * [simulation], showing dialogs in the [store], and refusing commands once the simulation has ended.
  * Every command wakes up the [throttle] first, so it never waits for the pause between events.
  */
 internal class EngineBridge<T, P : Position<P>>(
     val simulation: Simulation<T, P>,
+    private val snapshots: SnapshotMonitor<T, P>,
     private val store: ComposeUiStateStore,
     private val throttle: SimulationThrottle,
 ) {
@@ -55,17 +53,9 @@ internal class EngineBridge<T, P : Position<P>>(
         return outcome.await()
     }
 
-    /**
-     * Runs [query] on the simulation thread, between two steps, and returns its result.
-     * Once the simulation has ended, nothing changes the environment, so it runs right away.
-     */
-    suspend fun <R> read(query: Environment<T, P>.() -> R): R = when (simulation.state) {
-        SimulationState.TERMINATED -> simulation.environment.query()
-        else -> {
-            val result = CompletableDeferred<R>()
-            simulation.schedule { result.completeWith(runCatching { simulation.environment.query() }) }
-            result.await()
-        }
+    /** Takes a new snapshot, and waits for it. */
+    suspend fun refresh() {
+        snapshots.refresh().await()
     }
 
     /** Shows an error dialog. */
@@ -73,27 +63,10 @@ internal class EngineBridge<T, P : Position<P>>(
         it.copy(controls = it.controls.copy(dialog = ControlDialogState(title, message)))
     }
 
-    /**
-     * Publishes the simulation status, time and step, and closes the dialog.
-     * With [refreshScene], it also takes a new snapshot of the nodes.
-     */
-    suspend fun syncSimulationState(refreshScene: Boolean = false) = updateState {
-        val scene = when {
-            refreshScene ->
-                simulation.environment
-                    .toViewport(renderLinks = it.scene.showLinks, inspected = it.selectedNodeIds)
-                    .copy(showLinks = it.scene.showLinks)
-            else -> it.scene
-        }
-        it.copy(
-            scene = scene,
-            controls = it.controls.copy(
-                status = simulation.toSimulationStatus(),
-                time = simulation.currentTime.toDouble(),
-                step = simulation.step,
-                dialog = null,
-            ),
-        ).withSelection(it.selectedNodeIds)
+    /** Takes a new snapshot after a command that went through, and closes the dialog. */
+    suspend fun sync() {
+        refresh()
+        updateState { it.copy(controls = it.controls.copy(dialog = null)) }
     }
 
     /** Changes the UI state on the UI thread. */

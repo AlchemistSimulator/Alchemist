@@ -8,10 +8,11 @@
  */
 package it.unibo.alchemist.boundary.composeui
 
+import it.unibo.alchemist.boundary.composeui.demo.DemoSnapshots.content
 import it.unibo.alchemist.boundary.composeui.model.AlchemistUiState
-import it.unibo.alchemist.boundary.composeui.model.Labeled
 import it.unibo.alchemist.boundary.composeui.model.ViewportNode
 import it.unibo.alchemist.boundary.composeui.model.ViewportScene
+import it.unibo.alchemist.boundary.modelview.ContentSnapshot
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
@@ -22,8 +23,8 @@ class ValueEditorStateTest {
     private val longText = "a".repeat(LONG_LENGTH)
     private val scene = ViewportScene(
         nodes = persistentListOf(
-            node(1, Labeled("x", longText)),
-            node(2, Labeled("x", 2.5)),
+            node(1, content("x", longText)),
+            node(2, content("x", 2.5)),
             node(3),
         ),
     )
@@ -49,7 +50,7 @@ class ValueEditorStateTest {
     @Test
     fun `the editor shows the new value and type after the scene changes`() {
         val state = stateWith(listOf(1))
-        val changed = state.copy(scene = state.scene.withEditedNodes(listOf(1)) { it.withConcentration("x", 2.5) })
+        val changed = state.copy(scene = ViewportScene(nodes = persistentListOf(node(1, content("x", 2.5)))))
         val editor = assertNotNull(changed.withSelection(changed.selectedNodeIds).valueEditor)
         assertEquals("2.5", editor.valueText)
         assertEquals("Double", editor.typeText)
@@ -75,7 +76,7 @@ class ValueEditorStateTest {
     private companion object {
         const val LONG_LENGTH = 500
 
-        fun node(id: Int, vararg concentrations: Labeled<Any?>) = ViewportNode(
+        fun node(id: Int, vararg concentrations: ContentSnapshot) = ViewportNode(
             id = id,
             coordinates = persistentListOf(0.0, 0.0),
             concentrations = persistentListOf(*concentrations),

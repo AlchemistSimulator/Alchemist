@@ -9,36 +9,67 @@
 
 package it.unibo.alchemist.boundary.composeui.demo
 
-import it.unibo.alchemist.boundary.composeui.model.ViewportNode
-import it.unibo.alchemist.boundary.composeui.model.callbacks.AlchemistUiCallbacks
 import it.unibo.alchemist.boundary.composeui.model.drag.NodePositionUpdate
-import it.unibo.alchemist.boundary.composeui.view.state.ComposeUiStateStore
+import it.unibo.alchemist.boundary.composeui.session.SimulationSession
+import it.unibo.alchemist.boundary.modelview.ContentSnapshot
+import it.unibo.alchemist.boundary.modelview.LinksSnapshot
+import it.unibo.alchemist.boundary.modelview.NodeSnapshot
 
 /**
- * Changes to the nodes of the demo scene, applied to the scene directly.
+ * Changes to the nodes of the demo [world], applied at once.
  * Numeric values are stored as numbers, anything else as text.
  */
-internal class DemoNodes(private val store: ComposeUiStateStore) : AlchemistUiCallbacks.Nodes {
-    override suspend fun move(nodePositions: List<NodePositionUpdate>) = store.update { state ->
-        state.copy(scene = state.scene.withMovedNodes(nodePositions)).withSelection(state.selectedNodeIds)
+internal class DemoNodes(private val world: DemoWorld) : SimulationSession.Nodes {
+    override suspend fun move(nodePositions: List<NodePositionUpdate>) = world.update { snapshot ->
+        val moved = nodePositions.associate { it.nodeId to it.coordinates.toList() }
+        snapshot.copy(
+            nodes = snapshot.nodes.map { node -> moved[node.id]?.let { node.copy(coordinates = it) } ?: node },
+        )
     }
 
-    override suspend fun clone(copies: List<NodePositionUpdate>) = store.update { state ->
-        state.copy(scene = state.scene.withClonedNodes(copies)).withSelection(state.selectedNodeIds)
+    override suspend fun clone(copies: List<NodePositionUpdate>) = world.update { snapshot ->
+        val nodesById = snapshot.nodes.associateBy(NodeSnapshot::id)
+        val firstFreeId = (snapshot.nodes.maxOfOrNull(NodeSnapshot::id) ?: -1) + 1
+        val clones = copies
+            .mapNotNull { copy -> nodesById[copy.nodeId]?.copy(coordinates = copy.coordinates.toList()) }
+            .mapIndexed { index, clone -> clone.copy(id = firstFreeId + index) }
+        snapshot.copy(nodes = snapshot.nodes + clones)
     }
 
-    override suspend fun delete(nodeIds: List<Int>) = store.update { state ->
-        state.copy(scene = state.scene.withoutNodes(nodeIds)).withSelection(state.selectedNodeIds)
+    override suspend fun delete(nodeIds: List<Int>) = world.update { snapshot ->
+        val removed = nodeIds.toSet()
+        snapshot.copy(
+            nodes = snapshot.nodes.filterNot { it.id in removed },
+            links = snapshot.links?.let { links ->
+                LinksSnapshot(links.links.filterNot { it.from in removed || it.to in removed })
+            },
+        )
     }
 
     override suspend fun setConcentration(nodeIds: List<Int>, molecule: String, value: String) = runCatching {
-        edit(nodeIds) { it.withConcentration(molecule, value.toDoubleOrNull() ?: value) }
+        val content = DemoSnapshots.content(molecule, value.toDoubleOrNull() ?: value)
+        edit(nodeIds) { contents ->
+            // In place if the molecule is there, last otherwise.
+            when {
+                contents.any { it.molecule == molecule } ->
+                    contents.map { if (it.molecule == molecule) content else it }
+                else -> contents + content
+            }
+        }
     }
 
     override suspend fun removeMolecule(nodeIds: List<Int>, molecule: String) =
-        edit(nodeIds) { it.withoutMolecule(molecule) }
+        edit(nodeIds) { contents -> contents.filterNot { it.molecule == molecule } }
 
-    private fun edit(nodeIds: List<Int>, change: (ViewportNode) -> ViewportNode) = store.update { state ->
-        state.copy(scene = state.scene.withEditedNodes(nodeIds, change)).withSelection(state.selectedNodeIds)
-    }
+    private fun edit(nodeIds: List<Int>, change: (List<ContentSnapshot>) -> List<ContentSnapshot>) =
+        world.update { snapshot ->
+            snapshot.copy(
+                nodes = snapshot.nodes.map { node ->
+                    node.details
+                        ?.takeIf { node.id in nodeIds }
+                        ?.let { node.copy(details = it.copy(contents = change(it.contents.orEmpty()))) }
+                        ?: node
+                },
+            )
+        }
 }

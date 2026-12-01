@@ -16,6 +16,7 @@ import it.unibo.alchemist.boundary.composeui.SimulationControlsConfig.MIN_UI_FPS
 import it.unibo.alchemist.boundary.composeui.model.pacing.Pacing
 import it.unibo.alchemist.boundary.composeui.model.pacing.PacingMode
 import it.unibo.alchemist.boundary.composeui.util.DisplayValues.formatFixed
+import it.unibo.alchemist.boundary.modelview.SimulationStatus
 
 /**
  * State for transport controls and simulator metrics.

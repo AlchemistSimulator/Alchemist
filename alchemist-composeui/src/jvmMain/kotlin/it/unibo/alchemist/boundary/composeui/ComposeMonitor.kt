@@ -24,8 +24,6 @@ import androidx.compose.ui.window.rememberWindowState
 import it.unibo.alchemist.boundary.OutputMonitor
 import it.unibo.alchemist.boundary.composeui.SimulationControlsConfig.MAX_UI_FPS
 import it.unibo.alchemist.boundary.composeui.SimulationControlsConfig.MIN_UI_FPS
-import it.unibo.alchemist.boundary.composeui.adapter.AlchemistEnvironments.toViewport
-import it.unibo.alchemist.boundary.composeui.adapter.AlchemistSimulations.toSimulationStatus
 import it.unibo.alchemist.boundary.composeui.model.AlchemistUiState
 import it.unibo.alchemist.boundary.composeui.model.QuickJumps
 import it.unibo.alchemist.boundary.composeui.model.SimulationControlsState
@@ -34,6 +32,7 @@ import it.unibo.alchemist.boundary.composeui.resources.alchemist_logo
 import it.unibo.alchemist.boundary.composeui.view.app
 import it.unibo.alchemist.boundary.composeui.view.state.ComposeUiController
 import it.unibo.alchemist.boundary.composeui.view.state.ComposeUiStateStore
+import it.unibo.alchemist.boundary.modelview.SnapshotMonitor
 import it.unibo.alchemist.core.SimulationState
 import it.unibo.alchemist.model.Environment
 import it.unibo.alchemist.model.Position
@@ -69,6 +68,9 @@ class ComposeMonitor<T, P : Position<P>> @JvmOverloads constructor(
     // Numbers, as simulation files give whole numbers as integers.
     private val quickJumps = QuickJumps(timeJumps.map(Number::toDouble), stepJumps?.map(Number::toLong))
     private val frames = FrameSchedule()
+
+    // Not added to the simulation: this monitor passes it only the steps that the frame schedule picks.
+    private val snapshots = SnapshotMonitor<T, P>()
     private val throttle = SimulationThrottle()
     private val currentUiState by lazy {
         ComposeUiStateStore(
@@ -99,20 +101,18 @@ class ComposeMonitor<T, P : Position<P>> @JvmOverloads constructor(
     override fun initialized(environment: Environment<T, P>) {
         if (headAttached) {
             throttle.reset()
+            // The simulation starts paused: show its nodes now, not only after the first step.
+            snapshots.initialized(environment)
             ensureWindow(environment)
             currentUiState.update {
                 it.copy(
                     controls = it.controls.copy(
-                        status = environment.simulation.toSimulationStatus(),
                         uiFps = it.controls.uiFps.coerceIn(MIN_UI_FPS, maxUiFps),
                         fpsInput = it.controls.uiFps.coerceIn(MIN_UI_FPS, maxUiFps).toString(),
                         maxUiFps = maxUiFps,
                     ),
                 )
             }
-            // The simulation starts paused: show its nodes now, not only after the first step.
-            val simulation = environment.simulation
-            updateUiState(environment, simulation.currentTime, simulation.step)
         }
     }
 
@@ -122,7 +122,7 @@ class ComposeMonitor<T, P : Position<P>> @JvmOverloads constructor(
             val dueNs = throttle.dueAt(controls.pacing, time.toDouble())
             val now = System.nanoTime()
             if (frames.isDue(now, idleNs = dueNs - now, fps = controls.uiFps)) {
-                updateUiState(environment, time, step)
+                snapshots.stepDone(environment, reaction, time, step)
                 frames.taken(startNs = now, endNs = System.nanoTime(), fps = controls.uiFps)
             }
             throttle.sleepUntil(dueNs)
@@ -132,26 +132,7 @@ class ComposeMonitor<T, P : Position<P>> @JvmOverloads constructor(
     override fun finished(environment: Environment<T, P>, time: Time, step: Long) {
         if (headAttached) {
             throttle.wakeUp()
-            updateUiState(environment, time, step)
-        }
-    }
-
-    private fun updateUiState(environment: Environment<T, P>, time: Time, step: Long) {
-        // Built once, outside of update, which may run its lambda again if the UI changes the state meanwhile.
-        val current = currentUiState.state
-        val viewport = environment.toViewport(
-            renderLinks = current.scene.showLinks,
-            inspected = current.selectedNodeIds,
-        )
-        currentUiState.update {
-            it.copy(
-                scene = viewport.copy(showLinks = it.scene.showLinks),
-                controls = it.controls.copy(
-                    time = time.toDouble(),
-                    step = step,
-                    status = environment.simulation.toSimulationStatus(),
-                ),
-            ).withSelection(it.selectedNodeIds)
+            snapshots.finished(environment, time, step)
         }
     }
 
@@ -195,7 +176,7 @@ class ComposeMonitor<T, P : Position<P>> @JvmOverloads constructor(
 
     private fun engineController(environment: Environment<T, P>): ComposeUiController = ComposeUiController(
         currentUiState,
-        EngineUiCallbacks(environment.simulation, currentUiState, throttle),
+        LocalSession(environment.simulation, currentUiState, throttle, snapshots),
     )
 
     private companion object {

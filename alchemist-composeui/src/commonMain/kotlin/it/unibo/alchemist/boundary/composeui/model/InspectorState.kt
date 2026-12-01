@@ -10,6 +10,7 @@
 package it.unibo.alchemist.boundary.composeui.model
 
 import androidx.compose.runtime.Immutable
+import it.unibo.alchemist.boundary.modelview.ContentSnapshot
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.ImmutableMap
 import kotlinx.collections.immutable.persistentListOf
@@ -77,7 +78,7 @@ internal sealed interface InspectorState {
                 val xs = nodes.map { it.coordinates[0] }
                 val ys = nodes.map { it.coordinates[1] }
                 val valuesByNode = nodes
-                    .flatMap { node -> node.concentrations.map(Labeled<Any?>::label) }
+                    .flatMap { node -> node.concentrations.map(ContentSnapshot::molecule) }
                     .distinct()
                     .sorted()
                     .associateWith { molecule ->

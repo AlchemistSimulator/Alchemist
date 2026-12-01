@@ -19,13 +19,16 @@ import androidx.compose.ui.input.pointer.PointerButtons
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.unit.Density
 import it.unibo.alchemist.boundary.LoadAlchemist
-import it.unibo.alchemist.boundary.composeui.adapter.AlchemistEnvironments.toViewport
 import it.unibo.alchemist.boundary.composeui.model.AlchemistUiState
-import it.unibo.alchemist.boundary.composeui.model.SimulationControlsState
-import it.unibo.alchemist.boundary.composeui.model.SimulationStatus
-import it.unibo.alchemist.boundary.composeui.model.callbacks.NoOpUiCallbacks
+import it.unibo.alchemist.boundary.composeui.model.ViewportScene
+import it.unibo.alchemist.boundary.composeui.session.NoOpSession
 import it.unibo.alchemist.boundary.composeui.view.app
 import it.unibo.alchemist.boundary.composeui.view.state.ComposeUiController
+import it.unibo.alchemist.boundary.composeui.view.viewport.FULL_EDGE_RENDER_LIMIT
+import it.unibo.alchemist.boundary.modelview.EnvironmentSnapshots.snapshot
+import it.unibo.alchemist.boundary.modelview.NodeDetailsRequest
+import it.unibo.alchemist.boundary.modelview.SimulationStatus
+import it.unibo.alchemist.boundary.modelview.SnapshotRequest
 import it.unibo.alchemist.core.Simulation
 import it.unibo.alchemist.model.positions.Euclidean2DPosition
 import java.io.File
@@ -63,24 +66,21 @@ fun main(args: Array<String>) {
 }
 
 /**
- * Loads this scenario, runs it for [STEPS] steps, and returns the UI state of the result,
- * links shown and every node inspected, as snapshots may select any of them.
+ * Loads this scenario, runs it for [STEPS] steps, and returns the UI state of the result, shown as paused,
+ * links shown and every node detailed, as snapshots may select any of them.
  */
 private fun File.runToSnapshot(): AlchemistUiState {
     val simulation: Simulation<Any, Euclidean2DPosition> = LoadAlchemist.from(this).getDefault()
     simulation.environment.addTerminator { simulation.step >= STEPS }
     simulation.play()
     simulation.run()
-    return AlchemistUiState(
-        scene = simulation.environment
-            .toViewport(renderLinks = true, inspected = simulation.environment.nodes.current.map { it.id })
-            .copy(showLinks = true),
-        controls = SimulationControlsState(
-            status = SimulationStatus.PAUSED,
-            time = simulation.currentTime.toDouble(),
-            step = simulation.step,
-        ),
+    val environment = simulation.environment
+    val request = SnapshotRequest(
+        details = NodeDetailsRequest(nodes = environment.nodes.current.map { it.id }.toSet()),
+        maxLinks = FULL_EDGE_RENDER_LIMIT,
     )
+    return AlchemistUiState(scene = ViewportScene(showLinks = true))
+        .withSnapshot(environment.snapshot(request).copy(status = SimulationStatus.PAUSED))
 }
 
 /**
@@ -88,7 +88,7 @@ private fun File.runToSnapshot(): AlchemistUiState {
  * then the selection and the value editor.
  */
 private fun AlchemistUiState.render(spec: SnapshotSpec): ByteArray {
-    val controller = ComposeUiController(this) { NoOpUiCallbacks }
+    val controller = ComposeUiController(this) { NoOpSession }
     val scene = ImageComposeScene(width = spec.width, height = spec.height, density = Density(1f)) { app(controller) }
     return try {
         repeat(SETTLE_FRAMES) { frame -> scene.render(frame * FRAME_NANOS).close() }

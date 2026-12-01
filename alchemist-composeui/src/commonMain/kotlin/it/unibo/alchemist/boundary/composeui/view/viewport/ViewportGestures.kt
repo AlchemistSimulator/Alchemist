@@ -64,12 +64,12 @@ internal class ViewportGestures(
 
     /** Adds copies of the selection, [offset] away on screen; `null` without a selection. */
     fun cloneSelection(offset: Offset): ViewportAction? =
-        placements(selectedNodeIds, offset / camera.zoom)?.let { copies -> action { callbacks.nodes.clone(copies) } }
+        placements(selectedNodeIds, offset / camera.zoom)?.let { copies -> action { session.nodes.clone(copies) } }
 
     /** Deletes the selection; `null` without a selection. */
     fun deleteSelection(): ViewportAction? = selectedNodeIds
         .takeIf { it.isNotEmpty() }
-        ?.let { nodeIds -> action { callbacks.nodes.delete(nodeIds.toList()) } }
+        ?.let { nodeIds -> action { session.nodes.delete(nodeIds.toList()) } }
 
     /** The node nearest to [position], however far; `null` if there are no nodes. */
     fun nearestNode(position: Offset): ViewportNode? = sceneCache.findNearestNode(viewportSize, camera, position)
@@ -114,8 +114,8 @@ internal class ViewportGestures(
     private fun moveOrClone(drag: ViewportDrag.MoveNodes): ViewportAction? =
         placements(drag.nodeIds, drag.baseDelta(camera, viewportSize))?.let { positions ->
             when (drag.kind) {
-                ViewportDrag.MoveNodes.Kind.CLONE -> action { callbacks.nodes.clone(positions) }
-                else -> action { callbacks.nodes.move(positions) }
+                ViewportDrag.MoveNodes.Kind.CLONE -> action { session.nodes.clone(positions) }
+                else -> action { session.nodes.move(positions) }
             }
         }
 

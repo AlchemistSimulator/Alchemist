@@ -10,8 +10,7 @@
 package it.unibo.alchemist.boundary.composeui
 
 import it.unibo.alchemist.boundary.composeui.SimulationControlsConfig.DISPLAYED_TIME_DECIMALS
-import it.unibo.alchemist.boundary.composeui.adapter.AlchemistSimulations.toSimulationStatus
-import it.unibo.alchemist.boundary.composeui.model.callbacks.AlchemistUiCallbacks
+import it.unibo.alchemist.boundary.composeui.session.SimulationSession
 import it.unibo.alchemist.boundary.composeui.util.DisplayValues.formatFixed
 import it.unibo.alchemist.model.Position
 import kotlinx.coroutines.Deferred
@@ -22,20 +21,20 @@ import kotlinx.coroutines.future.await
  * The latest command wins: playing or pausing drops the pending jumps, and of several jumps the first one reached wins.
  */
 internal class EngineTransport<T, P : Position<P>>(private val bridge: EngineBridge<T, P>) :
-    AlchemistUiCallbacks.Transport {
+    SimulationSession.Transport {
     private val simulation = bridge.simulation
     private val stops = JumpStops(simulation).also(simulation::addOutputMonitor)
 
     override suspend fun play() = bridge.whileActive {
         stops.clear()
         simulation.play().await()
-        publishStatus()
+        bridge.refresh()
     }
 
     override suspend fun pause() = bridge.whileActive {
         stops.clear()
         simulation.pause().await()
-        publishStatus()
+        bridge.refresh()
     }
 
     override suspend fun step() = bridge.whileActive { jumpToStep(simulation.step + 1) }
@@ -58,7 +57,7 @@ internal class EngineTransport<T, P : Position<P>>(private val bridge: EngineBri
             if (target > simulation.step) {
                 runUntil(stops.atStep(target))
             }
-            bridge.syncSimulationState()
+            bridge.sync()
         }
     }
 
@@ -75,13 +74,9 @@ internal class EngineTransport<T, P : Position<P>>(private val bridge: EngineBri
                 if (target > currentTime) {
                     runUntil(stops.atTime(target))
                 }
-                bridge.syncSimulationState()
+                bridge.sync()
             }
         }
-    }
-
-    private suspend fun publishStatus() = bridge.updateState {
-        it.copy(controls = it.controls.copy(status = simulation.toSimulationStatus()))
     }
 
     /** Runs until [stopped] completes: at a stop, or when a later command takes over. */

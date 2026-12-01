@@ -11,8 +11,10 @@ package it.unibo.alchemist.boundary.composeui.model
 
 import androidx.compose.runtime.Immutable
 import it.unibo.alchemist.boundary.composeui.model.InspectorState.NodeGroup
-import it.unibo.alchemist.boundary.composeui.model.drag.NodePositionUpdate
+import it.unibo.alchemist.boundary.composeui.util.DisplayValues.formatCompact
 import it.unibo.alchemist.boundary.composeui.util.ViewportNodes.toWorldBounds
+import it.unibo.alchemist.boundary.composeui.view.viewport.MAX_DRAWN_EDGES_PER_FRAME
+import it.unibo.alchemist.boundary.modelview.SimulationSnapshot
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
@@ -61,25 +63,6 @@ internal data class ViewportScene(
         return nodeIds.distinct().filter { it in availableIds }.toImmutableList()
     }
 
-    /** The nodes among [nodeIds] whose reactions are missing. */
-    internal fun uninspected(nodeIds: Collection<Int>): List<Int> {
-        val requested = nodeIds.toHashSet()
-        return nodes.filter { it.id in requested && it.reactions == null }.map(ViewportNode::id)
-    }
-
-    /**
-     * This scene with the [reactions] of the nodes that have none yet.
-     * Reactions already there come from a frame at least as recent, so they stay.
-     */
-    internal fun withMissingReactions(reactions: Map<Int, List<String>>): ViewportScene = copy(
-        nodes = nodes.map { node ->
-            reactions[node.id]
-                ?.takeIf { node.reactions == null }
-                ?.let { node.copy(reactions = it.toImmutableList()) }
-                ?: node
-        }.toImmutableList(),
-    )
-
     /** Moves the nodes in [nodeIds] by [deltaX] and [deltaY] on the plane. */
     internal fun translateSelectedNodes(nodeIds: Collection<Int>, deltaX: Double, deltaY: Double): ViewportScene =
         when {
@@ -90,33 +73,21 @@ internal data class ViewportScene(
             }
         }
 
-    /** Applies [edit] to the nodes in [nodeIds]. */
-    internal fun withEditedNodes(nodeIds: Collection<Int>, edit: (ViewportNode) -> ViewportNode): ViewportScene =
-        copy(nodes = nodes.map { node -> if (node.id in nodeIds) edit(node) else node }.toImmutableList())
-
-    /** This scene with a copy of each node in [copies] at the position given for it, under new ids. */
-    internal fun withClonedNodes(copies: List<NodePositionUpdate>): ViewportScene {
-        val nodesById = nodes.associateBy(ViewportNode::id)
-        val firstFreeId = (nodes.maxOfOrNull(ViewportNode::id) ?: -1) + 1
-        val clones = copies
-            .mapNotNull { copy -> nodesById[copy.nodeId]?.withCoordinates(copy.coordinates) }
-            .mapIndexed { index, clone -> clone.copy(id = firstFreeId + index) }
-        return withNodes(nodes + clones)
-    }
-
-    /** This scene without the nodes [nodeIds]. */
-    internal fun withoutNodes(nodeIds: Collection<Int>): ViewportScene {
-        val removed = nodeIds.toHashSet()
-        return withNodes(nodes.filterNot { it.id in removed })
-    }
-
-    /** Moves each node in [nodePositions] to its new coordinates. */
-    internal fun withMovedNodes(nodePositions: List<NodePositionUpdate>): ViewportScene = when {
-        nodePositions.isEmpty() -> this
-        else -> {
-            val coordinatesById = nodePositions.associate { it.nodeId to it.coordinates }
-            withNodes(nodes.map { node -> coordinatesById[node.id]?.let(node::withCoordinates) ?: node })
-        }
+    /** This scene showing [snapshot]: its nodes, with the details sent, and its links, if sent. */
+    internal fun withSnapshot(snapshot: SimulationSnapshot): ViewportScene {
+        val links = snapshot.links
+        val sampled = links != null && links.links.size < links.total
+        return withNodes(snapshot.nodes.map(ViewportNode::of)).copy(
+            edges = links?.links.orEmpty().map { ViewportEdge(it.from, it.to) }.toImmutableList(),
+            edgeCount = links?.total ?: 0,
+            linkRenderMode = if (sampled) LinkRenderMode.SAMPLED else LinkRenderMode.FULL,
+            linkRenderNotice = links?.takeIf { sampled }?.let {
+                val drawn = MAX_DRAWN_EDGES_PER_FRAME.toLong().formatCompact()
+                "showing $drawn of ${it.total.toLong().formatCompact()} links"
+            },
+            dimensions = snapshot.dimensions,
+            message = if (snapshot.nodes.isEmpty()) "The environment has no nodes" else "",
+        )
     }
 
     private fun withNodes(updatedNodes: List<ViewportNode>): ViewportScene = copy(

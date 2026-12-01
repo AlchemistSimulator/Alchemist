@@ -7,19 +7,25 @@
  * as described in the file LICENSE in the Alchemist distribution's top directory.
  */
 
-package it.unibo.alchemist.boundary.composeui.model.callbacks
+package it.unibo.alchemist.boundary.composeui.session
 
 import it.unibo.alchemist.boundary.composeui.model.drag.NodePositionUpdate
 import it.unibo.alchemist.boundary.composeui.model.pacing.PacingMode
+import it.unibo.alchemist.boundary.modelview.SimulationSnapshot
+import it.unibo.alchemist.boundary.modelview.SnapshotRequest
+import kotlinx.coroutines.flow.StateFlow
 
 /**
- * What the UI asks of the simulation, by area.
+ * A simulation as the UI sees it: the snapshots it sends, and the commands it takes, by area.
  * Changes that only touch the UI state, such as typing in a box or selecting nodes,
  * are not here: see [it.unibo.alchemist.boundary.composeui.view.state.UiEdits].
  * Failures are reported by setting [it.unibo.alchemist.boundary.composeui.model.SimulationControlsState.dialog],
  * unless a function returns them.
  */
-internal interface AlchemistUiCallbacks {
+internal interface SimulationSession {
+    /** The latest snapshot, `null` until the simulation sends one. */
+    val snapshots: StateFlow<SimulationSnapshot?>
+
     /** Running, pausing and jumping. */
     val transport: Transport
 
@@ -29,8 +35,8 @@ internal interface AlchemistUiCallbacks {
     /** Changes to the nodes. */
     val nodes: Nodes
 
-    /** What the simulation sends to draw. */
-    val display: Display
+    /** Makes the next snapshots hold what [request] asks for, starting from a new one. */
+    fun request(request: SnapshotRequest)
 
     /** Running, pausing and jumping. Every jump ends paused. */
     interface Transport {
@@ -85,14 +91,5 @@ internal interface AlchemistUiCallbacks {
 
         /** Removes [molecule] from the nodes [nodeIds] that contain it. */
         suspend fun removeMolecule(nodeIds: List<Int>, molecule: String)
-    }
-
-    /** What the simulation sends to draw. */
-    interface Display {
-        /** Sends the reactions of [nodeIds]: frames carry them only for the nodes selected when taken. */
-        suspend fun inspect(nodeIds: List<Int>)
-
-        /** Shows or hides links. */
-        suspend fun toggleLinks()
     }
 }

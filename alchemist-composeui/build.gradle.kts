@@ -28,6 +28,7 @@ kotlin {
     sourceSets {
         commonMain {
             dependencies {
+                implementation(alchemist("immutable-model-view"))
                 implementation(libs.bundles.compose)
                 implementation(libs.kotlinx.collections.immutable)
             }
@@ -42,7 +43,6 @@ kotlin {
                 implementation(alchemist("euclidean-geometry"))
                 implementation(compose.desktop.currentOs)
                 implementation(libs.kotlin.coroutines.swing)
-                implementation(libs.noncrypto.hash)
                 implementation(libs.slf4j)
             }
         }

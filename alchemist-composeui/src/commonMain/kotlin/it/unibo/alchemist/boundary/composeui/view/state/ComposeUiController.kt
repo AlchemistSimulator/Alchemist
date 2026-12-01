@@ -10,24 +10,43 @@
 package it.unibo.alchemist.boundary.composeui.view.state
 
 import it.unibo.alchemist.boundary.composeui.model.AlchemistUiState
-import it.unibo.alchemist.boundary.composeui.model.callbacks.AlchemistUiCallbacks
+import it.unibo.alchemist.boundary.composeui.session.SimulationSession
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
 
 /**
  * The UI state and the actions the user can trigger.
  *
  * @property store the UI state.
- * @property callbacks what the UI asks of the simulation.
+ * @property session the simulation shown.
  */
-internal data class ComposeUiController(val store: ComposeUiStateStore, val callbacks: AlchemistUiCallbacks) {
+internal data class ComposeUiController(val store: ComposeUiStateStore, val session: SimulationSession) {
     /** Changes that only touch the UI state. */
     val edits: UiEdits = UiEdits(store)
 
-    /** Starts a store from [initialState] and builds the [callbacks] on it. */
+    /** Starts a store from [initialState] and builds the [session] on it. */
     constructor(
         initialState: AlchemistUiState,
-        callbacks: (ComposeUiStateStore) -> AlchemistUiCallbacks,
-    ) : this(ComposeUiStateStore(initialState), callbacks)
+        session: (ComposeUiStateStore) -> SimulationSession,
+    ) : this(ComposeUiStateStore(initialState), session)
 
-    private constructor(store: ComposeUiStateStore, callbacks: (ComposeUiStateStore) -> AlchemistUiCallbacks) :
-        this(store, callbacks(store))
+    private constructor(store: ComposeUiStateStore, session: (ComposeUiStateStore) -> SimulationSession) :
+        this(store, session(store))
+
+    /**
+     * Keeps the store in step with the session, until cancelled:
+     * the session sends what the UI state asks for, and every snapshot it sends updates the UI state.
+     */
+    suspend fun sync(): Unit = coroutineScope {
+        launch {
+            store.stateFlow
+                .map { it.snapshotRequest }
+                .distinctUntilChanged()
+                .collect { session.request(it) }
+        }
+        session.snapshots.filterNotNull().collect { snapshot -> store.update { it.withSnapshot(snapshot) } }
+    }
 }

@@ -72,8 +72,8 @@ internal fun ControlsOverlay(
 ) {
     val coroutineScope = rememberCoroutineScope()
     val edits = controller.edits
-    val transport = controller.callbacks.transport
-    val pace = controller.callbacks.pace
+    val transport = controller.session.transport
+    val pace = controller.session.pace
     val send: (suspend () -> Unit) -> Unit = { command -> coroutineScope.launch { command() } }
     var settingsOpen by remember { mutableStateOf(false) }
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.Bottom)) {
@@ -93,7 +93,7 @@ internal fun ControlsOverlay(
                             showLinks = showLinks,
                             onFpsInputChanged = edits.frameRate::setInput,
                             onFpsSubmit = edits.frameRate::apply,
-                            onToggleLinks = { send(controller.callbacks.display::toggleLinks) },
+                            onToggleLinks = edits.links::toggle,
                             modifier = Modifier.padding(bottom = settingsGap),
                         )
                     }

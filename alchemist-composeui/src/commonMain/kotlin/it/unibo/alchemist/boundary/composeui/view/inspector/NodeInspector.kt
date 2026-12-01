@@ -120,11 +120,9 @@ private fun SingleNodeInspector(inspector: SingleNode, actions: InspectorActions
         reactionsByNode = mapOf(inspector.nodeId to inspector.reactions),
     )
     InspectorSection(
-        title = "Metadata",
-        description = "Simulator-provided details exposed by the current adapter.",
-        fields = inspector.metadata.ifEmpty {
-            listOf(Labeled("Unavailable", "No extra metadata available"))
-        },
+        title = "Properties",
+        description = "What the node is made of, as the simulation describes it.",
+        fields = inspector.metadata.ifEmpty { listOf(Labeled("None", "The node has no properties")) },
     )
     InspectorSection(
         title = "Position",

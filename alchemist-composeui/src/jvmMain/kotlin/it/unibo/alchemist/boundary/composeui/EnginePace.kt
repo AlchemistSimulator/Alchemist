@@ -9,8 +9,8 @@
 
 package it.unibo.alchemist.boundary.composeui
 
-import it.unibo.alchemist.boundary.composeui.model.callbacks.AlchemistUiCallbacks
 import it.unibo.alchemist.boundary.composeui.model.pacing.PacingMode
+import it.unibo.alchemist.boundary.composeui.session.SimulationSession
 import it.unibo.alchemist.model.Position
 
 /**
@@ -20,7 +20,7 @@ import it.unibo.alchemist.model.Position
 internal class EnginePace<T, P : Position<P>>(
     private val bridge: EngineBridge<T, P>,
     private val throttle: SimulationThrottle,
-) : AlchemistUiCallbacks.Pace {
+) : SimulationSession.Pace {
     override suspend fun setMode(mode: PacingMode) {
         bridge.updateState { it.copy(controls = it.controls.withPacingMode(mode)) }
         throttle.wakeUp()

@@ -53,7 +53,7 @@ class EnvironmentSnapshotsTest {
         val snapshot = environment.snapshot()
         val positions = listOf(listOf(0.0, 0.0), listOf(1.0, 0.0), listOf(5.0, 5.0))
         assertEquals(positions, snapshot.nodes.map { it.coordinates })
-        assertTrue(snapshot.nodes.all { it.values.isEmpty() && it.details == null })
+        assertTrue(snapshot.nodes.all { it.values == null && it.details == null })
         assertNull(snapshot.links)
     }
 
@@ -68,13 +68,20 @@ class EnvironmentSnapshotsTest {
 
     @Test
     fun `only the requested nodes are detailed, with their contents and reactions`() {
-        val snapshot = environment.snapshot(SnapshotRequest(detailed = setOf(ids[0])))
+        val snapshot = environment.snapshot(SnapshotRequest(details = NodeDetailsRequest(setOf(ids[0]))))
         val details = checkNotNull(snapshot.nodes[0].details)
         assertEquals(listOf(ContentSnapshot("x", ValueSnapshot.of(3.0), "Double")), details.contents)
-        val reaction = details.reactions.single()
+        val reaction = checkNotNull(details.reactions).single()
         assertEquals(1.0, reaction.meanDelay)
         assertTrue(reaction.timeDistribution.orEmpty().startsWith("DiracComb"))
         assertTrue(snapshot.nodes.drop(1).all { it.details == null })
+    }
+
+    @Test
+    fun `details hold only the requested parts, empty rather than absent when the node has none`() {
+        val request = NodeDetailsRequest(setOf(ids[1]), reactions = false, properties = false)
+        val snapshot = environment.snapshot(SnapshotRequest(details = request))
+        assertEquals(NodeDetails(contents = emptyList()), snapshot.nodes[1].details)
     }
 
     @Test

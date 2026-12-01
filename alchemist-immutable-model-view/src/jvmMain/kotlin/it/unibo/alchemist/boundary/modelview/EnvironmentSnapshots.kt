@@ -39,11 +39,14 @@ object EnvironmentSnapshots {
                     id = node.id,
                     coordinates = currentPositionOf(node).coordinates.toList(),
                     values = molecules
-                        .mapNotNull { (name, molecule) ->
+                        .takeIf { it.isNotEmpty() }
+                        ?.mapNotNull { (name, molecule) ->
                             node.contents.current[molecule]?.let { name to ValueSnapshot.of(it, request.valueLimits) }
                         }
-                        .toMap(),
-                    details = node.details(request.valueLimits).takeIf { node.id in request.detailed },
+                        ?.toMap(),
+                    details = request.details
+                        .takeIf { node.id in it.nodes }
+                        ?.let { node.details(it, request.valueLimits) },
                 )
             },
             links = request.maxLinks?.let { links(it) },
@@ -63,16 +66,16 @@ object EnvironmentSnapshots {
         text = toString(),
     )
 
-    private fun Node<*>.details(limits: ValueLimits) = NodeDetails(
-        contents = contents.current.map { (molecule, concentration) ->
+    private fun Node<*>.details(request: NodeDetailsRequest, limits: ValueLimits) = NodeDetails(
+        contents = contents.current.takeIf { request.contents }?.map { (molecule, concentration) ->
             ContentSnapshot(
                 molecule = molecule.toString(),
                 value = ValueSnapshot.of(concentration, limits),
                 type = concentration?.let { it::class.simpleName } ?: "null",
             )
         },
-        reactions = reactions.current.map { it.toSnapshot() },
-        properties = properties.map(Any::toString),
+        reactions = reactions.current.takeIf { request.reactions }?.map { it.toSnapshot() },
+        properties = properties.takeIf { request.properties }?.map(Any::toString),
     )
 
     /** Every link once, or the [max] with the lowest score, found without sorting them all. */

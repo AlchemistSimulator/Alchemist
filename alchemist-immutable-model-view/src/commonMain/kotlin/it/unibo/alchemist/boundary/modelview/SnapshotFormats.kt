@@ -23,6 +23,7 @@ object SnapshotFormats {
      * ProtoBuf: more compact than JSON.
      * Fields are numbered in declaration order, so the bytes are not stable across versions of Alchemist:
      * both ends must use the same one.
+     * It reads an empty collection back as `null`, so only JSON keeps "asked for, but empty" apart from "not asked".
      */
     // The ProtoBuf format is experimental: the opt-in stays here, as it is exposed as a plain BinaryFormat.
     @OptIn(ExperimentalSerializationApi::class)

@@ -185,7 +185,7 @@ private fun ValueField(shown: String, modifier: Modifier, description: String? =
     )
 }
 
-/** A narrow button showing [glyph]. */
+/** A row adding a molecule with its value, sent through [onSet] if the molecule has a name. */
 @Composable
 private fun NewMoleculeRow(onSet: (molecule: String, value: String) -> Unit) {
     var molecule by remember { mutableStateOf("") }

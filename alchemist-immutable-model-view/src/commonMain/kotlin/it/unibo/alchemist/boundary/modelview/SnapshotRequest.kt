@@ -15,7 +15,7 @@ import kotlinx.serialization.Serializable
  * What a snapshot holds besides time, status and node positions, so that it costs only what its consumer needs.
  *
  * @property values the molecules whose concentration every node carries in [NodeSnapshot.values].
- * @property detailed the ids of the nodes whose [NodeDetails] are built.
+ * @property details which nodes get [NodeDetails], and which parts of them.
  * @property maxLinks how many links are sent at most, a stable sample if there are more; `null` sends none.
  * @property valueLimits how much of each value is kept.
  * @property environmentReactions whether the reactions of the environment itself are sent.
@@ -23,7 +23,7 @@ import kotlinx.serialization.Serializable
 @Serializable
 data class SnapshotRequest(
     val values: Set<String> = emptySet(),
-    val detailed: Set<Int> = emptySet(),
+    val details: NodeDetailsRequest = NodeDetailsRequest(),
     val maxLinks: Int? = null,
     val valueLimits: ValueLimits = ValueLimits(),
     val environmentReactions: Boolean = false,

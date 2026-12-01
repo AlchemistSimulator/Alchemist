@@ -16,13 +16,14 @@ import kotlinx.serialization.Serializable
  *
  * @property id the node id.
  * @property coordinates the node position.
- * @property values the values asked for, such as the concentration of a molecule, by name.
+ * @property values the values asked for, such as the concentration of a molecule, by name;
+ *   `null` if none was asked for.
  * @property details what an inspector shows of the node, or `null` if not asked for, as it is costly.
  */
 @Serializable
 data class NodeSnapshot(
     val id: Int,
     val coordinates: List<Double>,
-    val values: Map<String, ValueSnapshot> = emptyMap(),
+    val values: Map<String, ValueSnapshot>? = null,
     val details: NodeDetails? = null,
 )

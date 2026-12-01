@@ -38,7 +38,7 @@ internal object DisplayValues {
     }
 
     /**
-     * Shortens this number as [Long.formatCompact] if it is a whole number, or leaves it as it is otherwise.
+     * Shortens this number as [formatCompact] does for a [Long] if it is a whole number, or leaves it as it is.
      */
     fun Double.formatCompact(): String =
         if (this == kotlin.math.floor(this) && this < Long.MAX_VALUE) toLong().formatCompact() else toString()

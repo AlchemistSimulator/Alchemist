@@ -54,6 +54,14 @@ class SimulationSnapshotTest {
     }
 
     @Test
+    fun `JSON keeps what was asked for but is empty apart from what was not asked for`() {
+        val json = SnapshotFormats.json
+        val nodes = listOf(NodeSnapshot(0, listOf(0.0, 0.0), values = emptyMap()), NodeSnapshot(1, listOf(1.0, 1.0)))
+        val partial = SimulationSnapshot(nodes = nodes, environmentReactions = emptyList())
+        assertEquals(partial, json.decodeFromString<SimulationSnapshot>(json.encodeToString(partial)))
+    }
+
+    @Test
     fun `a snapshot survives ProtoBuf, in fewer bytes than JSON`() {
         val protoBuf = SnapshotFormats.protoBuf
         val bytes = protoBuf.encodeToByteArray(snapshot)

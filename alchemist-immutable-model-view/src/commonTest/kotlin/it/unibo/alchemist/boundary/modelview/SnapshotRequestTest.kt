@@ -11,42 +11,82 @@ package it.unibo.alchemist.boundary.modelview
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 class SnapshotRequestTest {
+    private val box = BoundingBox(min = listOf(0.0, 0.0), max = listOf(1.0, 1.0))
+
     @Test
     fun `adding requests asks for what either asks for`() {
-        val first = SnapshotRequest(values = setOf("a"), maxLinks = 10)
-        val second = SnapshotRequest(values = setOf("b"), environmentReactions = true)
+        val first = SnapshotRequest(
+            region = RegionRequest(box, NodeRequest(molecules = MoleculeRequest.Only(setOf("a")))),
+            environment = EnvironmentRequest(reactions = true),
+        )
+        val second = SnapshotRequest(
+            region = RegionRequest(BoundingBox(listOf(-1.0, 0.5), listOf(0.5, 2.0)), NodeRequest(links = true)),
+        )
         assertEquals(
             SnapshotRequest(
-                values = setOf("a", "b"),
-                maxLinks = 10,
-                environmentReactions = true,
+                region = RegionRequest(
+                    BoundingBox(listOf(-1.0, 0.0), listOf(1.0, 2.0)),
+                    NodeRequest(molecules = MoleculeRequest.Only(setOf("a")), links = true),
+                ),
+                environment = EnvironmentRequest(reactions = true),
             ),
             first + second,
         )
     }
 
     @Test
-    fun `adding requests keeps the larger link budget`() {
-        assertEquals(20, (SnapshotRequest(maxLinks = 20) + SnapshotRequest(maxLinks = 10)).maxLinks)
+    fun `a region without bounds covers the whole space, also once added`() {
+        val whole = RegionRequest()
+        assertTrue(listOf(1e9, -1e9) in whole)
+        assertNull((whole + RegionRequest(box)).bounds)
+        assertNull((RegionRequest(box) + whole).bounds)
+    }
+
+    @Test
+    fun `every molecule wins over some, and some add up`() {
+        assertEquals(MoleculeRequest.All, MoleculeRequest.Only(setOf("a")) + MoleculeRequest.All)
+        assertEquals(
+            MoleculeRequest.Only(setOf("a", "b")),
+            MoleculeRequest.Only(setOf("a")) + MoleculeRequest.Only(setOf("b")),
+        )
+        assertFalse("a" in MoleculeRequest.NONE)
     }
 
     @Test
     fun `the empty request adds nothing`() {
         val request = SnapshotRequest(
-            values = setOf("a"),
-            details = NodeDetailsRequest(nodes = setOf(1), reactions = false),
-            maxLinks = 3,
+            region = RegionRequest(box, NodeRequest(reactions = true)),
+            nodes = NodeIdsRequest(setOf(1), NodeRequest(molecules = MoleculeRequest.All)),
         )
         assertEquals(request, request + SnapshotRequest())
         assertEquals(request, SnapshotRequest() + request)
     }
 
     @Test
-    fun `detailed nodes are merged with the parts either asks for`() {
-        val merged = NodeDetailsRequest(nodes = setOf(1), contents = false, reactions = false) +
-            NodeDetailsRequest(nodes = setOf(2), contents = false, properties = false)
-        assertEquals(NodeDetailsRequest(nodes = setOf(1, 2), contents = false), merged)
+    fun `nodes by id are merged with what either asks for, ignoring requests with no nodes`() {
+        val merged =
+            NodeIdsRequest(setOf(1), NodeRequest(reactions = true)) +
+                NodeIdsRequest(setOf(2), NodeRequest(links = true))
+        assertEquals(NodeIdsRequest(setOf(1, 2), NodeRequest(reactions = true, links = true)), merged)
+        assertEquals(merged, merged + NodeIdsRequest(node = NodeRequest(properties = true)))
+    }
+
+    @Test
+    fun `a node carries what the region and its id ask for`() {
+        val request = SnapshotRequest(
+            region = RegionRequest(box, NodeRequest(links = true)),
+            nodes = NodeIdsRequest(setOf(1, 2), NodeRequest(reactions = true)),
+        )
+        assertEquals(NodeRequest(reactions = true, links = true), request.nodeRequest(1, listOf(0.5, 0.5)))
+        assertEquals(NodeRequest(reactions = true), request.nodeRequest(2, listOf(5.0, 5.0)))
+        assertEquals(NodeRequest(links = true), request.nodeRequest(3, listOf(1.0, 0.0)))
+        assertNull(request.nodeRequest(3, listOf(5.0, 5.0)))
+        assertTrue(request.asksForLinks)
+        assertFalse(SnapshotRequest(nodes = NodeIdsRequest(node = NodeRequest(links = true))).asksForLinks)
     }
 }

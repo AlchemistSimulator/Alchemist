@@ -14,9 +14,12 @@ import it.unibo.alchemist.boundary.composeui.model.drag.NodePositionUpdate
 import it.unibo.alchemist.boundary.composeui.util.TestSimulations
 import it.unibo.alchemist.boundary.composeui.util.TestSimulations.runningInBackground
 import it.unibo.alchemist.boundary.composeui.view.state.ComposeUiStateStore
-import it.unibo.alchemist.boundary.modelview.NodeDetailsRequest
+import it.unibo.alchemist.boundary.modelview.ConcentrationSnapshot
+import it.unibo.alchemist.boundary.modelview.MoleculeRequest
+import it.unibo.alchemist.boundary.modelview.NodeIdsRequest
+import it.unibo.alchemist.boundary.modelview.NodeRequest
+import it.unibo.alchemist.boundary.modelview.RegionRequest
 import it.unibo.alchemist.boundary.modelview.SnapshotRequest
-import it.unibo.alchemist.boundary.modelview.ValueSnapshot
 import it.unibo.alchemist.model.molecules.SimpleMolecule
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -34,14 +37,15 @@ class LocalSessionNodesTest {
         val simulation = TestSimulations.ticking(0.0 to 0.0, 1.0 to 1.0)
         val nodes = simulation.environment.nodes.current
         val session = LocalSession(simulation, store)
-        session.request(SnapshotRequest(values = setOf("x")))
+        val values = NodeRequest(molecules = MoleculeRequest.Only(setOf("x")))
+        session.request(SnapshotRequest(region = RegionRequest(node = values)))
         simulation.runningInBackground {
             // Protelis runs the value as a program.
             session.nodes.setConcentration(nodes.map { it.id }, "x", "2 + 1")
         }
         nodes.forEach { assertEquals(3.0, it[MOLECULE].getOrNull()) }
-        val sent = checkNotNull(session.snapshots.value).nodes.map { it.values?.get("x") }
-        assertEquals(listOf(ValueSnapshot.of(3.0), ValueSnapshot.of(3.0)), sent)
+        val sent = checkNotNull(session.snapshots.value).nodes.map { node -> node.molecules?.single()?.concentration }
+        assertEquals(listOf(ConcentrationSnapshot.of(3.0), ConcentrationSnapshot.of(3.0)), sent)
     }
 
     @Test
@@ -76,11 +80,11 @@ class LocalSessionNodesTest {
         val simulation = TestSimulations.ticking(0.0 to 0.0, 1.0 to 1.0)
         val (first, second) = simulation.environment.nodes.current.toList()
         val session = LocalSession(simulation, store)
-        session.request(SnapshotRequest(details = NodeDetailsRequest(setOf(first.id))))
+        session.request(SnapshotRequest(nodes = NodeIdsRequest(setOf(first.id), NodeRequest(reactions = true))))
         simulation.runningInBackground {
             session.transport.step()
         }
-        val sent = checkNotNull(session.snapshots.value).nodes.associate { it.id to it.details?.reactions }
+        val sent = checkNotNull(session.snapshots.value).nodes.associate { it.id to it.reactions }
         assertEquals(first.reactions.current.size, sent[first.id]?.size)
         assertNull(sent[second.id])
     }
@@ -91,6 +95,7 @@ class LocalSessionNodesTest {
         val environment = simulation.environment
         val (first, second) = environment.nodes.current.sortedBy { environment.currentPositionOf(it).x }
         val session = LocalSession(simulation, store)
+        session.request(EVERY_NODE)
         simulation.runningInBackground {
             session.nodes.move(
                 listOf(
@@ -105,7 +110,7 @@ class LocalSessionNodesTest {
     }
 
     @Test
-    fun `a clone has the contents of its original, at the given position`() = runTest {
+    fun `a clone has the molecules of its original, at the given position`() = runTest {
         val simulation = TestSimulations.ticking(0.0 to 0.0)
         val environment = simulation.environment
         val original = environment.nodes.current.single()
@@ -125,6 +130,7 @@ class LocalSessionNodesTest {
         val environment = simulation.environment
         val (deleted, kept) = environment.nodes.current.toList()
         val session = LocalSession(simulation, store)
+        session.request(EVERY_NODE)
         val selected = simulation.runningInBackground {
             session.transport.step()
             val before = AlchemistUiState()
@@ -140,5 +146,8 @@ class LocalSessionNodesTest {
     private companion object {
         const val MISSING_NODE = 42
         val MOLECULE = SimpleMolecule("x")
+
+        /** Every node, with its position only. */
+        val EVERY_NODE = SnapshotRequest(region = RegionRequest())
     }
 }

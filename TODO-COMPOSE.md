@@ -126,7 +126,7 @@ A way to look at the UI while developing, for both the developer and the agent.
 - [ ] **Browser snapshots (optional, later).** Headless Chromium screenshots of the wasm build, so both targets can be compared visually.
 - [ ] **Scenarios.** Add `snapshots/` scenarios covering:
   - [x] a plain 2D grid (`grid.alchemist.kts`)
-  - [x] a dense random deployment with links (`dense.alchemist.kts`, enough links to be sampled)
+  - [x] a dense random deployment with links (`dense.alchemist.kts`, with many links)
   - obstacles
   - a map environment
   - a layer
@@ -153,27 +153,27 @@ Five layers, each depending only on those above it:
 - [x] **Module.** Kotlin Multiplatform (JVM, JS, wasm), `@Serializable` types in `commonMain`, depending on nothing of Alchemist there; the snapshot builder in `jvmMain`, depending on `alchemist-api`.
 - [ ] **Types**: a snapshot holding
   - [x] time, step, status (mirrored until Phase 8);
-  - [x] nodes: id and position, plus the values requested;
-  - [x] node details: every molecule with its value, the properties as text, and the reactions with their type, next occurrence, whether they can run, mean delay, time distribution, and their conditions and actions as text;
-  - [x] links, possibly a sample of them, with their total count;
+  - [x] nodes: id and position, plus what was asked for them (`NodeRequest`): some or all of their molecules with their concentrations, the properties as text, and the reactions with their type, next occurrence, whether they can run, mean delay, time distribution, and their conditions and actions as text;
+  - [x] the links of the nodes asking for them;
   - [x] the environment's own reactions (`Environment` is a `ReactionHost`), as `ReactionSnapshot`s, `null` unless asked for;
   - [ ] environment-level primitives: layers, obstacles, polygons, polylines, raster grids, markers, with the effects that draw them (Phase 3 and 6);
   - [ ] the coordinate system (Euclidean or geographic), with maps (Phase 5).
 
-  Concentrations keep their structure: numbers, booleans, collections (items, size, whether a set) and maps, each with its text; anything else is text. Collections keep their first items and their size, within limits on items, depth and text length (`ValueLimits`), set by the producer (`SnapshotMonitor`), not by the request: no consumer wants less, and requests add up only by asking for more. Edits go back as text, parsed by the incarnation.
+  Concentrations (`ConcentrationSnapshot`) keep their structure: numbers, booleans, collections (items, whether a set) and maps, each with its text; anything else is text. They are sent whole: the request bounds the cost, asking only for the molecules needed. A collection holding itself shows the cycle. Edits go back as text, parsed by the incarnation.
+  Names: `XSnapshot` pictures one model thing X, the root being `Snapshot`; `XRequest` says what goes in an `XSnapshot`, or which Xs; plural names are kept for helper objects (`SnapshotFormats`, `EnvironmentSnapshots`).
   It is a description, not a checkpoint: no simulation can be rebuilt from it.
   JSON through `SnapshotFormats.json`, which keeps infinite and NaN values; ProtoBuf through `SnapshotFormats.protoBuf`, with fields numbered in declaration order. The ProtoBuf layout is not part of the Alchemist API: it may change in any release, so both ends must run the same version.
 - [x] **Time distributions describe themselves.** Only `DiracComb` overrides `toString`; the others print `Class@hash`, which is what a reaction's time distribution shows. Give each one a `toString` with its parameters, and `SAPEREExponentialTime` its rate equation, which today only `SAPERENodeReaction.schedulingAsString` (protected) shows.
-- [x] **Complete types, partial instances.** A snapshot holds only what its consumer asked for: GraphQL, the selection set of the query; the UI, the selected nodes and the values its effects need (Phase 3). Whatever was not asked is absent, never empty, so absent and empty stay distinct. Node values, environment reactions, links, and each part of a node's details (contents, reactions, properties, through `NodeDetailsRequest`) are `null` unless asked for; positions are always sent. ProtoBuf reads an empty collection back as `null`, so only JSON keeps the two apart.
-- [x] **Snapshot builder** (JVM): builds a snapshot from an `Environment` and a `SnapshotRequest` (values, detailed nodes, link limit), merged with `SnapshotRequest.plus`, on the simulation thread, in one go, so that every part refers to the same step. Links are a stable sample, the lowest XXH32 scores; composeui's own sampling (`EdgeSnapshot`, `EdgeKey`) goes when the UI moves to snapshots.
+- [x] **Complete types, partial instances.** A snapshot holds only what its consumer asked for: GraphQL, the selection set of the query; the UI, every node with what its effects need (Phase 3), and everything about the selected nodes. Whatever was not asked is absent, never empty, so absent and empty stay distinct. A `SnapshotRequest` holds the nodes within a region (`RegionRequest`, a `BoundingBox`, or all the space), some nodes by id wherever they are (`NodeIdsRequest`), and parts of the environment (`EnvironmentRequest`); each node carries what the region and its id ask for (`NodeRequest`: molecules through `MoleculeRequest`, reactions, properties, links), and its position. Links go with the nodes asking for them; the other end of a link leaving the region comes with its position only. ProtoBuf reads an empty collection back as `null`, so only JSON keeps the two apart.
+- [x] **Snapshot builder** (JVM): builds a snapshot from an `Environment` and a `SnapshotRequest`, merged with `SnapshotRequest.plus`, on the simulation thread, in one go, so that every part refers to the same step. Links are not sampled: the region bounds their number.
 - [ ] **Freshness and cost.**
   - [x] Latest snapshot wins (conflated `StateFlow`): a slow consumer skips snapshots, but never shows an old one; the last one after pause or termination is always sent. `SnapshotMonitor` publishes once initialized, at the steps its consumer marks as due, when the request changes, on `refresh()` (called after pausing), and at the end.
-  - [ ] **Values in full.** The large value editor shows the copy cut to `ValueLimits` from the node details. It should ask for its one value (node, molecule) in full through its own request.
+  - [ ] **Global figures.** Once the UI asks only for the region in view, the snapshot must still carry the node count, and the bounds of all nodes, to frame the scenario.
   - [ ] Over the network (Phase 4), node data may go as changes against the last snapshot received, keyed by node id, with a full snapshot on (re)connection.
 
 ### Layer 5: the UI on layer 2
 
-- [x] **Session abstraction** in `commonMain`: a `SimulationSession` with `snapshots: StateFlow<…>`, what to include (selection, effect requirements), commands (play, pause, step, go to time/step, move/clone/delete nodes, set concentrations, set pacing), and the active effect configuration (Phase 3). The UI derives its `SnapshotRequest` from the selection and the links toggle, and folds each snapshot into its state (`ComposeUiController.sync`). Dialogs and the pace still go to the UI store: `RemoteSession` will need them as results or state of their own.
+- [x] **Session abstraction** in `commonMain`: a `SimulationSession` with `snapshots: StateFlow<…>`, what to include (selection, effect requirements), commands (play, pause, step, go to time/step, move/clone/delete nodes, set concentrations, set pacing), and the active effect configuration (Phase 3). The UI derives its `SnapshotRequest` from the selection, the effects shown, and the inspector, and folds each snapshot into its state (`ComposeUiController.sync`). Dialogs and the pace still go to the UI store: `RemoteSession` will need them as results or state of their own.
   - [x] `LocalSession` (JVM): in memory, on the engine commands and a `SnapshotMonitor`, fed by `ComposeMonitor` at the steps its frame schedule picks.
   - `RemoteSession` (common): through a service, in Phase 4.
 - [x] **Environment inspector.** Show the environment's reactions, read-only, like those of a node: in an inspector panel opened when no node is selected, or from a control in the bottom bar. The snapshot carries them only while the panel is open. A small see-through "Inspect Environment" button, right of the scale legend, opens it in place of any selected nodes, or closes it if shown. While the inspector is open, the legend and the button move left of it and above the dock, so neither covers them.
@@ -192,7 +192,7 @@ Five layers, each depending only on those above it:
   - [x] **Node effects** are applied to each visible node. `PlainNodes` draws each node as a dot, as the viewport did before effects.
   - [ ] **Scene effects** are drawn once per frame: obstacles, layers, graphs. `PlainLinks` is the first: links are a scene effect, and `ScreenScene` gives scene effects the links on screen, worked out only if one draws them.
 - [x] `EffectGroup`: `name`, `enabled`, `opacity`, and an ordered list of effects. The UI shows an ordered list of groups. Toggling a group shows or hides a whole visualisation in one click; toggling an effect within a group fine-tunes it.
-- [ ] **Data requirements.** So far, each effect declares its `SnapshotRequest` (`Effect.request`), and the requests of the effects drawn are added (`SnapshotRequest.plus`) to the one of the UI. Each effect declares what it needs, for example "concentration of molecule `x`", "property `p` of molecule `x`" (DrawShape semantics through `Incarnation.getProperty`), "obstacles", "layer `L` sampled at N×N", "navigation graph". The requirements are part of the snapshot request (layer 2): the builder collects only the union of those of enabled effects. Disabled groups cost nothing.
+- [ ] **Data requirements.** So far, each effect declares what each node drawn carries (`Effect.nodeRequest`), and the UI asks the region drawn for the sum of those of the effects shown. Each effect declares what it needs, for example "concentration of molecule `x`", "property `p` of molecule `x`" (DrawShape semantics through `Incarnation.getProperty`), "obstacles", "layer `L` sampled at N×N", "navigation graph". The requirements are part of the snapshot request (layer 2): the builder collects only the union of those of enabled effects. Disabled groups cost nothing.
 - [x] **Rendering.** A common renderer draws effects through `DrawScope`, in group order and effect order within a group, applying group opacity. The UI state holds the configuration, `EffectConfiguration.DEFAULT` until one can be given; the selection halo stays with the viewport, under the effects.
 - [ ] **Parameter descriptors.** Each effect type exposes typed parameter descriptors: number with range, colour, enum, molecule name, boolean. The editor UI is generated from these, with no reflection.
 - [ ] **Extensibility.** A polymorphic serializer registry, with JVM extractor contributions discovered through `ServiceLoader`, so new effects can be added without touching the core.
@@ -203,7 +203,8 @@ Five layers, each depending only on those above it:
 - [ ] `ComposeMonitor` parameter `effects: <path or classpath resource>`, mirroring `SwingGUI`'s `graphics`.
 - [ ] Inline definition in the simulation YAML / Kotlin DSL under the monitor's parameters.
 - [x] Default configuration when none is given: one group, "Nodes", with a plain node effect, plus a "Links" group that is off by default, drawn under the nodes.
-- [x] Once links are an effect, remove the ad-hoc link state from the UI model. `AlchemistUiState.showLinks` is gone: the settings show a switch per group, until the effects panel. The notice of sampled links stays, shown whenever the snapshot carries a sample.
+- [x] Once links are an effect, remove the ad-hoc link state from the UI model. `AlchemistUiState.showLinks` is gone: the settings show a switch per group, until the effects panel. Links are no longer sampled, so the notice of sampled links is gone.
+- [ ] Ask only for the region in view, plus a margin for effects reaching past their nodes and for panning, instead of the whole space, so that the links sent are those in view.
 - [ ] Fix the culling of links: today a link is drawn only if both its nodes are on screen, so a link from a visible node to one off screen disappears. Cull a link only if its segment misses the view: a link between two off-screen nodes can still cross it.
 
 ### UI
@@ -283,7 +284,7 @@ One step per effect: extractor (JVM), renderer (common), descriptor, snapshot sc
   - "only nodes containing molecule";
   - colour from a molecule property on a chosen channel (A/R/G/B/H/S/B), with min/max/order of magnitude and reverse;
   - "write the value".
-- [x] **Links:** colour and width (`PlainLinks`); current sampling policy for dense graphs.
+- [x] **Links:** colour and width (`PlainLinks`); drawn whole, the region bounding their number.
 - [ ] **Animated links:** bidirectional arrows moving along each link. `ScreenScene` needs the frame time, and the viewport must keep redrawing while an animated effect is shown, even when paused.
 - [ ] **Obstacles** (`Environment2DWithObstacles`): actual shapes rather than Swing's bounding boxes; refreshed only when obstacles move.
 - [ ] **Navigation graph** (`ImageEnvironmentWithGraph`): rooms, passages, centroid links.

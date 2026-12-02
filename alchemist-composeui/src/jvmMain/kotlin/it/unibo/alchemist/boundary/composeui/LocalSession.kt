@@ -11,7 +11,7 @@ package it.unibo.alchemist.boundary.composeui
 
 import it.unibo.alchemist.boundary.composeui.session.SimulationSession
 import it.unibo.alchemist.boundary.composeui.view.state.ComposeUiStateStore
-import it.unibo.alchemist.boundary.modelview.SimulationSnapshot
+import it.unibo.alchemist.boundary.modelview.Snapshot
 import it.unibo.alchemist.boundary.modelview.SnapshotMonitor
 import it.unibo.alchemist.boundary.modelview.SnapshotRequest
 import it.unibo.alchemist.core.Simulation
@@ -31,7 +31,7 @@ internal class LocalSession<T, P : Position<P>>(
     private val monitor: SnapshotMonitor<T, P> = SnapshotMonitor<T, P>().also(simulation::addOutputMonitor),
 ) : SimulationSession {
     private val bridge = EngineBridge(simulation, monitor, store, throttle)
-    override val snapshots: StateFlow<SimulationSnapshot?> = monitor.snapshots
+    override val snapshots: StateFlow<Snapshot?> = monitor.snapshots
     override val transport: SimulationSession.Transport = EngineTransport(bridge)
     override val pace: SimulationSession.Pace = EnginePace(bridge, throttle)
     override val nodes: SimulationSession.Nodes = EngineNodes(bridge)

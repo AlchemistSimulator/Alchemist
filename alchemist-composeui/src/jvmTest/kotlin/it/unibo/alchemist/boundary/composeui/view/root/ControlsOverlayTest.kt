@@ -49,11 +49,11 @@ import kotlin.test.assertEquals
 @OptIn(ExperimentalTestApi::class)
 class ControlsOverlayTest {
     @Test
-    fun `the settings button shows and hides the fps cap and the links switch`() = runComposeUiTest {
+    fun `the settings button shows and hides the fps cap and a switch for each effect group`() = runComposeUiTest {
         setContent { OverlayOverViewport() }
         onNodeWithContentDescription("Display settings").performClick()
         onNodeWithText("FPS cap").assertExists()
-        onNodeWithText("links").assertExists()
+        EffectConfiguration.DEFAULT.groups.forEach { onNodeWithText(it.name).assertExists() }
         onNodeWithContentDescription("Display settings").performClick()
         waitForIdle()
         onNodeWithText("FPS cap").assertDoesNotExist()

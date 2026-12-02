@@ -19,17 +19,17 @@ import kotlinx.serialization.Serializable
  * @property step the number of steps done.
  * @property status the simulation status.
  * @property dimensions how many coordinates each position has.
- * @property nodes every node, with its position.
- * @property links the links between nodes, or `null` if not asked for.
- * @property environmentReactions the reactions of the environment itself, or `null` if not asked for.
+ * @property nodes the nodes asked for, and the other ends of the links sent, with their position only.
+ * @property links the links of the nodes asked to carry them, or `null` if not asked for.
+ * @property environment the parts of the environment asked for.
  */
 @Serializable
-data class SimulationSnapshot(
+data class Snapshot(
     val time: Double = 0.0,
     val step: Long = 0,
     val status: SimulationStatus = SimulationStatus.INIT,
     val dimensions: Int = 2,
     val nodes: List<NodeSnapshot> = emptyList(),
-    val links: LinksSnapshot? = null,
-    val environmentReactions: List<ReactionSnapshot>? = null,
+    val links: List<LinkSnapshot>? = null,
+    val environment: EnvironmentSnapshot = EnvironmentSnapshot(),
 )

@@ -11,47 +11,49 @@ package it.unibo.alchemist.boundary.modelview
 
 import it.unibo.alchemist.core.SimulationState
 import it.unibo.alchemist.model.Environment
+import it.unibo.alchemist.model.Molecule
 import it.unibo.alchemist.model.Node
 import it.unibo.alchemist.model.Position
 import it.unibo.alchemist.model.Reaction
 import it.unibo.alchemist.model.TimeDistributedReaction
-import java.util.PriorityQueue
 
 /** Builds snapshots of a running simulation. */
 object EnvironmentSnapshots {
     /**
-     * This environment at [time] and [step], holding what [request] asks for, with values cut to [limits].
+     * This environment at [time] and [step], holding what [request] asks for.
      * Call it on the simulation thread, between two steps, so that every part refers to the same moment.
      */
     fun <T, P : Position<P>> Environment<T, P>.snapshot(
         request: SnapshotRequest = SnapshotRequest(),
-        limits: ValueLimits = ValueLimits(),
         time: Double = simulation.currentTime.toDouble(),
         step: Long = simulation.step,
-    ): SimulationSnapshot {
-        val molecules = request.values.associateWith(incarnation::createMolecule)
-        return SimulationSnapshot(
+    ): Snapshot {
+        val positioned = nodes.current.map { it to currentPositionOf(it).coordinates.toList() }
+        val requests = positioned
+            .mapNotNull { (node, coordinates) -> request.nodeRequest(node.id, coordinates)?.let { node.id to it } }
+            .toMap()
+        val links = when {
+            request.asksForLinks -> linksOf(nodes.current.filter { requests[it.id]?.links == true })
+            else -> null
+        }
+        val ends = links.orEmpty().flatMap { listOf(it.from, it.to) }.toSet()
+        val molecules = HashMap<String, Molecule>()
+        return Snapshot(
             time = time,
             step = step,
             status = simulation.state.toStatus(),
             dimensions = dimensions,
-            nodes = nodes.current.map { node ->
-                NodeSnapshot(
-                    id = node.id,
-                    coordinates = currentPositionOf(node).coordinates.toList(),
-                    values = molecules
-                        .takeIf { it.isNotEmpty() }
-                        ?.mapNotNull { (name, molecule) ->
-                            node.contents.current[molecule]?.let { name to ValueSnapshot.of(it, limits) }
-                        }
-                        ?.toMap(),
-                    details = request.details
-                        .takeIf { node.id in it.nodes }
-                        ?.let { node.details(it, limits) },
-                )
-            },
-            links = request.maxLinks?.let { links(it) },
-            environmentReactions = reactions.current.takeIf { request.environmentReactions }?.map { it.toSnapshot() },
+            nodes = positioned
+                .filter { (node, _) -> node.id in requests || node.id in ends }
+                .map { (node, coordinates) ->
+                    node.toSnapshot(coordinates, requests[node.id] ?: NodeRequest()) { name ->
+                        molecules.getOrPut(name) { incarnation.createMolecule(name) }
+                    }
+                },
+            links = links,
+            environment = EnvironmentSnapshot(
+                reactions = reactions.current.takeIf { request.environment.reactions }?.map { it.toSnapshot() },
+            ),
         )
     }
 
@@ -67,32 +69,38 @@ object EnvironmentSnapshots {
         text = toString(),
     )
 
-    private fun Node<*>.details(request: NodeDetailsRequest, limits: ValueLimits) = NodeDetails(
-        contents = contents.current.takeIf { request.contents }?.map { (molecule, concentration) ->
-            ContentSnapshot(
-                molecule = molecule.toString(),
-                value = ValueSnapshot.of(concentration, limits),
-                type = concentration?.let { it::class.simpleName } ?: "null",
-            )
+    private fun <T> Node<T>.toSnapshot(
+        coordinates: List<Double>,
+        request: NodeRequest,
+        molecule: (String) -> Molecule,
+    ) = NodeSnapshot(
+        id = id,
+        coordinates = coordinates,
+        molecules = when (val molecules = request.molecules) {
+            MoleculeRequest.NONE -> null
+            MoleculeRequest.All -> contents.current.map { (held, concentration) ->
+                moleculeSnapshot(held.toString(), concentration)
+            }
+            is MoleculeRequest.Only -> molecules.names.mapNotNull { name ->
+                contents.current[molecule(name)]?.let { moleculeSnapshot(name, it) }
+            }
         },
         reactions = reactions.current.takeIf { request.reactions }?.map { it.toSnapshot() },
         properties = properties.takeIf { request.properties }?.map(Any::toString),
     )
 
-    /** Every link once, or the [max] with the lowest score, found without sorting them all. */
-    private fun <T> Environment<T, *>.links(max: Int): LinksSnapshot {
-        val keys = nodes.current
-            .asSequence()
-            .flatMap { node -> neighborhoodOf(node).current.neighbors.asSequence().map { node.id to it.id } }
-            .mapNotNull { (first, second) -> LinkKey.of(first, second) }
-            .toHashSet()
-        val lowest = PriorityQueue(max + 1, compareByDescending(LinkKey::sampleScore))
-        keys.forEach { key ->
-            lowest.add(key)
-            lowest.takeIf { it.size > max }?.poll()
-        }
-        return LinksSnapshot(lowest.sortedBy(LinkKey::sampleScore).map(LinkKey::snapshot), total = keys.size)
-    }
+    private fun moleculeSnapshot(name: String, concentration: Any?) = MoleculeSnapshot(
+        name = name,
+        concentration = ConcentrationSnapshot.of(concentration),
+        type = concentration?.let { it::class.simpleName } ?: "null",
+    )
+
+    /** Every link of [linked] once, from the lower id to the higher. */
+    private fun <T> Environment<T, *>.linksOf(linked: List<Node<T>>): List<LinkSnapshot> = linked
+        .flatMap { node -> neighborhoodOf(node).current.neighbors.map { node.id to it.id } }
+        .filter { (first, second) -> first != second }
+        .map { (first, second) -> LinkSnapshot(minOf(first, second), maxOf(first, second)) }
+        .distinct()
 
     private fun SimulationState.toStatus(): SimulationStatus = when (this) {
         SimulationState.INIT -> SimulationStatus.INIT

@@ -10,32 +10,29 @@
 package it.unibo.alchemist.boundary.composeui.util
 
 import it.unibo.alchemist.boundary.composeui.model.AlchemistUiState
-import it.unibo.alchemist.boundary.modelview.ContentSnapshot
-import it.unibo.alchemist.boundary.modelview.NodeDetails
+import it.unibo.alchemist.boundary.modelview.MoleculeSnapshot
 import it.unibo.alchemist.boundary.modelview.NodeSnapshot
 import it.unibo.alchemist.boundary.modelview.ReactionSnapshot
-import it.unibo.alchemist.boundary.modelview.SimulationSnapshot
+import it.unibo.alchemist.boundary.modelview.Snapshot
 
 /**
  * Snapshots built by hand, for the tests of the UI state.
  */
 internal object TestSnapshots {
-    /** Node [id] at [coordinates], with details only if [contents] or [reactions] are given. */
+    /** Node [id] at [coordinates], carrying [molecules] and [reactions] if given. */
     fun node(
         id: Int,
         vararg coordinates: Double,
-        contents: List<ContentSnapshot>? = null,
+        molecules: List<MoleculeSnapshot>? = null,
         reactions: List<String>? = null,
     ): NodeSnapshot = NodeSnapshot(
         id = id,
         coordinates = coordinates.toList(),
-        details = NodeDetails(
-            contents = contents,
-            reactions = reactions?.map { ReactionSnapshot(type = it, nextOccurrence = 0.0, executable = true) },
-        ).takeIf { contents != null || reactions != null },
+        molecules = molecules,
+        reactions = reactions?.map { ReactionSnapshot(type = it, nextOccurrence = 0.0, executable = true) },
     )
 
     /** The UI showing [nodes], with nothing selected. */
     fun stateOf(vararg nodes: NodeSnapshot): AlchemistUiState =
-        AlchemistUiState(snapshot = SimulationSnapshot(nodes = nodes.toList()))
+        AlchemistUiState(snapshot = Snapshot(nodes = nodes.toList()))
 }

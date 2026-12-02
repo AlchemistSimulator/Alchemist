@@ -38,7 +38,7 @@ class SnapshotMonitorTest {
         simulation.startSimulation(
             atEachStep = { _, _, _, _ ->
                 if (answered.size == 2) {
-                    monitor.request = SnapshotRequest(values = setOf("x"))
+                    monitor.request = VALUES
                 }
                 answered += monitor.hasValues
             },
@@ -51,7 +51,7 @@ class SnapshotMonitorTest {
     fun `once the simulation is over, a new request is answered at once`() {
         val monitor = monitor { _, _ -> false }
         simulation.startSimulation(steps = 1)
-        monitor.request = SnapshotRequest(values = setOf("x"))
+        monitor.request = VALUES
         assertTrue(monitor.hasValues)
     }
 
@@ -71,5 +71,11 @@ class SnapshotMonitorTest {
         SnapshotMonitor<Any, Euclidean2DPosition>(isDue = isDue).also(simulation::addOutputMonitor)
 
     private val SnapshotMonitor<*, *>.hasValues: Boolean
-        get() = snapshots.value?.nodes.orEmpty().any { it.values != null }
+        get() = snapshots.value?.nodes.orEmpty().any { it.molecules != null }
+
+    private companion object {
+        val VALUES = SnapshotRequest(
+            region = RegionRequest(node = NodeRequest(molecules = MoleculeRequest.Only(setOf("x")))),
+        )
+    }
 }

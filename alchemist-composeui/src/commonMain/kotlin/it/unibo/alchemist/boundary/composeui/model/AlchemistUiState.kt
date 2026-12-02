@@ -14,9 +14,13 @@ import it.unibo.alchemist.boundary.composeui.effect.EffectConfiguration
 import it.unibo.alchemist.boundary.composeui.model.InspectorState.NodeGroup
 import it.unibo.alchemist.boundary.composeui.model.InspectorState.SingleNode
 import it.unibo.alchemist.boundary.composeui.util.Snapshots.texts
-import it.unibo.alchemist.boundary.modelview.NodeDetailsRequest
+import it.unibo.alchemist.boundary.modelview.EnvironmentRequest
+import it.unibo.alchemist.boundary.modelview.MoleculeRequest
+import it.unibo.alchemist.boundary.modelview.NodeIdsRequest
+import it.unibo.alchemist.boundary.modelview.NodeRequest
 import it.unibo.alchemist.boundary.modelview.NodeSnapshot
-import it.unibo.alchemist.boundary.modelview.SimulationSnapshot
+import it.unibo.alchemist.boundary.modelview.RegionRequest
+import it.unibo.alchemist.boundary.modelview.Snapshot
 import it.unibo.alchemist.boundary.modelview.SnapshotRequest
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
@@ -36,7 +40,7 @@ import kotlinx.collections.immutable.toImmutableList
  */
 @Immutable
 internal data class AlchemistUiState(
-    val snapshot: SimulationSnapshot? = null,
+    val snapshot: Snapshot? = null,
     val effects: EffectConfiguration = EffectConfiguration.DEFAULT,
     val summary: ImmutableList<Labeled<Any>> = persistentListOf(),
     val controls: SimulationControlsState = SimulationControlsState(),
@@ -50,13 +54,14 @@ internal data class AlchemistUiState(
         get() = snapshot?.nodes.orEmpty()
 
     /**
-     * What the snapshots must hold to show this state: what the effects drawn need,
-     * the details of the selected nodes, and the reactions of the environment if shown.
+     * What the snapshots must hold to show this state: every node, carrying what the effects shown need;
+     * everything about the selected nodes; and the reactions of the environment if shown.
      */
     val snapshotRequest: SnapshotRequest
-        get() = effects.request + SnapshotRequest(
-            details = NodeDetailsRequest(nodes = selectedNodeIds.toSet()),
-            environmentReactions = inspector is InspectorState.Environment,
+        get() = SnapshotRequest(
+            region = RegionRequest(node = effects.nodeRequest),
+            nodes = NodeIdsRequest(ids = selectedNodeIds.toSet(), node = INSPECTED),
+            environment = EnvironmentRequest(reactions = inspector is InspectorState.Environment),
         )
 
     /** This state, showing a dialog. */
@@ -87,7 +92,7 @@ internal data class AlchemistUiState(
         return copy(
             selectedNodeIds = selectedNodes.map(NodeSnapshot::id).toImmutableList(),
             inspector = when (selectedNodes.size) {
-                0 -> InspectorState.Environment(snapshot?.environmentReactions?.texts()).takeIf { environmentOpen }
+                0 -> InspectorState.Environment(snapshot?.environment?.reactions?.texts()).takeIf { environmentOpen }
                 1 -> SingleNode.of(selectedNodes.single())
                 else -> NodeGroup.of(selectedNodes)
             },
@@ -98,7 +103,7 @@ internal data class AlchemistUiState(
     }
 
     /** This state, showing [snapshot]; the selection keeps the nodes still there. */
-    internal fun withSnapshot(snapshot: SimulationSnapshot): AlchemistUiState = copy(
+    internal fun withSnapshot(snapshot: Snapshot): AlchemistUiState = copy(
         snapshot = snapshot,
         controls = controls.copy(time = snapshot.time, step = snapshot.step, status = snapshot.status),
     ).withSelection(selectedNodeIds)
@@ -113,5 +118,10 @@ internal data class AlchemistUiState(
             valueEditor.molecule == molecule &&
             valueEditor.nodeIds.toSet() == requested?.nodeIds?.toSet()
         return copy(valueEditor = requested.takeUnless { alreadyOpen })
+    }
+
+    private companion object {
+        /** What the inspector shows of a node. */
+        val INSPECTED = NodeRequest(molecules = MoleculeRequest.All, reactions = true, properties = true)
     }
 }

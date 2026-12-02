@@ -9,7 +9,7 @@
 
 package it.unibo.alchemist.boundary.composeui.effect
 
-import it.unibo.alchemist.boundary.modelview.SnapshotRequest
+import it.unibo.alchemist.boundary.modelview.NodeRequest
 
 /**
  * Something drawn in the viewport from the snapshots of the simulation.
@@ -21,7 +21,7 @@ internal interface Effect {
     /** The name shown to the user. */
     val name: String
 
-    /** What the snapshots must carry for this effect: by default, nothing more than positions. */
-    val request: SnapshotRequest
-        get() = SnapshotRequest()
+    /** What each node drawn must carry for this effect: by default, its position only. */
+    val nodeRequest: NodeRequest
+        get() = NodeRequest()
 }

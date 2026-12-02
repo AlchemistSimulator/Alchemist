@@ -10,11 +10,10 @@
 package it.unibo.alchemist.boundary.composeui.model
 
 import androidx.compose.runtime.Immutable
-import it.unibo.alchemist.boundary.composeui.util.Snapshots.contents
 import it.unibo.alchemist.boundary.composeui.util.Snapshots.texts
 import it.unibo.alchemist.boundary.composeui.util.Snapshots.x
 import it.unibo.alchemist.boundary.composeui.util.Snapshots.y
-import it.unibo.alchemist.boundary.modelview.ContentSnapshot
+import it.unibo.alchemist.boundary.modelview.MoleculeSnapshot
 import it.unibo.alchemist.boundary.modelview.NodeSnapshot
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.ImmutableMap
@@ -57,11 +56,13 @@ internal sealed interface InspectorState {
                 nodeId = node.id,
                 subtitle = "Live node snapshot",
                 position = persistentListOf(Labeled("X", node.x), Labeled("Y", node.y)),
-                concentrations = node.contents.map { Labeled<Any?>(it.molecule, it.value) }.toImmutableList(),
-                metadata = node.details?.properties.orEmpty()
+                concentrations = node.molecules.orEmpty()
+                    .map { Labeled<Any?>(it.name, it.concentration) }
+                    .toImmutableList(),
+                metadata = node.properties.orEmpty()
                     .map { Labeled<Any?>("Property", it) }
                     .toImmutableList(),
-                reactions = node.details?.reactions?.texts(),
+                reactions = node.reactions?.texts(),
             )
         }
     }
@@ -97,7 +98,7 @@ internal sealed interface InspectorState {
                 val xs = nodes.map { it.x }
                 val ys = nodes.map { it.y }
                 val valuesByNode = nodes
-                    .flatMap { node -> node.contents.map(ContentSnapshot::molecule) }
+                    .flatMap { node -> node.molecules.orEmpty().map(MoleculeSnapshot::name) }
                     .distinct()
                     .sorted()
                     .associateWith { molecule ->
@@ -117,7 +118,7 @@ internal sealed interface InspectorState {
                     ),
                     concentrations = concentrations.toImmutableList(),
                     valuesByNode = valuesByNode.toImmutableMap(),
-                    reactionsByNode = nodes.associate { it.id to it.details?.reactions?.texts() }.toImmutableMap(),
+                    reactionsByNode = nodes.associate { it.id to it.reactions?.texts() }.toImmutableMap(),
                 )
             }
         }

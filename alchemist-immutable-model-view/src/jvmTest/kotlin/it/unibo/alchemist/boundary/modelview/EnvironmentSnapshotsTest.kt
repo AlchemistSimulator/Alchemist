@@ -22,56 +22,77 @@ class EnvironmentSnapshotsTest {
     private val ids = environment.nodes.current.map { it.id }
 
     @Test
-    fun `by default, a snapshot holds positions only`() {
+    fun `by default, a snapshot holds no nodes, no links and no reactions`() {
         val snapshot = environment.snapshot()
-        val positions = listOf(listOf(0.0, 0.0), listOf(1.0, 0.0), listOf(5.0, 5.0))
-        assertEquals(positions, snapshot.nodes.map { it.coordinates })
-        assertTrue(snapshot.nodes.all { it.values == null && it.details == null })
+        assertTrue(snapshot.nodes.isEmpty())
         assertNull(snapshot.links)
+        assertNull(snapshot.environment.reactions)
     }
 
     @Test
-    fun `requested values are carried by the nodes holding them`() {
-        val snapshot = environment.snapshot(SnapshotRequest(values = setOf("x")))
+    fun `a region holds the nodes within it, with their positions only unless asked for more`() {
+        val all = environment.snapshot(SnapshotRequest(region = RegionRequest()))
+        val positions = listOf(listOf(0.0, 0.0), listOf(1.0, 0.0), listOf(5.0, 5.0))
+        assertEquals(positions, all.nodes.map { it.coordinates })
+        assertTrue(all.nodes.all { it.molecules == null && it.reactions == null && it.properties == null })
+        val bounded = environment.snapshot(SnapshotRequest(region = RegionRequest(box(4.0, 6.0))))
+        assertEquals(listOf(ids[2]), bounded.nodes.map { it.id })
+    }
+
+    @Test
+    fun `requested molecules are carried by the nodes holding them, empty rather than absent otherwise`() {
+        val asked = NodeRequest(molecules = MoleculeRequest.Only(setOf("x")))
+        val snapshot = environment.snapshot(SnapshotRequest(region = RegionRequest(node = asked)))
         assertEquals(
-            listOf(mapOf("x" to ValueSnapshot.of(3.0)), emptyMap(), emptyMap()),
-            snapshot.nodes.map { it.values },
+            listOf(listOf(MoleculeSnapshot("x", ConcentrationSnapshot.of(3.0), "Double")), emptyList(), emptyList()),
+            snapshot.nodes.map { it.molecules },
         )
     }
 
     @Test
-    fun `only the requested nodes are detailed, with their contents and reactions`() {
-        val snapshot = environment.snapshot(SnapshotRequest(details = NodeDetailsRequest(setOf(ids[0]))))
-        val details = checkNotNull(snapshot.nodes[0].details)
-        assertEquals(listOf(ContentSnapshot("x", ValueSnapshot.of(3.0), "Double")), details.contents)
-        val reaction = checkNotNull(details.reactions).single()
+    fun `nodes asked for by id carry what was asked for, wherever they are`() {
+        val asked = NodeRequest(molecules = MoleculeRequest.All, reactions = true)
+        val request = SnapshotRequest(
+            region = RegionRequest(box(4.0, 6.0)),
+            nodes = NodeIdsRequest(setOf(ids[0]), asked),
+        )
+        val snapshot = environment.snapshot(request)
+        assertEquals(listOf(ids[0], ids[2]), snapshot.nodes.map { it.id })
+        val first = snapshot.nodes[0]
+        assertEquals(listOf(MoleculeSnapshot("x", ConcentrationSnapshot.of(3.0), "Double")), first.molecules)
+        val reaction = checkNotNull(first.reactions).single()
         assertEquals(1.0, reaction.meanDelay)
         assertTrue(reaction.timeDistribution.orEmpty().startsWith("DiracComb"))
-        assertTrue(snapshot.nodes.drop(1).all { it.details == null })
+        assertNull(first.properties)
+        assertNull(snapshot.nodes[1].reactions)
     }
 
     @Test
-    fun `details hold only the requested parts, empty rather than absent when the node has none`() {
-        val request = NodeDetailsRequest(setOf(ids[1]), reactions = false, properties = false)
-        val snapshot = environment.snapshot(SnapshotRequest(details = request))
-        assertEquals(NodeDetails(contents = emptyList()), snapshot.nodes[1].details)
+    fun `links are sent once each`() {
+        val request = SnapshotRequest(region = RegionRequest(node = NodeRequest(links = true)))
+        assertEquals(listOf(LinkSnapshot(ids[0], ids[1])), environment.snapshot(request).links)
     }
 
     @Test
-    fun `links are sent once each, up to the requested number, with their total`() {
-        assertEquals(
-            LinksSnapshot(listOf(LinkSnapshot(ids[0], ids[1])), total = 1),
-            environment.snapshot(SnapshotRequest(maxLinks = 10)).links,
-        )
-        assertEquals(LinksSnapshot(emptyList(), total = 1), environment.snapshot(SnapshotRequest(maxLinks = 0)).links)
+    fun `the other end of a link leaving the region comes with its position only`() {
+        val asked = NodeRequest(molecules = MoleculeRequest.All, links = true)
+        val snapshot = environment.snapshot(SnapshotRequest(region = RegionRequest(box(-0.5, 0.5), asked)))
+        assertEquals(listOf(LinkSnapshot(ids[0], ids[1])), snapshot.links)
+        assertEquals(listOf(ids[0], ids[1]), snapshot.nodes.map { it.id })
+        assertEquals(listOf(1.0, 0.0), snapshot.nodes[1].coordinates)
+        assertNull(snapshot.nodes[1].molecules)
     }
 
     @Test
     fun `the reactions of the environment are sent only when asked for`() {
-        assertNull(environment.snapshot().environmentReactions)
-        val snapshot = environment.snapshot(SnapshotRequest(environmentReactions = true))
-        val reaction = checkNotNull(snapshot.environmentReactions).single()
+        val snapshot = environment.snapshot(SnapshotRequest(environment = EnvironmentRequest(reactions = true)))
+        val reaction = checkNotNull(snapshot.environment.reactions).single()
         assertEquals("EnvironmentTestReaction", reaction.type)
         assertEquals(0.5, reaction.meanDelay)
+    }
+
+    private companion object {
+        /** The square from ([low], [low]) to ([high], [high]). */
+        fun box(low: Double, high: Double) = BoundingBox(min = listOf(low, low), max = listOf(high, high))
     }
 }

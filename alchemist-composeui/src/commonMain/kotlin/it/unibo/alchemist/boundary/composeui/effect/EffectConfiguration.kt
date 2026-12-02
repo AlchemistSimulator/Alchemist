@@ -10,7 +10,7 @@
 package it.unibo.alchemist.boundary.composeui.effect
 
 import androidx.compose.runtime.Immutable
-import it.unibo.alchemist.boundary.modelview.SnapshotRequest
+import it.unibo.alchemist.boundary.modelview.NodeRequest
 import kotlinx.serialization.Serializable
 
 /**
@@ -21,9 +21,9 @@ import kotlinx.serialization.Serializable
 @Immutable
 @Serializable
 internal data class EffectConfiguration(val groups: List<EffectGroup>) {
-    /** What the snapshots must carry for the effects drawn. */
-    val request: SnapshotRequest
-        get() = groups.flatMap(EffectGroup::shown).map(Effect::request).fold(SnapshotRequest(), SnapshotRequest::plus)
+    /** What each node drawn must carry for the effects shown. */
+    val nodeRequest: NodeRequest
+        get() = groups.flatMap(EffectGroup::shown).map(Effect::nodeRequest).fold(NodeRequest(), NodeRequest::plus)
 
     /** This configuration, with the group at [index] shown if hidden, and hidden if shown. */
     fun withGroupToggled(index: Int): EffectConfiguration = copy(

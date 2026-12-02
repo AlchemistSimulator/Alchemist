@@ -9,7 +9,7 @@
 
 package it.unibo.alchemist.boundary.composeui.util
 
-import it.unibo.alchemist.boundary.modelview.ValueSnapshot
+import it.unibo.alchemist.boundary.modelview.ConcentrationSnapshot
 
 /**
  * Turns values into text for the UI.
@@ -28,8 +28,8 @@ internal object DisplayValues {
         null -> ""
         is Double -> formatFixed(DISPLAYED_DECIMALS)
         is Float -> toDouble().formatFixed(DISPLAYED_DECIMALS)
-        is ValueSnapshot.Numeric -> text.toLongOrNull()?.toString() ?: value.formatFixed(DISPLAYED_DECIMALS)
-        is ValueSnapshot -> text
+        is ConcentrationSnapshot.Numeric -> text.toLongOrNull()?.toString() ?: value.formatFixed(DISPLAYED_DECIMALS)
+        is ConcentrationSnapshot -> text
         else -> toString()
     }
 

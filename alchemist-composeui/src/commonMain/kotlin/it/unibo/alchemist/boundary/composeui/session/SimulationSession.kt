@@ -11,7 +11,7 @@ package it.unibo.alchemist.boundary.composeui.session
 
 import it.unibo.alchemist.boundary.composeui.model.drag.NodePositionUpdate
 import it.unibo.alchemist.boundary.composeui.model.pacing.PacingMode
-import it.unibo.alchemist.boundary.modelview.SimulationSnapshot
+import it.unibo.alchemist.boundary.modelview.Snapshot
 import it.unibo.alchemist.boundary.modelview.SnapshotRequest
 import kotlinx.coroutines.flow.StateFlow
 
@@ -24,7 +24,7 @@ import kotlinx.coroutines.flow.StateFlow
  */
 internal interface SimulationSession {
     /** The latest snapshot, `null` until the simulation sends one. */
-    val snapshots: StateFlow<SimulationSnapshot?>
+    val snapshots: StateFlow<Snapshot?>
 
     /** Running, pausing and jumping. */
     val transport: Transport

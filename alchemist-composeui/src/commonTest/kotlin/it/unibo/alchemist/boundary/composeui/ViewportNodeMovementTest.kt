@@ -12,7 +12,7 @@ package it.unibo.alchemist.boundary.composeui
 import it.unibo.alchemist.boundary.composeui.model.InspectorState.NodeGroup
 import it.unibo.alchemist.boundary.composeui.util.TestSnapshots.node
 import it.unibo.alchemist.boundary.composeui.util.TestSnapshots.stateOf
-import it.unibo.alchemist.boundary.modelview.SimulationSnapshot
+import it.unibo.alchemist.boundary.modelview.Snapshot
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
@@ -23,7 +23,7 @@ class ViewportNodeMovementTest {
         val nodes = listOf(node(1, 0.0, 1.0), node(2, 4.0, 3.0))
         val state = stateOf(*nodes.toTypedArray()).withSelection(listOf(1, 2))
         val moved = listOf(node(1, 2.0, -0.5), node(2, 6.0, 1.5))
-        val updated = state.withSnapshot(SimulationSnapshot(nodes = moved))
+        val updated = state.withSnapshot(Snapshot(nodes = moved))
         val inspector = assertIs<NodeGroup>(updated.inspector)
         assertEquals(listOf(1, 2), updated.selectedNodeIds)
         assertEquals(2.0, inspector.position.first { it.label == "Min X" }.value)

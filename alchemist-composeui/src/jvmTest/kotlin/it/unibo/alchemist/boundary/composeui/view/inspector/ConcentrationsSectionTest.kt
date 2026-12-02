@@ -30,7 +30,7 @@ import androidx.compose.ui.test.v2.runComposeUiTest
 import it.unibo.alchemist.boundary.composeui.model.Labeled
 import it.unibo.alchemist.boundary.composeui.model.NodeValue
 import it.unibo.alchemist.boundary.composeui.view.viewport.LocalViewportFocus
-import it.unibo.alchemist.boundary.modelview.ValueSnapshot
+import it.unibo.alchemist.boundary.modelview.ConcentrationSnapshot
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -105,7 +105,7 @@ class ConcentrationsSectionTest {
                             onValueEditorToggled = onOpen,
                         ),
                         valuesByNode = mapOf(
-                            "x" to listOf(NodeValue(10, ValueSnapshot.of(1.0), "Double"), NodeValue(20)),
+                            "x" to listOf(NodeValue(10, ConcentrationSnapshot.of(1.0), "Double"), NodeValue(20)),
                         ),
                     )
                 }

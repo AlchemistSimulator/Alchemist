@@ -11,7 +11,7 @@ package it.unibo.alchemist.boundary.composeui.demo
 
 import it.unibo.alchemist.boundary.composeui.session.SimulationSession
 import it.unibo.alchemist.boundary.composeui.view.state.ComposeUiStateStore
-import it.unibo.alchemist.boundary.modelview.SimulationSnapshot
+import it.unibo.alchemist.boundary.modelview.Snapshot
 import it.unibo.alchemist.boundary.modelview.SnapshotRequest
 import kotlinx.coroutines.flow.StateFlow
 
@@ -20,7 +20,7 @@ import kotlinx.coroutines.flow.StateFlow
  */
 internal class DemoSession(store: ComposeUiStateStore) : SimulationSession {
     private val world = DemoWorld(DemoSnapshots.initial)
-    override val snapshots: StateFlow<SimulationSnapshot?> = world.snapshots
+    override val snapshots: StateFlow<Snapshot?> = world.snapshots
     override val transport: SimulationSession.Transport = DemoTransport(store, world)
     override val pace: SimulationSession.Pace = DemoPace(store)
     override val nodes: SimulationSession.Nodes = DemoNodes(world)

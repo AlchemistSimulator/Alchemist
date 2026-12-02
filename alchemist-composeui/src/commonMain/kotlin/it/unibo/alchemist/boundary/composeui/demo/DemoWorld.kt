@@ -9,9 +9,11 @@
 
 package it.unibo.alchemist.boundary.composeui.demo
 
-import it.unibo.alchemist.boundary.modelview.LinksSnapshot
-import it.unibo.alchemist.boundary.modelview.NodeDetails
-import it.unibo.alchemist.boundary.modelview.SimulationSnapshot
+import it.unibo.alchemist.boundary.modelview.EnvironmentSnapshot
+import it.unibo.alchemist.boundary.modelview.MoleculeRequest
+import it.unibo.alchemist.boundary.modelview.NodeRequest
+import it.unibo.alchemist.boundary.modelview.NodeSnapshot
+import it.unibo.alchemist.boundary.modelview.Snapshot
 import it.unibo.alchemist.boundary.modelview.SnapshotRequest
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -22,16 +24,16 @@ import kotlinx.coroutines.flow.update
  * The simulation the demo pretends to run, starting from [initial], which holds every detail:
  * each change is published holding only what the request asks for.
  */
-internal class DemoWorld(initial: SimulationSnapshot) {
+internal class DemoWorld(initial: Snapshot) {
     private val full = MutableStateFlow(initial)
     private val request = MutableStateFlow(SnapshotRequest())
-    private val published = MutableStateFlow<SimulationSnapshot?>(initial.answering(request.value))
+    private val published = MutableStateFlow<Snapshot?>(initial.answering(request.value))
 
     /** The latest snapshot, as the request asks for it. */
-    val snapshots: StateFlow<SimulationSnapshot?> = published.asStateFlow()
+    val snapshots: StateFlow<Snapshot?> = published.asStateFlow()
 
     /** The simulation now, with every detail. */
-    val current: SimulationSnapshot get() = full.value
+    val current: Snapshot get() = full.value
 
     /** Makes the snapshots hold what [request] asks for, starting from a new one. */
     fun ask(request: SnapshotRequest) {
@@ -40,7 +42,7 @@ internal class DemoWorld(initial: SimulationSnapshot) {
     }
 
     /** Applies [change] to the simulation, and publishes the result. */
-    fun update(change: (SimulationSnapshot) -> SimulationSnapshot) {
+    fun update(change: (Snapshot) -> Snapshot) {
         full.update(change)
         publish()
     }
@@ -51,24 +53,29 @@ internal class DemoWorld(initial: SimulationSnapshot) {
 
     private companion object {
         /** This snapshot holding only what [request] asks for. */
-        fun SimulationSnapshot.answering(request: SnapshotRequest): SimulationSnapshot = copy(
-            nodes = nodes.map { node ->
-                val contents = node.details?.contents.orEmpty()
-                node.copy(
-                    values = request.values.takeIf { it.isNotEmpty() }?.let { names ->
-                        contents.filter { it.molecule in names }.associate { it.molecule to it.value }
-                    },
-                    details = node.details?.takeIf { node.id in request.details.nodes }?.let { details ->
-                        NodeDetails(
-                            contents = details.contents.takeIf { request.details.contents },
-                            reactions = details.reactions.takeIf { request.details.reactions },
-                            properties = details.properties.takeIf { request.details.properties },
-                        )
-                    },
-                )
-            },
-            links = request.maxLinks?.let { max -> links?.let { LinksSnapshot(it.links.take(max), it.total) } },
-            environmentReactions = environmentReactions.takeIf { request.environmentReactions },
+        fun Snapshot.answering(request: SnapshotRequest): Snapshot {
+            val requests = nodes
+                .mapNotNull { node -> request.nodeRequest(node.id, node.coordinates)?.let { node.id to it } }
+                .toMap()
+            val linked = requests.filterValues(NodeRequest::links).keys
+            val sent = links.orEmpty().filter { it.from in linked || it.to in linked }
+            val ends = sent.flatMap { listOf(it.from, it.to) }.toSet()
+            return copy(
+                nodes = nodes
+                    .filter { it.id in requests || it.id in ends }
+                    .map { node -> node.answering(requests[node.id] ?: NodeRequest()) },
+                links = sent.takeIf { request.asksForLinks },
+                environment = EnvironmentSnapshot(environment.reactions.takeIf { request.environment.reactions }),
+            )
+        }
+
+        /** This node carrying only what [request] asks for. */
+        fun NodeSnapshot.answering(request: NodeRequest): NodeSnapshot = copy(
+            molecules = molecules
+                ?.filter { it.name in request.molecules }
+                ?.takeIf { request.molecules != MoleculeRequest.NONE },
+            reactions = reactions.takeIf { request.reactions },
+            properties = properties.takeIf { request.properties },
         )
     }
 }

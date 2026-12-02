@@ -18,16 +18,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import it.unibo.alchemist.boundary.composeui.model.Labeled
-import it.unibo.alchemist.boundary.composeui.util.DisplayValues.formatCompact
-import it.unibo.alchemist.boundary.composeui.util.Snapshots.isSampled
-import it.unibo.alchemist.boundary.modelview.SimulationSnapshot
+import it.unibo.alchemist.boundary.modelview.Snapshot
 
 /**
  * The scene message and the summary bar, over the top-left of the viewport:
  * the bar tells when only some of the links of [snapshot] are drawn.
  */
 @Composable
-internal fun ViewportChrome(snapshot: SimulationSnapshot?, summary: List<Labeled<*>>, modifier: Modifier = Modifier) {
+internal fun ViewportChrome(snapshot: Snapshot?, summary: List<Labeled<*>>, modifier: Modifier = Modifier) {
     Column(
         modifier = modifier,
         verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -45,12 +43,6 @@ internal fun ViewportChrome(snapshot: SimulationSnapshot?, summary: List<Labeled
                 overflow = TextOverflow.Ellipsis,
             )
         }
-        SummaryRail(
-            summary = summary,
-            linkRenderNotice = snapshot?.links?.takeIf { it.isSampled }?.let { links ->
-                val drawn = MAX_DRAWN_EDGES_PER_FRAME.toLong().formatCompact()
-                "showing $drawn of ${links.total.toLong().formatCompact()} links"
-            },
-        )
+        SummaryRail(summary = summary)
     }
 }

@@ -10,8 +10,6 @@
 package it.unibo.alchemist.boundary.composeui.util
 
 import it.unibo.alchemist.boundary.composeui.model.ViewportWorldBounds
-import it.unibo.alchemist.boundary.modelview.ContentSnapshot
-import it.unibo.alchemist.boundary.modelview.LinksSnapshot
 import it.unibo.alchemist.boundary.modelview.NodeSnapshot
 import it.unibo.alchemist.boundary.modelview.ReactionSnapshot
 import kotlinx.collections.immutable.ImmutableList
@@ -21,12 +19,6 @@ import kotlinx.collections.immutable.toImmutableList
  * Helpers over the parts of snapshots: nodes, links and reactions.
  */
 internal object Snapshots {
-    /** The contents of this node; empty if not sent. */
-    val NodeSnapshot.contents: List<ContentSnapshot> get() = details?.contents.orEmpty()
-
-    /** Whether only some of the links were sent. */
-    val LinksSnapshot.isSampled: Boolean get() = links.size < total
-
     /** The first coordinate. */
     val NodeSnapshot.x: Double get() = coordinates[0]
 

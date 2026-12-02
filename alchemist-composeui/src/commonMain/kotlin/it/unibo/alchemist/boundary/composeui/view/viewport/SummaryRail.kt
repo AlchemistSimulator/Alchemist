@@ -21,16 +21,14 @@ import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import it.unibo.alchemist.boundary.composeui.model.Labeled
 import it.unibo.alchemist.boundary.composeui.util.DisplayValues.toDisplayString
-import it.unibo.alchemist.boundary.composeui.view.theme.SecondaryAccent
 import it.unibo.alchemist.boundary.composeui.view.theme.SurfaceStrong
 import it.unibo.alchemist.boundary.composeui.view.theme.TextSecondary
 
 @Composable
-internal fun SummaryRail(summary: List<Labeled<*>>, linkRenderNotice: String? = null) {
+internal fun SummaryRail(summary: List<Labeled<*>>) {
     Row(
         modifier = Modifier.horizontalScroll(rememberScrollState()),
         horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -38,28 +36,14 @@ internal fun SummaryRail(summary: List<Labeled<*>>, linkRenderNotice: String? = 
         summary.forEach { item ->
             SummaryChip(label = item.label.uppercase(), value = item.value.toDisplayString())
         }
-        linkRenderNotice?.let { notice ->
-            SummaryChip(
-                label = "ADAPTIVE",
-                value = notice,
-                background = SecondaryAccent.copy(alpha = 0.12f),
-                labelColor = SecondaryAccent,
-            )
-        }
     }
 }
 
 @Composable
-private fun SummaryChip(
-    label: String,
-    value: String,
-    modifier: Modifier = Modifier,
-    background: Color = SurfaceStrong.copy(alpha = 0.82f),
-    labelColor: Color = TextSecondary,
-) {
+private fun SummaryChip(label: String, value: String, modifier: Modifier = Modifier) {
     Surface(
         modifier = modifier,
-        color = background,
+        color = SurfaceStrong.copy(alpha = 0.82f),
         shape = RoundedCornerShape(999.dp),
         elevation = 0.dp,
     ) {
@@ -71,7 +55,7 @@ private fun SummaryChip(
             Text(
                 text = label,
                 style = MaterialTheme.typography.caption,
-                color = labelColor,
+                color = TextSecondary,
             )
             Text(
                 text = value,

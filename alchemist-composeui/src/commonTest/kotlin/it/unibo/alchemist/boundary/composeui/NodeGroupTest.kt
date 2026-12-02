@@ -9,7 +9,7 @@
 
 package it.unibo.alchemist.boundary.composeui
 
-import it.unibo.alchemist.boundary.composeui.demo.DemoSnapshots.content
+import it.unibo.alchemist.boundary.composeui.demo.DemoSnapshots.molecule
 import it.unibo.alchemist.boundary.composeui.model.AlchemistUiState
 import it.unibo.alchemist.boundary.composeui.model.InspectorState.NodeGroup
 import it.unibo.alchemist.boundary.composeui.model.InspectorState.NodeGroup.Companion.MIXED_CONCENTRATION_PLACEHOLDER
@@ -17,8 +17,8 @@ import it.unibo.alchemist.boundary.composeui.model.InspectorState.SingleNode
 import it.unibo.alchemist.boundary.composeui.model.NodeValue
 import it.unibo.alchemist.boundary.composeui.util.TestSnapshots.node
 import it.unibo.alchemist.boundary.composeui.util.TestSnapshots.stateOf
-import it.unibo.alchemist.boundary.modelview.SimulationSnapshot
-import it.unibo.alchemist.boundary.modelview.ValueSnapshot
+import it.unibo.alchemist.boundary.modelview.ConcentrationSnapshot
+import it.unibo.alchemist.boundary.modelview.Snapshot
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
@@ -29,12 +29,12 @@ class NodeGroupTest {
     @Test
     fun `group inspector aggregates bounds and concentrations`() {
         val state = stateOf(
-            node(10, -2.0, 5.0, contents = listOf(content("shared", 1), content("variant", "A"))),
+            node(10, -2.0, 5.0, molecules = listOf(molecule("shared", 1), molecule("variant", "A"))),
             node(
                 20,
                 4.0,
                 -1.0,
-                contents = listOf(content("shared", 1), content("variant", "B"), content("partial", "yes")),
+                molecules = listOf(molecule("shared", 1), molecule("variant", "B"), molecule("partial", "yes")),
             ),
         )
 
@@ -45,15 +45,18 @@ class NodeGroupTest {
         assertEquals(4.0, inspector.position.first { it.label == "Max X" }.value)
         assertEquals(-1.0, inspector.position.first { it.label == "Min Y" }.value)
         assertEquals(5.0, inspector.position.first { it.label == "Max Y" }.value)
-        assertEquals(ValueSnapshot.of(1), inspector.concentrations.first { it.label == "shared" }.value)
+        assertEquals(ConcentrationSnapshot.of(1), inspector.concentrations.first { it.label == "shared" }.value)
         assertEquals(MIXED_CONCENTRATION_PLACEHOLDER, inspector.concentrations.first { it.label == "variant" }.value)
         assertEquals(MIXED_CONCENTRATION_PLACEHOLDER, inspector.concentrations.first { it.label == "partial" }.value)
         assertEquals<List<NodeValue>>(
-            listOf(NodeValue(10, ValueSnapshot.of("A"), "String"), NodeValue(20, ValueSnapshot.of("B"), "String")),
+            listOf(
+                NodeValue(10, ConcentrationSnapshot.of("A"), "String"),
+                NodeValue(20, ConcentrationSnapshot.of("B"), "String"),
+            ),
             inspector.valuesByNode.getValue("variant"),
         )
         assertEquals(
-            listOf(NodeValue(10), NodeValue(20, ValueSnapshot.of("yes"), "String")),
+            listOf(NodeValue(10), NodeValue(20, ConcentrationSnapshot.of("yes"), "String")),
             inspector.valuesByNode.getValue("partial"),
         )
     }
@@ -61,7 +64,7 @@ class NodeGroupTest {
     @Test
     fun `selection is cleared when all selected nodes disappear from the snapshot`() {
         val state = AlchemistUiState(
-            snapshot = SimulationSnapshot(nodes = listOf(node(1, 0.0, 0.0))),
+            snapshot = Snapshot(nodes = listOf(node(1, 0.0, 0.0))),
             selectedNodeIds = persistentListOf(1),
             inspector = SingleNode(
                 nodeId = 1,
@@ -72,7 +75,7 @@ class NodeGroupTest {
             ),
         )
 
-        val refreshed = state.withSnapshot(SimulationSnapshot())
+        val refreshed = state.withSnapshot(Snapshot())
 
         assertEquals(emptyList(), refreshed.selectedNodeIds)
         assertNull(refreshed.inspector)

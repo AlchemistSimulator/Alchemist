@@ -11,11 +11,12 @@ package it.unibo.alchemist.boundary.composeui.effect
 
 import androidx.compose.ui.graphics.Color
 import it.unibo.alchemist.boundary.composeui.model.AlchemistUiState
-import it.unibo.alchemist.boundary.modelview.SnapshotRequest
+import it.unibo.alchemist.boundary.modelview.MoleculeRequest
+import it.unibo.alchemist.boundary.modelview.NodeRequest
+import it.unibo.alchemist.boundary.modelview.RegionRequest
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertNotNull
-import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 class EffectConfigurationTest {
     @Test
@@ -26,30 +27,31 @@ class EffectConfigurationTest {
                 SimpleEffectGroup("hidden", listOf(Reading("c", "z")), enabled = false),
             ),
         )
-        assertEquals(SnapshotRequest(values = setOf("x")), effects.request)
+        assertEquals(NodeRequest(molecules = MoleculeRequest.Only(setOf("x"))), effects.nodeRequest)
     }
 
     @Test
-    fun `the snapshots carry the values the effects drawn read`() {
+    fun `every node carries the values the effects drawn read`() {
         val effects = EffectConfiguration(
             listOf(SimpleEffectGroup("shown", listOf(Reading("a", "x"), Reading("b", "y")))),
         )
-        assertEquals(setOf("x", "y"), AlchemistUiState(effects = effects).snapshotRequest.values)
+        assertEquals(
+            RegionRequest(node = NodeRequest(molecules = MoleculeRequest.Only(setOf("x", "y")))),
+            AlchemistUiState(effects = effects).snapshotRequest.region,
+        )
     }
 
     @Test
-    fun `by default the snapshots carry no values and no links`() {
-        val request = AlchemistUiState().snapshotRequest
-        assertEquals(emptySet(), request.values)
-        assertNull(request.maxLinks)
+    fun `by default the snapshots carry every node, with its position only`() {
+        assertEquals(RegionRequest(), AlchemistUiState().snapshotRequest.region)
     }
 
     @Test
     fun `showing the links group asks for the links`() {
         val default = EffectConfiguration.DEFAULT
         val shown = default.withGroupToggled(default.groups.indexOfFirst { it.name == "Links" })
-        val links = assertNotNull(AlchemistUiState(effects = shown).snapshotRequest.maxLinks)
-        assertEquals(SnapshotRequest(maxLinks = links), shown.request)
+        assertEquals(NodeRequest(links = true), shown.nodeRequest)
+        assertTrue(AlchemistUiState(effects = shown).snapshotRequest.asksForLinks)
         assertEquals(default, shown.withGroupToggled(default.groups.indexOfFirst { it.name == "Links" }))
     }
 
@@ -79,7 +81,7 @@ class EffectConfigurationTest {
         val molecule: String,
         override val enabled: Boolean = true,
     ) : Effect {
-        override val request: SnapshotRequest
-            get() = SnapshotRequest(values = setOf(molecule))
+        override val nodeRequest: NodeRequest
+            get() = NodeRequest(molecules = MoleculeRequest.Only(setOf(molecule)))
     }
 }

@@ -13,7 +13,7 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.v2.runComposeUiTest
-import it.unibo.alchemist.boundary.composeui.demo.DemoSnapshots.content
+import it.unibo.alchemist.boundary.composeui.demo.DemoSnapshots.molecule
 import it.unibo.alchemist.boundary.composeui.session.NoOpSession
 import it.unibo.alchemist.boundary.composeui.util.TestSnapshots.node
 import it.unibo.alchemist.boundary.composeui.util.TestSnapshots.stateOf
@@ -26,7 +26,7 @@ import kotlin.test.assertTrue
 class ValueEditorPlacementTest {
     @Test
     fun `the value editor stays left of a widened inspector`() = runComposeUiTest {
-        val state = stateOf(node(1, 0.0, 0.0, contents = listOf(content("x", "a long value"))))
+        val state = stateOf(node(1, 0.0, 0.0, molecules = listOf(molecule("x", "a long value"))))
             .withSelection(listOf(1))
             .withValueEditorToggled(listOf(1), "x")
         setContent { app(ComposeUiController(state) { NoOpSession }) }

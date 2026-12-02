@@ -53,7 +53,7 @@ import it.unibo.alchemist.boundary.composeui.view.theme.OverlayMargin
 import it.unibo.alchemist.boundary.composeui.view.theme.SELECTED_NODE_RADIUS
 import it.unibo.alchemist.boundary.composeui.view.theme.Surface as SurfaceColor
 import it.unibo.alchemist.boundary.composeui.view.theme.TextPrimary
-import it.unibo.alchemist.boundary.modelview.SimulationSnapshot
+import it.unibo.alchemist.boundary.modelview.Snapshot
 import kotlinx.coroutines.launch
 
 private const val KEYBOARD_PAN_SPEED_PX_PER_SECOND = 900f
@@ -74,7 +74,7 @@ private val cloneShift = 24.dp
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
 internal fun ViewportSurface(
-    snapshot: SimulationSnapshot?,
+    snapshot: Snapshot?,
     effects: EffectConfiguration,
     summary: List<Labeled<*>>,
     selectedNodeIds: List<Int>,

@@ -12,13 +12,9 @@ package it.unibo.alchemist.boundary.modelview
 import kotlinx.serialization.Serializable
 
 /**
- * An entry of a map value.
+ * The environment itself, carrying what was asked for it ([EnvironmentRequest]).
  *
- * @property key the key.
- * @property value the value.
+ * @property reactions the reactions of the environment, or `null` if not asked for.
  */
 @Serializable
-data class EntrySnapshot(
-    val key: ValueSnapshot,
-    val value: ValueSnapshot,
-)
+data class EnvironmentSnapshot(val reactions: List<ReactionSnapshot>? = null)

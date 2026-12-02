@@ -17,32 +17,29 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.toSize
 import it.unibo.alchemist.boundary.composeui.util.DoubleInt
-import it.unibo.alchemist.boundary.composeui.util.Snapshots.isSampled
 import it.unibo.alchemist.boundary.composeui.view.theme.NODE_HIT_RADIUS
 import it.unibo.alchemist.boundary.modelview.NodeSnapshot
-import it.unibo.alchemist.boundary.modelview.SimulationSnapshot
+import it.unibo.alchemist.boundary.modelview.Snapshot
 import kotlin.math.floor
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 
-internal const val MAX_DRAWN_EDGES_PER_FRAME = 5_000
 private const val SPATIAL_INDEX_THRESHOLD = 2_000
 private const val SPATIAL_INDEX_CELL_SIZE = 64f
 
 internal fun buildViewportSceneCache(
-    snapshot: SimulationSnapshot?,
+    snapshot: Snapshot?,
     viewportSize: IntSize,
     projection: WorldProjection?,
 ): ViewportSceneCache {
     val nodes = snapshot?.nodes.orEmpty()
-    val sampledLinks = snapshot?.links?.isSampled == true
     if (projection == null || nodes.isEmpty() || viewportSize.width == 0 || viewportSize.height == 0) {
-        return ViewportSceneCache(nodes = nodes, sampledLinks = sampledLinks)
+        return ViewportSceneCache(nodes = nodes)
     }
     val baseCenters = nodes.map { node -> projection.toBase(node.coordinates, viewportSize) }.toImmutableList()
     val nodeIndexById = nodes.withIndex().associate { (index, node) -> node.id to index }
-    val indexedEdges = snapshot?.links?.links.orEmpty().mapNotNull { link ->
+    val indexedEdges = snapshot?.links.orEmpty().mapNotNull { link ->
         val fromIndex = nodeIndexById[link.from] ?: return@mapNotNull null
         val toIndex = nodeIndexById[link.to] ?: return@mapNotNull null
         IndexedEdge(fromIndex = fromIndex, toIndex = toIndex)
@@ -54,7 +51,6 @@ internal fun buildViewportSceneCache(
     }
     return ViewportSceneCache(
         nodes = nodes,
-        sampledLinks = sampledLinks,
         baseCenters = baseCenters,
         indexedEdges = indexedEdges,
         spatialIndex = spatialIndex,
@@ -85,15 +81,10 @@ internal fun buildViewportFrame(
     )
 }
 
-/** The links to draw between nodes on screen: all of them, or a few if only a sample was sent. */
-private fun ViewportSceneCache.visibleEdges(screenPositions: List<Offset?>): ImmutableList<IndexedEdge> {
-    val edgeBudget = if (sampledLinks) MAX_DRAWN_EDGES_PER_FRAME else indexedEdges.size
-    return indexedEdges
-        .asSequence()
-        .filter { edge -> screenPositions[edge.fromIndex] != null && screenPositions[edge.toIndex] != null }
-        .take(edgeBudget)
-        .toImmutableList()
-}
+/** The links to draw: those between nodes on screen. */
+private fun ViewportSceneCache.visibleEdges(screenPositions: List<Offset?>): ImmutableList<IndexedEdge> = indexedEdges
+    .filter { edge -> screenPositions[edge.fromIndex] != null && screenPositions[edge.toIndex] != null }
+    .toImmutableList()
 
 internal fun ViewportSceneCache.findHitNode(
     viewportSize: IntSize,
@@ -147,7 +138,6 @@ internal fun ViewportSceneCache.selectNodes(
 
 internal data class ViewportSceneCache(
     val nodes: List<NodeSnapshot> = emptyList(),
-    val sampledLinks: Boolean = false,
     val baseCenters: ImmutableList<Offset> = persistentListOf(),
     val indexedEdges: ImmutableList<IndexedEdge> = persistentListOf(),
     val spatialIndex: NodeSpatialIndex? = null,

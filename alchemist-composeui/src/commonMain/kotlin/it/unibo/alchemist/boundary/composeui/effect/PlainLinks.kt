@@ -15,7 +15,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.unit.dp
 import it.unibo.alchemist.boundary.composeui.view.theme.LINK_STROKE_WIDTH
-import it.unibo.alchemist.boundary.modelview.SnapshotRequest
+import it.unibo.alchemist.boundary.modelview.NodeRequest
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
@@ -23,7 +23,6 @@ import kotlinx.serialization.Serializable
  * Each link as a line of one [color].
  *
  * @property width the width of the lines, in dp, whatever the zoom.
- * @property maxLinks how many links the snapshots carry at most, a stable sample if there are more.
  */
 @Immutable
 @Serializable
@@ -32,17 +31,15 @@ internal data class PlainLinks(
     override val name: String = "Plain links",
     override val enabled: Boolean = true,
     @Serializable(with = ColorSerializer::class)
-    val color: Color = Color(0x6BCED4DA),
+    val color: Color = DEFAULT_LINK_COLOR,
     val width: Float = LINK_STROKE_WIDTH,
-    val maxLinks: Int = DEFAULT_MAX_LINKS,
 ) : SceneEffect {
     init {
         require(width >= 0f) { "The width of the links cannot be negative: $width" }
-        require(maxLinks >= 0) { "The links drawn cannot be negative: $maxLinks" }
     }
 
-    override val request: SnapshotRequest
-        get() = SnapshotRequest(maxLinks = maxLinks)
+    override val nodeRequest: NodeRequest
+        get() = NodeRequest(links = true)
 
     override fun DrawScope.draw(scene: ScreenScene, opacity: Float) {
         val tint = color.copy(alpha = color.alpha * opacity)
@@ -53,6 +50,7 @@ internal data class PlainLinks(
     }
 
     companion object {
-        private const val DEFAULT_MAX_LINKS = 20_000
+        /** The default color of the links. */
+        val DEFAULT_LINK_COLOR = Color(0x6BCED4DA)
     }
 }

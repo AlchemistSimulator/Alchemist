@@ -9,14 +9,13 @@
 
 package it.unibo.alchemist.boundary.composeui.demo
 
-import it.unibo.alchemist.boundary.modelview.ContentSnapshot
+import it.unibo.alchemist.boundary.modelview.ConcentrationSnapshot
+import it.unibo.alchemist.boundary.modelview.EnvironmentSnapshot
 import it.unibo.alchemist.boundary.modelview.LinkSnapshot
-import it.unibo.alchemist.boundary.modelview.LinksSnapshot
-import it.unibo.alchemist.boundary.modelview.NodeDetails
+import it.unibo.alchemist.boundary.modelview.MoleculeSnapshot
 import it.unibo.alchemist.boundary.modelview.NodeSnapshot
-import it.unibo.alchemist.boundary.modelview.SimulationSnapshot
 import it.unibo.alchemist.boundary.modelview.SimulationStatus
-import it.unibo.alchemist.boundary.modelview.ValueSnapshot
+import it.unibo.alchemist.boundary.modelview.Snapshot
 
 /**
  * The simulation of the demo, with every detail: neither its nodes nor its environment run reactions.
@@ -28,7 +27,7 @@ internal object DemoSnapshots {
     private const val INITIAL_STEP = 42L
 
     /** The simulation at startup. */
-    val initial: SimulationSnapshot = SimulationSnapshot(
+    val initial: Snapshot = Snapshot(
         time = time(INITIAL_STEP),
         step = INITIAL_STEP,
         status = SimulationStatus.PAUSED,
@@ -39,29 +38,23 @@ internal object DemoSnapshots {
             node(4, 2.1, -0.8, "gradient" to 0.18, "payload" to "ready"),
             node(5, 3.9, 1.4, "goal" to true, "signal" to 0.12),
         ),
-        links = LinksSnapshot(
-            listOf(1 to 2, 2 to 3, 3 to 4, 4 to 5, 1 to 3).map { (from, to) ->
-                LinkSnapshot(from, to)
-            },
-        ),
-        environmentReactions = emptyList(),
+        links = listOf(1 to 2, 2 to 3, 3 to 4, 4 to 5, 1 to 3).map { (from, to) -> LinkSnapshot(from, to) },
+        environment = EnvironmentSnapshot(reactions = emptyList()),
     )
 
-    /** [molecule] holding [value], as the demo parses it: numbers as numbers, anything else as text. */
-    fun content(molecule: String, value: Any): ContentSnapshot =
-        ContentSnapshot(molecule, ValueSnapshot.of(value), value::class.simpleName.orEmpty())
+    /** Molecule [name] at [concentration], as the demo parses it: numbers as numbers, anything else as text. */
+    fun molecule(name: String, concentration: Any): MoleculeSnapshot =
+        MoleculeSnapshot(name, ConcentrationSnapshot.of(concentration), concentration::class.simpleName.orEmpty())
 
     /** The time at [step]. */
     fun time(step: Long): Double = step / TIME_SCALE
 
     /** Demo nodes run no reactions and have no properties. */
-    private fun node(id: Int, x: Double, y: Double, vararg contents: Pair<String, Any>) = NodeSnapshot(
+    private fun node(id: Int, x: Double, y: Double, vararg molecules: Pair<String, Any>) = NodeSnapshot(
         id = id,
         coordinates = listOf(x, y),
-        details = NodeDetails(
-            contents = contents.map { (molecule, value) -> content(molecule, value) },
-            reactions = emptyList(),
-            properties = emptyList(),
-        ),
+        molecules = molecules.map { (name, concentration) -> molecule(name, concentration) },
+        reactions = emptyList(),
+        properties = emptyList(),
     )
 }

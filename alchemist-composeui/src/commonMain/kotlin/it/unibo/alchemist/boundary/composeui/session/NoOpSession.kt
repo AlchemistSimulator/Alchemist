@@ -11,7 +11,7 @@ package it.unibo.alchemist.boundary.composeui.session
 
 import it.unibo.alchemist.boundary.composeui.model.drag.NodePositionUpdate
 import it.unibo.alchemist.boundary.composeui.model.pacing.PacingMode
-import it.unibo.alchemist.boundary.modelview.SimulationSnapshot
+import it.unibo.alchemist.boundary.modelview.Snapshot
 import it.unibo.alchemist.boundary.modelview.SnapshotRequest
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -21,7 +21,7 @@ import kotlinx.coroutines.flow.asStateFlow
  * A session that sends no snapshots and ignores every command, for previews and tests.
  */
 internal object NoOpSession : SimulationSession {
-    override val snapshots: StateFlow<SimulationSnapshot?> = MutableStateFlow<SimulationSnapshot?>(null).asStateFlow()
+    override val snapshots: StateFlow<Snapshot?> = MutableStateFlow<Snapshot?>(null).asStateFlow()
 
     override val transport: SimulationSession.Transport = object : SimulationSession.Transport {
         override suspend fun play() = Unit

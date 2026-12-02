@@ -12,13 +12,13 @@ package it.unibo.alchemist.boundary.modelview
 import kotlinx.serialization.Serializable
 
 /**
- * The links between nodes.
+ * What an [EnvironmentSnapshot] holds.
  *
- * @property links the links sent, possibly a sample of them.
- * @property total how many links there are, sent or not.
+ * @property reactions whether the reactions of the environment are sent.
  */
 @Serializable
-data class LinksSnapshot(
-    val links: List<LinkSnapshot> = emptyList(),
-    val total: Int = links.size,
-)
+data class EnvironmentRequest(val reactions: Boolean = false) {
+    /** What either this or [other] asks for. */
+    operator fun plus(other: EnvironmentRequest): EnvironmentRequest =
+        EnvironmentRequest(reactions = reactions || other.reactions)
+}

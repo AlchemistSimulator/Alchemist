@@ -12,18 +12,19 @@ package it.unibo.alchemist.boundary.modelview
 import kotlinx.serialization.Serializable
 
 /**
- * A node in a [SimulationSnapshot].
+ * A node in a [Snapshot], carrying what was asked for it ([NodeRequest]).
  *
  * @property id the node id.
  * @property coordinates the node position.
- * @property values the values asked for, such as the concentration of a molecule, by name;
- *   `null` if none was asked for.
- * @property details what an inspector shows of the node, or `null` if not asked for, as it is costly.
+ * @property molecules the molecules asked for that the node holds; `null` if none was asked for.
+ * @property reactions the reactions, or `null` if not asked for.
+ * @property properties the properties, as text, or `null` if not asked for.
  */
 @Serializable
 data class NodeSnapshot(
     val id: Int,
     val coordinates: List<Double>,
-    val values: Map<String, ValueSnapshot>? = null,
-    val details: NodeDetails? = null,
+    val molecules: List<MoleculeSnapshot>? = null,
+    val reactions: List<ReactionSnapshot>? = null,
+    val properties: List<String>? = null,
 )

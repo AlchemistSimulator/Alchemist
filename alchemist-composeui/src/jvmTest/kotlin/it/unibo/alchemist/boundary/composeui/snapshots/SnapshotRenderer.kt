@@ -25,7 +25,9 @@ import it.unibo.alchemist.boundary.composeui.session.NoOpSession
 import it.unibo.alchemist.boundary.composeui.view.app
 import it.unibo.alchemist.boundary.composeui.view.state.ComposeUiController
 import it.unibo.alchemist.boundary.modelview.EnvironmentSnapshots.snapshot
-import it.unibo.alchemist.boundary.modelview.NodeDetailsRequest
+import it.unibo.alchemist.boundary.modelview.MoleculeRequest
+import it.unibo.alchemist.boundary.modelview.NodeRequest
+import it.unibo.alchemist.boundary.modelview.RegionRequest
 import it.unibo.alchemist.boundary.modelview.SimulationStatus
 import it.unibo.alchemist.boundary.modelview.SnapshotRequest
 import it.unibo.alchemist.core.Simulation
@@ -78,8 +80,8 @@ private fun File.runToSnapshot(): AlchemistUiState {
         default.withGroupToggled(default.groups.indexOfFirst { it.name == "Links" })
     }
     val state = AlchemistUiState(effects = effects)
-    val request = state.snapshotRequest +
-        SnapshotRequest(details = NodeDetailsRequest(nodes = environment.nodes.current.map { it.id }.toSet()))
+    val everything = NodeRequest(molecules = MoleculeRequest.All, reactions = true, properties = true)
+    val request = state.snapshotRequest + SnapshotRequest(region = RegionRequest(node = everything))
     return state.withSnapshot(environment.snapshot(request).copy(status = SimulationStatus.PAUSED))
 }
 

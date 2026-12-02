@@ -32,7 +32,7 @@ class EnvironmentInspectorTest {
         controller.edits.selection.select(listOf(1))
         catchUp()
         assertIs<SingleNode>(controller.store.state.inspector)
-        assertNull(controller.store.state.snapshot?.environmentReactions)
+        assertNull(controller.store.state.snapshot?.environment?.reactions)
         controller.edits.selection.clear()
         catchUp()
         assertIs<Environment>(controller.store.state.inspector)

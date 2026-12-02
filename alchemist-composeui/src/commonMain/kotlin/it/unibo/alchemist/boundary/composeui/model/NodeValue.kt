@@ -10,8 +10,8 @@
 package it.unibo.alchemist.boundary.composeui.model
 
 import androidx.compose.runtime.Immutable
+import it.unibo.alchemist.boundary.modelview.ConcentrationSnapshot
 import it.unibo.alchemist.boundary.modelview.NodeSnapshot
-import it.unibo.alchemist.boundary.modelview.ValueSnapshot
 
 /**
  * The value of a molecule in one node.
@@ -21,15 +21,15 @@ import it.unibo.alchemist.boundary.modelview.ValueSnapshot
  * @property type the type of the value, `null` if the node does not contain the molecule.
  */
 @Immutable
-internal data class NodeValue(val nodeId: Int, val value: ValueSnapshot? = null, val type: String? = null) {
+internal data class NodeValue(val nodeId: Int, val value: ConcentrationSnapshot? = null, val type: String? = null) {
     /** Whether the node contains the molecule. */
     val holds: Boolean get() = value != null
 
     internal companion object {
         /** The value of [molecule] in [node]. */
         fun of(node: NodeSnapshot, molecule: String): NodeValue {
-            val held = node.details?.contents?.firstOrNull { it.molecule == molecule }
-            return NodeValue(nodeId = node.id, value = held?.value, type = held?.type)
+            val held = node.molecules?.firstOrNull { it.name == molecule }
+            return NodeValue(nodeId = node.id, value = held?.concentration, type = held?.type)
         }
     }
 }

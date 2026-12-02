@@ -12,15 +12,15 @@ package it.unibo.alchemist.boundary.modelview
 import kotlinx.serialization.Serializable
 
 /**
- * Everything a node holds and runs, or the parts of it that were asked for.
+ * A molecule in a node.
  *
- * @property contents every molecule in the node, with its value, or `null` if not asked for.
- * @property reactions the reactions, or `null` if not asked for.
- * @property properties the properties, as text, or `null` if not asked for.
+ * @property name the molecule name.
+ * @property concentration the concentration.
+ * @property type the type of the concentration in the simulation, which [concentration] does not keep.
  */
 @Serializable
-data class NodeDetails(
-    val contents: List<ContentSnapshot>? = null,
-    val reactions: List<ReactionSnapshot>? = null,
-    val properties: List<String>? = null,
+data class MoleculeSnapshot(
+    val name: String,
+    val concentration: ConcentrationSnapshot,
+    val type: String,
 )

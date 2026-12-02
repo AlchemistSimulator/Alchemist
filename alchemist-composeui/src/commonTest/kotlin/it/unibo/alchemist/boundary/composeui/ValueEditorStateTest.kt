@@ -8,11 +8,11 @@
  */
 package it.unibo.alchemist.boundary.composeui
 
-import it.unibo.alchemist.boundary.composeui.demo.DemoSnapshots.content
+import it.unibo.alchemist.boundary.composeui.demo.DemoSnapshots.molecule
 import it.unibo.alchemist.boundary.composeui.util.TestSnapshots
 import it.unibo.alchemist.boundary.composeui.util.TestSnapshots.stateOf
-import it.unibo.alchemist.boundary.modelview.ContentSnapshot
-import it.unibo.alchemist.boundary.modelview.SimulationSnapshot
+import it.unibo.alchemist.boundary.modelview.MoleculeSnapshot
+import it.unibo.alchemist.boundary.modelview.Snapshot
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
@@ -20,7 +20,7 @@ import kotlin.test.assertNull
 
 class ValueEditorStateTest {
     private val longText = "a".repeat(LONG_LENGTH)
-    private val showing = stateOf(node(1, content("x", longText)), node(2, content("x", 2.5)), node(3))
+    private val showing = stateOf(node(1, molecule("x", longText)), node(2, molecule("x", 2.5)), node(3))
 
     @Test
     fun `one node shows its whole value and its type`() {
@@ -42,7 +42,7 @@ class ValueEditorStateTest {
 
     @Test
     fun `the editor shows the new value and type after the snapshot changes`() {
-        val changed = stateWith(listOf(1)).withSnapshot(SimulationSnapshot(nodes = listOf(node(1, content("x", 2.5)))))
+        val changed = stateWith(listOf(1)).withSnapshot(Snapshot(nodes = listOf(node(1, molecule("x", 2.5)))))
         val editor = assertNotNull(changed.valueEditor)
         assertEquals("2.5", editor.valueText)
         assertEquals("Double", editor.typeText)
@@ -67,7 +67,7 @@ class ValueEditorStateTest {
     private companion object {
         const val LONG_LENGTH = 500
 
-        fun node(id: Int, vararg contents: ContentSnapshot) =
-            TestSnapshots.node(id, 0.0, 0.0, contents = contents.toList())
+        fun node(id: Int, vararg molecules: MoleculeSnapshot) =
+            TestSnapshots.node(id, 0.0, 0.0, molecules = molecules.toList())
     }
 }

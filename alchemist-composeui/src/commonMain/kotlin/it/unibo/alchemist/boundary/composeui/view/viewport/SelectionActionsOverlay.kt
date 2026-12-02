@@ -13,8 +13,8 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.MaterialTheme
-import androidx.compose.material.Text
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -24,10 +24,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import it.unibo.alchemist.boundary.composeui.view.components.componentShape
-import it.unibo.alchemist.boundary.composeui.view.theme.Danger
-import it.unibo.alchemist.boundary.composeui.view.theme.FloatingPanel
-import it.unibo.alchemist.boundary.composeui.view.theme.Outline
-import it.unibo.alchemist.boundary.composeui.view.theme.SecondaryAccent
+import it.unibo.alchemist.boundary.composeui.view.theme.Hud
 
 /**
  * Draws the buttons of [actions] over the viewport.
@@ -42,15 +39,15 @@ internal fun SelectionActionsOverlay(actions: SelectionActions) {
             modifier = Modifier
                 .offset { IntOffset(rect.left.toInt(), rect.top.toInt()) }
                 .size(with(density) { rect.width.toDp() }, with(density) { rect.height.toDp() })
-                .background(color = FloatingPanel, shape = componentShape)
-                .border(width = 1.dp, color = Outline, shape = componentShape)
+                .background(color = Hud.colors.panel, shape = componentShape)
+                .border(width = 1.dp, color = Hud.colors.outline, shape = componentShape)
                 .semantics { contentDescription = action.description },
             contentAlignment = Alignment.Center,
         ) {
             Text(
                 text = action.label,
-                style = MaterialTheme.typography.caption,
-                color = if (action == SelectionAction.DELETE) Danger else SecondaryAccent,
+                style = MaterialTheme.typography.labelSmall,
+                color = if (action == SelectionAction.DELETE) Hud.colors.danger else Hud.colors.accent,
             )
         }
     }

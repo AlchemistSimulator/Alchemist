@@ -43,7 +43,7 @@ import it.unibo.alchemist.boundary.composeui.model.SimulationControlsState
 import it.unibo.alchemist.boundary.composeui.view.controls.ControlDock
 import it.unibo.alchemist.boundary.composeui.view.controls.SettingsPanel
 import it.unibo.alchemist.boundary.composeui.view.state.ComposeUiController
-import it.unibo.alchemist.boundary.composeui.view.theme.TextSecondary
+import it.unibo.alchemist.boundary.composeui.view.theme.Hud
 import it.unibo.alchemist.boundary.composeui.view.viewport.HelpButton
 import it.unibo.alchemist.boundary.composeui.view.viewport.HelpButtonSize
 import it.unibo.alchemist.boundary.composeui.view.viewport.ViewportGestureHint
@@ -158,7 +158,7 @@ private fun DockHandle(dockVisible: Boolean, onToggle: () -> Unit, modifier: Mod
             modifier = Modifier
                 .fillMaxWidth()
                 .height(handleThickness)
-                .background(TextSecondary.copy(alpha = HANDLE_ALPHA), RoundedCornerShape(percent = 50)),
+                .background(Hud.colors.textSecondary.copy(alpha = HANDLE_ALPHA), RoundedCornerShape(percent = 50)),
         )
     }
 }

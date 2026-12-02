@@ -16,8 +16,7 @@ import androidx.compose.ui.Alignment
 import it.unibo.alchemist.boundary.composeui.model.SimulationControlsState
 import it.unibo.alchemist.boundary.composeui.view.components.TransportIcon
 import it.unibo.alchemist.boundary.composeui.view.components.TransportIconButton
-import it.unibo.alchemist.boundary.composeui.view.theme.Positive
-import it.unibo.alchemist.boundary.composeui.view.theme.PrimaryAccent
+import it.unibo.alchemist.boundary.composeui.view.theme.Hud
 
 /**
  * One Play/Pause toggle, showing what a click does, and Step.
@@ -33,7 +32,7 @@ internal fun TransportSection(controls: SimulationControlsState, actions: DockAc
                 icon = TransportIcon.PAUSE,
                 label = "Pause",
                 enabled = true,
-                accent = PrimaryAccent,
+                accent = Hud.colors.accent,
                 onClick = actions.onPause,
             )
         } else {
@@ -41,7 +40,7 @@ internal fun TransportSection(controls: SimulationControlsState, actions: DockAc
                 icon = TransportIcon.PLAY,
                 label = "Play",
                 enabled = controls.canPlay,
-                accent = Positive,
+                accent = Hud.colors.positive,
                 onClick = actions.onPlay,
             )
         }
@@ -49,7 +48,7 @@ internal fun TransportSection(controls: SimulationControlsState, actions: DockAc
             icon = TransportIcon.STEP,
             label = "Step",
             enabled = controls.canStep,
-            accent = PrimaryAccent,
+            accent = Hud.colors.accent,
             onClick = actions.onStep,
         )
     }

@@ -9,6 +9,7 @@
 
 package it.unibo.alchemist.boundary.composeui.view.inspector
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -17,10 +18,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.MaterialTheme
-import androidx.compose.material.Surface
-import androidx.compose.material.Text
-import androidx.compose.material.Typography
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.Typography
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -34,10 +35,7 @@ import it.unibo.alchemist.boundary.composeui.model.InspectorState.SingleNode
 import it.unibo.alchemist.boundary.composeui.model.Labeled
 import it.unibo.alchemist.boundary.composeui.util.DisplayValues.formatIdRanges
 import it.unibo.alchemist.boundary.composeui.view.components.TransportButton
-import it.unibo.alchemist.boundary.composeui.view.theme.FloatingPanel
-import it.unibo.alchemist.boundary.composeui.view.theme.Outline
-import it.unibo.alchemist.boundary.composeui.view.theme.TextPrimary
-import it.unibo.alchemist.boundary.composeui.view.theme.TextSecondary
+import it.unibo.alchemist.boundary.composeui.view.theme.Hud
 
 /** How much smaller the text of the inspector is than in the rest of the UI. */
 private const val TEXT_SCALE = 0.85f
@@ -54,10 +52,10 @@ internal fun NodeInspector(inspector: InspectorState, actions: InspectorActions,
 private fun InspectorPanel(inspector: InspectorState, actions: InspectorActions, modifier: Modifier) {
     Surface(
         modifier = modifier,
-        color = FloatingPanel,
-        contentColor = TextPrimary,
+        color = Hud.colors.panel,
+        contentColor = Hud.colors.text,
         shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp),
-        elevation = 0.dp,
+        border = BorderStroke(1.dp, Hud.colors.outline),
     ) {
         Column(
             modifier = Modifier
@@ -90,18 +88,18 @@ private fun InspectorHeader(title: String, subtitle: String, onDismiss: () -> Un
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(
                 text = title,
-                style = MaterialTheme.typography.h6,
+                style = MaterialTheme.typography.titleMedium,
             )
             Text(
                 text = subtitle,
-                style = MaterialTheme.typography.body2,
-                color = TextSecondary,
+                style = MaterialTheme.typography.bodyMedium,
+                color = Hud.colors.textSecondary,
             )
         }
         TransportButton(
             label = "Close",
             enabled = true,
-            accent = Outline,
+            accent = Hud.colors.outline,
             onClick = onDismiss,
         )
     }
@@ -188,11 +186,11 @@ private val InspectorState.subtitle: String
         }
 
 private fun Typography.scaled(factor: Float): Typography = copy(
-    h6 = h6.scaled(factor),
-    subtitle1 = subtitle1.scaled(factor),
-    body2 = body2.scaled(factor),
-    caption = caption.scaled(factor),
-    button = button.scaled(factor),
+    titleMedium = titleMedium.scaled(factor),
+    titleSmall = titleSmall.scaled(factor),
+    bodyMedium = bodyMedium.scaled(factor),
+    labelSmall = labelSmall.scaled(factor),
+    labelLarge = labelLarge.scaled(factor),
 )
 
 private fun TextStyle.scaled(factor: Float): TextStyle =

@@ -11,8 +11,8 @@ package it.unibo.alchemist.boundary.composeui.view.controls
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
-import androidx.compose.material.MaterialTheme
-import androidx.compose.material.Text
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.Color
@@ -20,20 +20,19 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import it.unibo.alchemist.boundary.composeui.model.SimulationControlsState
-import it.unibo.alchemist.boundary.composeui.view.theme.Danger
-import it.unibo.alchemist.boundary.composeui.view.theme.Positive
-import it.unibo.alchemist.boundary.composeui.view.theme.PrimaryAccent
-import it.unibo.alchemist.boundary.composeui.view.theme.SecondaryAccent
+import it.unibo.alchemist.boundary.composeui.view.theme.Hud
 import it.unibo.alchemist.boundary.modelview.SimulationStatus
 
 private val readoutSpacing = 4.dp
 
-private val SimulationStatus.color: Color get() = when (this) {
-    SimulationStatus.RUNNING -> Positive
-    SimulationStatus.PAUSED -> PrimaryAccent
-    SimulationStatus.TERMINATED -> Danger
-    else -> SecondaryAccent
-}
+private val SimulationStatus.color: Color
+    @Composable
+    get() = when (this) {
+        SimulationStatus.RUNNING -> Hud.colors.positive
+        SimulationStatus.PAUSED -> Hud.colors.highlight
+        SimulationStatus.TERMINATED -> Hud.colors.danger
+        else -> Hud.colors.textSecondary
+    }
 
 /**
  * The status, the time, and the step, in one line.
@@ -46,7 +45,7 @@ internal fun MetricsSection(controls: SimulationControlsState) {
     ) {
         Text(
             text = controls.statusLabel,
-            style = MaterialTheme.typography.caption,
+            style = MaterialTheme.typography.labelSmall,
             fontWeight = FontWeight.SemiBold,
             color = controls.status.color,
         )
@@ -58,7 +57,7 @@ internal fun MetricsSection(controls: SimulationControlsState) {
 @Composable
 private fun Readout(label: String, value: String) {
     Row(horizontalArrangement = Arrangement.spacedBy(readoutSpacing), verticalAlignment = Alignment.CenterVertically) {
-        Text(text = label, style = MaterialTheme.typography.caption, color = SecondaryAccent)
-        Text(text = value, style = MaterialTheme.typography.subtitle1.copy(fontFamily = FontFamily.Monospace))
+        Text(text = label.uppercase(), style = MaterialTheme.typography.labelSmall, color = Hud.colors.textSecondary)
+        Text(text = value, style = MaterialTheme.typography.titleSmall.copy(fontFamily = FontFamily.Monospace))
     }
 }

@@ -17,7 +17,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import it.unibo.alchemist.boundary.composeui.view.theme.Outline
+import it.unibo.alchemist.boundary.composeui.view.theme.Hud
 
 private val dividerInset = 6.dp
 
@@ -29,6 +29,6 @@ internal fun DockDivider(modifier: Modifier = Modifier) {
             .fillMaxHeight()
             .padding(vertical = dividerInset)
             .width(1.dp)
-            .background(Outline),
+            .background(Hud.colors.divider),
     )
 }

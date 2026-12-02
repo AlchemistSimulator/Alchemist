@@ -9,6 +9,7 @@
 
 package it.unibo.alchemist.boundary.composeui.view.controls
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -16,14 +17,17 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.MaterialTheme
-import androidx.compose.material.Slider
-import androidx.compose.material.SliderDefaults
-import androidx.compose.material.Surface
-import androidx.compose.material.Switch
-import androidx.compose.material.SwitchDefaults
-import androidx.compose.material.Text
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
+import androidx.compose.material3.SliderState
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
@@ -33,10 +37,7 @@ import androidx.compose.ui.unit.dp
 import it.unibo.alchemist.boundary.composeui.SimulationControlsConfig.MIN_UI_FPS
 import it.unibo.alchemist.boundary.composeui.effect.EffectConfiguration
 import it.unibo.alchemist.boundary.composeui.model.SimulationControlsState
-import it.unibo.alchemist.boundary.composeui.view.theme.FloatingPanel
-import it.unibo.alchemist.boundary.composeui.view.theme.Outline
-import it.unibo.alchemist.boundary.composeui.view.theme.PrimaryAccent
-import it.unibo.alchemist.boundary.composeui.view.theme.SecondaryAccent
+import it.unibo.alchemist.boundary.composeui.view.theme.Hud
 import it.unibo.alchemist.boundary.composeui.view.viewport.LocalViewportFocus
 import kotlin.math.roundToInt
 
@@ -62,33 +63,36 @@ internal fun SettingsPanel(
     modifier: Modifier = Modifier,
 ) {
     val viewportFocus = LocalViewportFocus.current
+    val fpsRange = MIN_UI_FPS.toFloat()..controls.maxUiFps.toFloat()
+    val fpsSlider = remember(fpsRange) { SliderState(controls.uiFps.toFloat(), trackRange = fpsRange) }
+    // The cap lives in the UI state: the slider follows it, also when typed in the box.
+    SideEffect { fpsSlider.value = controls.uiFps.toFloat() }
     Surface(
         modifier = modifier,
-        color = FloatingPanel,
+        color = Hud.colors.panel,
         shape = RoundedCornerShape(panelCornerRadius),
-        elevation = 0.dp,
+        border = BorderStroke(1.dp, Hud.colors.outline),
     ) {
         Column(
             modifier = Modifier.padding(panelPadding),
             verticalArrangement = Arrangement.spacedBy(stripItemSpacing),
         ) {
-            Text(text = FPS_CAP, style = MaterialTheme.typography.caption, color = SecondaryAccent)
+            Text(text = FPS_CAP, style = MaterialTheme.typography.labelSmall, color = Hud.colors.accent)
             Row(
                 horizontalArrangement = Arrangement.spacedBy(stripItemSpacing),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Slider(
-                    value = controls.uiFps.toFloat(),
+                    state = fpsSlider,
                     onValueChange = { onFpsInputChanged(it.roundToInt().toString()) },
                     onValueChangeFinished = { viewportFocus.requestFocus() },
                     modifier = Modifier
                         .width(fpsSliderWidth)
                         .semantics { contentDescription = FPS_CAP },
-                    valueRange = MIN_UI_FPS.toFloat()..controls.maxUiFps.toFloat(),
                     colors = SliderDefaults.colors(
-                        thumbColor = PrimaryAccent,
-                        activeTrackColor = PrimaryAccent,
-                        inactiveTrackColor = Outline,
+                        thumbColor = Hud.colors.accent,
+                        activeTrackColor = Hud.colors.accent,
+                        inactiveTrackColor = Hud.colors.outline,
                     ),
                 )
                 DockTextField(
@@ -123,11 +127,17 @@ private fun SettingSwitch(label: String, checked: Boolean, onToggle: () -> Unit)
         horizontalArrangement = Arrangement.spacedBy(stripItemSpacing),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(text = label, style = MaterialTheme.typography.caption, color = SecondaryAccent)
+        Text(text = label, style = MaterialTheme.typography.labelSmall, color = Hud.colors.text)
         Switch(
             checked = checked,
             onCheckedChange = null,
-            colors = SwitchDefaults.colors(checkedThumbColor = PrimaryAccent),
+            colors = SwitchDefaults.colors(
+                checkedThumbColor = Hud.colors.onAccent,
+                checkedTrackColor = Hud.colors.accent,
+                uncheckedThumbColor = Hud.colors.textSecondary,
+                uncheckedTrackColor = Hud.colors.panelRaised,
+                uncheckedBorderColor = Hud.colors.outline,
+            ),
         )
     }
 }

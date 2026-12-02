@@ -9,48 +9,61 @@
 
 package it.unibo.alchemist.boundary.composeui.view.theme
 
-import androidx.compose.material.MaterialTheme
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Typography
+import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
 
-/** The colors and type of the Alchemist UI, around [content]. */
+/**
+ * The look of the Alchemist UI, around [content]: dark panels with glowing borders over the canvas,
+ * like the heads-up display of a game, with numbers in fixed-width digits.
+ */
 @Composable
-internal fun AlchemistTheme(content: @Composable () -> Unit) {
-    MaterialTheme(
-        colors = MaterialTheme.colors.copy(
-            primary = PrimaryAccent,
-            primaryVariant = SecondaryAccent,
-            secondary = SecondaryAccent,
-            background = Background,
-            surface = Surface,
-            onPrimary = Background,
-            onSecondary = Background,
-            onBackground = TextPrimary,
-            onSurface = TextPrimary,
-        ),
-        typography = MaterialTheme.typography.copy(
-            h4 = MaterialTheme.typography.h4.copy(
-                fontWeight = FontWeight.SemiBold,
+internal fun AlchemistTheme(colors: HudColors = HudColors(), content: @Composable () -> Unit) {
+    CompositionLocalProvider(LocalHudColors provides colors) {
+        MaterialTheme(
+            colorScheme = darkColorScheme(
+                primary = colors.accent,
+                onPrimary = colors.onAccent,
+                secondary = colors.highlight,
+                onSecondary = colors.onAccent,
+                tertiary = colors.positive,
+                background = Ink,
+                onBackground = colors.text,
+                surface = InkRaised,
+                onSurface = colors.text,
+                surfaceVariant = InkRaised,
+                onSurfaceVariant = colors.textSecondary,
+                outline = colors.outline,
+                outlineVariant = colors.divider,
+                error = colors.danger,
             ),
-            h6 = MaterialTheme.typography.h6.copy(
-                fontWeight = FontWeight.SemiBold,
-            ),
-            subtitle1 = MaterialTheme.typography.subtitle1.copy(
-                fontWeight = FontWeight.Medium,
-                color = TextPrimary,
-            ),
-            body2 = MaterialTheme.typography.body2.copy(
-                color = TextSecondary,
-            ),
-            caption = MaterialTheme.typography.caption.copy(
-                fontFamily = FontFamily.Monospace,
-                color = TextSecondary,
-            ),
-            button = MaterialTheme.typography.button.copy(
-                fontWeight = FontWeight.SemiBold,
-            ),
-        ),
-        content = content,
+            typography = hudTypography(),
+        ) {
+            // Text on the panels is light, also where no surface sets its color, such as in popups.
+            CompositionLocalProvider(LocalContentColor provides colors.text, content = content)
+        }
+    }
+}
+
+/** Titles in semibold, labels spaced out, and numbers in fixed-width digits. */
+private fun hudTypography(): Typography = Typography().run {
+    copy(
+        headlineSmall = headlineSmall.copy(fontWeight = FontWeight.SemiBold),
+        titleLarge = titleLarge.copy(fontWeight = FontWeight.SemiBold, letterSpacing = 0.4.sp),
+        titleMedium = titleMedium.copy(fontWeight = FontWeight.SemiBold, letterSpacing = 0.3.sp),
+        titleSmall = titleSmall.copy(fontWeight = FontWeight.Medium),
+        labelLarge = labelLarge.copy(fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp),
+        labelMedium = labelMedium.copy(fontWeight = FontWeight.SemiBold, letterSpacing = 1.2.sp),
+        labelSmall = numeric(labelSmall),
     )
 }
+
+/** [style] in a monospaced font, so that changing numbers keep their width. */
+private fun numeric(style: TextStyle): TextStyle = style.copy(fontFamily = FontFamily.Monospace, letterSpacing = 0.4.sp)

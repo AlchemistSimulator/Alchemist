@@ -9,20 +9,22 @@
 
 package it.unibo.alchemist.boundary.composeui.view.viewport
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.MaterialTheme
-import androidx.compose.material.Surface
-import androidx.compose.material.Text
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.center
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.platform.LocalDensity
@@ -30,8 +32,7 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.toSize
 import it.unibo.alchemist.boundary.composeui.util.DisplayValues.formatFixed
-import it.unibo.alchemist.boundary.composeui.view.theme.SurfaceStrong
-import it.unibo.alchemist.boundary.composeui.view.theme.TextPrimary
+import it.unibo.alchemist.boundary.composeui.view.theme.Hud
 
 /**
  * The world length of one grid step at the viewport center, with a scale bar.
@@ -50,9 +51,9 @@ internal fun ViewportGridLegend(
     if (projection != null && viewportSize.width > 0 && viewportSize.height > 0) {
         Surface(
             modifier = modifier,
-            color = SurfaceStrong.copy(alpha = 0.88f),
+            color = Hud.colors.panelRaised.copy(alpha = 0.88f),
             shape = RoundedCornerShape(8.dp),
-            elevation = 0.dp,
+            border = BorderStroke(1.dp, Hud.colors.outline),
         ) {
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -62,22 +63,22 @@ internal fun ViewportGridLegend(
                     text = spacing
                         .worldStep(projection, camera.toBase(viewportSize.toSize().center, viewportSize), viewportSize)
                         .formatFixed(2),
-                    style = MaterialTheme.typography.caption,
-                    color = TextPrimary,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = Hud.colors.text,
                     modifier = Modifier.padding(bottom = 4.dp),
                 )
                 val scaleWidth = with(LocalDensity.current) { spacing.pixels.toDp().coerceIn(20.dp, 120.dp) }
+                val scaleColor = Hud.colors.text.copy(alpha = 0.7f)
                 Canvas(modifier = Modifier.size(scaleWidth, 10.dp)) {
-                    drawScale()
+                    drawScale(scaleColor)
                 }
             }
         }
     }
 }
 
-private fun DrawScope.drawScale() {
+private fun DrawScope.drawScale(color: Color) {
     val strokeWidth = 1.5.dp.toPx()
-    val color = TextPrimary.copy(alpha = 0.7f)
     val centerY = size.height / 2f
     val tickHeight = 4.dp.toPx()
     val left = strokeWidth / 2

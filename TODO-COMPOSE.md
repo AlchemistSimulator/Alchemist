@@ -85,6 +85,9 @@ Direction: a simulation-first sandbox, in the style of Universe Sandbox: a full-
   - [x] **Delete**: removes the selection at once, through `nodes.delete`. There is no undo: the engine disposes removed nodes, so bringing them back would only create new nodes.
   - [x] Keyboard shortcuts: Ctrl+D clones the selection a little down and right, Delete deletes it; both listed in the help.
 - [x] Show the reactions of the selected nodes, read-only, between their concentrations and their position, as the Swing node tracker does. Their text is costly, so frames carry it only for the selected nodes; a newly selected node gets it through `display.inspect`, read on the simulation thread.
+- [x] Material 3 (Compose 1.13), with a look closer to the heads-up display of a game than to an office application: dark translucent panels with a thin glowing border, cyan accent and amber highlights, glowing transport buttons, numbers in fixed-width digits. The panels read their colors from the theme (`Hud.colors`, provided by `AlchemistTheme`); the canvas keeps its own light colors (`Background`, `GridLine`, `CanvasAccent`).
+- [ ] Color the canvas through the effect system: a background scene effect (flat color or gradient), light by default, so that screenshots and image sequences choose it.
+- [ ] Panels that follow the canvas: `AlchemistTheme` gets `HudColors` derived from the color of the canvas, for example lighter glass over a dark canvas, and the canvas accent follows too.
 
 ### Pacing
 

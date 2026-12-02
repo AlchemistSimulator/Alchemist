@@ -19,6 +19,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.semantics.contentDescription
@@ -26,9 +27,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import it.unibo.alchemist.boundary.composeui.view.components.TransportButtonSize
 import it.unibo.alchemist.boundary.composeui.view.components.componentShape
-import it.unibo.alchemist.boundary.composeui.view.theme.Outline
-import it.unibo.alchemist.boundary.composeui.view.theme.PrimaryAccent
-import it.unibo.alchemist.boundary.composeui.view.theme.SecondaryAccent
+import it.unibo.alchemist.boundary.composeui.view.theme.Hud
 import it.unibo.alchemist.boundary.composeui.view.viewport.clickableKeepingShortcuts
 
 private const val GEAR_TEETH = 8
@@ -49,17 +48,17 @@ internal fun SettingsSection(open: Boolean, actions: DockActions) {
         modifier = Modifier
             .size(TransportButtonSize)
             .clip(componentShape)
-            .border(width = 1.dp, color = if (open) PrimaryAccent else Outline, shape = componentShape)
+            .border(width = 1.dp, color = if (open) Hud.colors.accent else Hud.colors.outline, shape = componentShape)
             .semantics { contentDescription = SETTINGS_LABEL }
             .clickableKeepingShortcuts(onClickLabel = SETTINGS_LABEL, onClick = actions.onToggleSettings),
         contentAlignment = Alignment.Center,
     ) {
-        Gear()
+        Gear(color = Hud.colors.accent)
     }
 }
 
 @Composable
-private fun Gear() {
+private fun Gear(color: Color) {
     Canvas(modifier = Modifier.size(gearSize)) {
         val outer = size.minDimension / 2
         val body = outer * GEAR_BODY
@@ -68,12 +67,12 @@ private fun Gear() {
         repeat(GEAR_TEETH) { tooth ->
             rotate(FULL_TURN / GEAR_TEETH * tooth) {
                 drawRect(
-                    color = SecondaryAccent,
+                    color = color,
                     topLeft = Offset(center.x - toothWidth / 2, center.y - outer),
                     size = Size(toothWidth, outer - body + ring / 2),
                 )
             }
         }
-        drawCircle(color = SecondaryAccent, radius = body - ring / 2, style = Stroke(width = ring))
+        drawCircle(color = color, radius = body - ring / 2, style = Stroke(width = ring))
     }
 }

@@ -19,13 +19,20 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.MaterialTheme
-import androidx.compose.material.Text
+import androidx.compose.foundation.text.input.TextFieldDecorator
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
@@ -43,11 +50,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import it.unibo.alchemist.boundary.composeui.view.components.TransportButtonSize
 import it.unibo.alchemist.boundary.composeui.view.components.componentShape
-import it.unibo.alchemist.boundary.composeui.view.theme.Danger
-import it.unibo.alchemist.boundary.composeui.view.theme.Outline
-import it.unibo.alchemist.boundary.composeui.view.theme.PrimaryAccent
-import it.unibo.alchemist.boundary.composeui.view.theme.SecondaryAccent
-import it.unibo.alchemist.boundary.composeui.view.theme.TextPrimary
+import it.unibo.alchemist.boundary.composeui.view.theme.Hud
 import it.unibo.alchemist.boundary.composeui.view.viewport.LocalViewportFocus
 
 private val fieldPadding = 8.dp
@@ -76,13 +79,29 @@ internal fun DockTextField(
     val following = default != null && !focused
     val shownError = error?.takeUnless { following }
     val borderColor = when {
-        shownError != null -> Danger
-        focused -> PrimaryAccent
-        else -> Outline
+        shownError != null -> Hud.colors.danger
+        focused -> Hud.colors.accent
+        else -> Hud.colors.outline
+    }
+    val shown = default?.takeIf { following } ?: value
+    val text = rememberTextFieldState(shown)
+    val current by rememberUpdatedState(shown)
+    val currentOnValueChange by rememberUpdatedState(onValueChange)
+    // The text lives in the UI state: the box shows it, and passes on only what the user types.
+    LaunchedEffect(shown) {
+        if (text.text.toString() != shown) {
+            text.setTextAndPlaceCursorAtEnd(shown)
+        }
+    }
+    LaunchedEffect(text) {
+        snapshotFlow { text.text.toString() }.collect { typed ->
+            if (typed != current) {
+                currentOnValueChange(typed)
+            }
+        }
     }
     BasicTextField(
-        value = default?.takeIf { following } ?: value,
-        onValueChange = onValueChange,
+        state = text,
         modifier = modifier
             .width(width)
             .height(TransportButtonSize)
@@ -103,11 +122,14 @@ internal fun DockTextField(
                     false
                 }
             },
-        singleLine = true,
-        textStyle = MaterialTheme.typography.body2.copy(color = TextPrimary, fontFamily = FontFamily.Monospace),
-        cursorBrush = SolidColor(PrimaryAccent),
+        lineLimits = TextFieldLineLimits.SingleLine,
+        textStyle = MaterialTheme.typography.bodyMedium.copy(
+            color = Hud.colors.text,
+            fontFamily = FontFamily.Monospace,
+        ),
+        cursorBrush = SolidColor(Hud.colors.accent),
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-        decorationBox = { innerTextField ->
+        decorator = TextFieldDecorator { innerTextField ->
             Row(
                 modifier = Modifier
                     .fillMaxSize()
@@ -116,7 +138,7 @@ internal fun DockTextField(
                 horizontalArrangement = Arrangement.spacedBy(fieldPadding),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                label?.let { Text(text = it, style = MaterialTheme.typography.caption, color = SecondaryAccent) }
+                label?.let { Text(text = it, style = MaterialTheme.typography.labelSmall, color = Hud.colors.accent) }
                 Box(modifier = Modifier.weight(1f)) { innerTextField() }
             }
         },

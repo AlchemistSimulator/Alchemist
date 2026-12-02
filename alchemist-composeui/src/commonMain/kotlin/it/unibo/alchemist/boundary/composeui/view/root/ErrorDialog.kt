@@ -9,13 +9,12 @@
 
 package it.unibo.alchemist.boundary.composeui.view.root
 
-import androidx.compose.material.AlertDialog
-import androidx.compose.material.Text
-import androidx.compose.material.TextButton
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import it.unibo.alchemist.boundary.composeui.model.ControlDialogState
-import it.unibo.alchemist.boundary.composeui.view.theme.SurfaceStrong
-import it.unibo.alchemist.boundary.composeui.view.theme.TextPrimary
+import it.unibo.alchemist.boundary.composeui.view.theme.Hud
 
 /** Shows [dialog], until the user confirms it or dismisses it, calling [onDismiss]. */
 @Composable
@@ -25,7 +24,8 @@ internal fun ErrorDialog(dialog: ControlDialogState, onDismiss: () -> Unit) {
         title = { Text(dialog.title) },
         text = { Text(dialog.message) },
         confirmButton = { TextButton(onClick = onDismiss) { Text("OK") } },
-        backgroundColor = SurfaceStrong,
-        contentColor = TextPrimary,
+        containerColor = Hud.colors.panelRaised,
+        titleContentColor = Hud.colors.text,
+        textContentColor = Hud.colors.textSecondary,
     )
 }

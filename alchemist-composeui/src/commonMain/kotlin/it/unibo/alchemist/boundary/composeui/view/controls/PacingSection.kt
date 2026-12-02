@@ -15,8 +15,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.MaterialTheme
-import androidx.compose.material.Text
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -28,9 +28,7 @@ import it.unibo.alchemist.boundary.composeui.model.SimulationControlsState
 import it.unibo.alchemist.boundary.composeui.model.pacing.PacingMode
 import it.unibo.alchemist.boundary.composeui.view.components.TransportButtonSize
 import it.unibo.alchemist.boundary.composeui.view.components.componentShape
-import it.unibo.alchemist.boundary.composeui.view.theme.Outline
-import it.unibo.alchemist.boundary.composeui.view.theme.PrimaryAccent
-import it.unibo.alchemist.boundary.composeui.view.theme.SecondaryAccent
+import it.unibo.alchemist.boundary.composeui.view.theme.Hud
 import it.unibo.alchemist.boundary.composeui.view.viewport.clickableKeepingShortcuts
 
 private val pacingFieldWidth = 80.dp
@@ -79,7 +77,11 @@ private fun ModeButton(mode: PacingMode, selected: Boolean, onClick: () -> Unit)
         modifier = Modifier
             .height(TransportButtonSize)
             .clip(componentShape)
-            .border(width = 1.dp, color = if (selected) PrimaryAccent else Outline, shape = componentShape)
+            .border(
+                width = 1.dp,
+                color = if (selected) Hud.colors.accent else Hud.colors.outline,
+                shape = componentShape,
+            )
             .semantics { this.selected = selected }
             .clickableKeepingShortcuts(onClickLabel = mode.description, onClick = onClick)
             .padding(horizontal = modeButtonPadding),
@@ -87,8 +89,8 @@ private fun ModeButton(mode: PacingMode, selected: Boolean, onClick: () -> Unit)
     ) {
         Text(
             text = mode.label,
-            style = MaterialTheme.typography.caption,
-            color = if (selected) PrimaryAccent else SecondaryAccent,
+            style = MaterialTheme.typography.labelSmall,
+            color = if (selected) Hud.colors.accent else Hud.colors.textSecondary,
         )
     }
 }

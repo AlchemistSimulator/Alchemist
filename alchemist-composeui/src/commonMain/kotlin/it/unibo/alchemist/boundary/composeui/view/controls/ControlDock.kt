@@ -9,9 +9,10 @@
 
 package it.unibo.alchemist.boundary.composeui.view.controls
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.Surface
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.TransformOrigin
@@ -22,7 +23,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import it.unibo.alchemist.boundary.composeui.model.SimulationControlsState
 import it.unibo.alchemist.boundary.composeui.model.pacing.PacingMode
-import it.unibo.alchemist.boundary.composeui.view.theme.FloatingPanel
+import it.unibo.alchemist.boundary.composeui.view.theme.Hud
 import kotlin.math.roundToInt
 
 private const val DOCK_ALPHA = 0.8f
@@ -72,9 +73,9 @@ internal fun ControlDock(
     )
     Surface(
         modifier = modifier,
-        color = FloatingPanel.copy(alpha = DOCK_ALPHA),
+        color = Hud.colors.panel.copy(alpha = DOCK_ALPHA),
         shape = RoundedCornerShape(dockCornerRadius),
-        elevation = 0.dp,
+        border = BorderStroke(1.dp, Hud.colors.outline),
     ) {
         DockContent(controls, nodeCount, settingsOpen, validation, actions)
     }

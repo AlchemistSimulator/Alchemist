@@ -15,9 +15,9 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.selection.SelectionContainer
-import androidx.compose.material.Divider
-import androidx.compose.material.MaterialTheme
-import androidx.compose.material.Text
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -27,8 +27,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import it.unibo.alchemist.boundary.composeui.view.theme.Outline
-import it.unibo.alchemist.boundary.composeui.view.theme.TextSecondary
+import it.unibo.alchemist.boundary.composeui.view.theme.Hud
 
 private val entrySpacing = 4.dp
 private val nodeRowIndent = 16.dp
@@ -69,8 +68,8 @@ private fun NodeReactions(nodeId: Int, reactions: List<String>?) {
         )
         Text(
             text = "Node $nodeId" + reactions?.let { ", ${it.size} reactions" }.orEmpty(),
-            style = MaterialTheme.typography.body2,
-            color = TextSecondary,
+            style = MaterialTheme.typography.bodyMedium,
+            color = Hud.colors.textSecondary,
         )
     }
     if (expanded) {
@@ -93,9 +92,9 @@ private fun ReactionList(reactions: List<String>?) {
             Column(verticalArrangement = Arrangement.spacedBy(entrySpacing)) {
                 reactions.forEachIndexed { index, reaction ->
                     if (index > 0) {
-                        Divider(color = Outline.copy(alpha = DIVIDER_ALPHA))
+                        HorizontalDivider(color = Hud.colors.divider)
                     }
-                    Text(text = reaction, style = MaterialTheme.typography.caption)
+                    Text(text = reaction, style = MaterialTheme.typography.labelSmall)
                 }
             }
         }
@@ -104,5 +103,5 @@ private fun ReactionList(reactions: List<String>?) {
 
 @Composable
 private fun Placeholder(text: String) {
-    Text(text = text, style = MaterialTheme.typography.body2, color = TextSecondary)
+    Text(text = text, style = MaterialTheme.typography.bodyMedium, color = Hud.colors.textSecondary)
 }

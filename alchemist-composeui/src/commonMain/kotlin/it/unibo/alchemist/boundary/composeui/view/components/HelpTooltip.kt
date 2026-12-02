@@ -16,8 +16,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.MaterialTheme
-import androidx.compose.material.Text
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -36,9 +36,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupPositionProvider
 import androidx.compose.ui.window.PopupProperties
-import it.unibo.alchemist.boundary.composeui.view.theme.Outline
-import it.unibo.alchemist.boundary.composeui.view.theme.SecondaryAccent
-import it.unibo.alchemist.boundary.composeui.view.theme.SurfaceStrong
+import it.unibo.alchemist.boundary.composeui.view.theme.Hud
 import it.unibo.alchemist.boundary.composeui.view.viewport.clickableKeepingShortcuts
 
 private const val HELP_LABEL = "Help"
@@ -58,12 +56,12 @@ internal fun HelpTooltip(text: String, modifier: Modifier = Modifier) {
         modifier = modifier
             .size(badgeSize)
             .clip(CircleShape)
-            .border(width = 1.dp, color = Outline, shape = CircleShape)
+            .border(width = 1.dp, color = Hud.colors.outline, shape = CircleShape)
             .semantics { contentDescription = HELP_LABEL }
             .clickableKeepingShortcuts(onClickLabel = HELP_LABEL) { shown = !shown },
         contentAlignment = Alignment.Center,
     ) {
-        Text(text = "?", style = MaterialTheme.typography.caption, color = SecondaryAccent)
+        Text(text = "?", style = MaterialTheme.typography.labelSmall, color = Hud.colors.accent)
         if (shown) {
             // Not dismissed by outside clicks: a click on "?" would close it, then open it again.
             Popup(
@@ -74,10 +72,10 @@ internal fun HelpTooltip(text: String, modifier: Modifier = Modifier) {
                     text = text,
                     modifier = Modifier
                         .widthIn(max = tooltipMaxWidth)
-                        .background(color = SurfaceStrong, shape = componentShape)
-                        .border(width = 1.dp, color = Outline, shape = componentShape)
+                        .background(color = Hud.colors.panelRaised, shape = componentShape)
+                        .border(width = 1.dp, color = Hud.colors.outline, shape = componentShape)
                         .padding(tooltipPadding),
-                    style = MaterialTheme.typography.body2,
+                    style = MaterialTheme.typography.bodyMedium,
                 )
             }
         }

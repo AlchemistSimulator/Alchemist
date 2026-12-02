@@ -15,17 +15,16 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.MaterialTheme
-import androidx.compose.material.Surface
-import androidx.compose.material.Text
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import it.unibo.alchemist.boundary.composeui.model.Labeled
 import it.unibo.alchemist.boundary.composeui.util.DisplayValues.toDisplayString
-import it.unibo.alchemist.boundary.composeui.view.theme.SurfaceStrong
-import it.unibo.alchemist.boundary.composeui.view.theme.TextSecondary
+import it.unibo.alchemist.boundary.composeui.view.theme.Hud
 
 @Composable
 internal fun SummaryRail(summary: List<Labeled<*>>) {
@@ -43,9 +42,8 @@ internal fun SummaryRail(summary: List<Labeled<*>>) {
 private fun SummaryChip(label: String, value: String, modifier: Modifier = Modifier) {
     Surface(
         modifier = modifier,
-        color = SurfaceStrong.copy(alpha = 0.82f),
+        color = Hud.colors.panelRaised.copy(alpha = 0.82f),
         shape = RoundedCornerShape(999.dp),
-        elevation = 0.dp,
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
@@ -54,12 +52,12 @@ private fun SummaryChip(label: String, value: String, modifier: Modifier = Modif
         ) {
             Text(
                 text = label,
-                style = MaterialTheme.typography.caption,
-                color = TextSecondary,
+                style = MaterialTheme.typography.labelSmall,
+                color = Hud.colors.textSecondary,
             )
             Text(
                 text = value,
-                style = MaterialTheme.typography.subtitle1,
+                style = MaterialTheme.typography.titleSmall,
             )
         }
     }

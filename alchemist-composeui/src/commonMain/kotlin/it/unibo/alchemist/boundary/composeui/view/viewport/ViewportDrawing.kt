@@ -24,12 +24,11 @@ import it.unibo.alchemist.boundary.composeui.effect.SceneEffect
 import it.unibo.alchemist.boundary.composeui.effect.ScreenScene
 import it.unibo.alchemist.boundary.composeui.view.theme.Background
 import it.unibo.alchemist.boundary.composeui.view.theme.BackgroundVariant
+import it.unibo.alchemist.boundary.composeui.view.theme.CanvasAccent
+import it.unibo.alchemist.boundary.composeui.view.theme.GridLine
 import it.unibo.alchemist.boundary.composeui.view.theme.NODE_RADIUS
-import it.unibo.alchemist.boundary.composeui.view.theme.Outline
-import it.unibo.alchemist.boundary.composeui.view.theme.PrimaryAccent
 import it.unibo.alchemist.boundary.composeui.view.theme.SELECTED_NODE_INNER_RADIUS
 import it.unibo.alchemist.boundary.composeui.view.theme.SELECTED_NODE_RADIUS
-import it.unibo.alchemist.boundary.composeui.view.theme.SelectionHalo
 import it.unibo.alchemist.boundary.modelview.NodeSnapshot
 
 /** Fills the viewport background. */
@@ -44,7 +43,7 @@ internal fun DrawScope.drawGrid(camera: ViewportCameraState) {
     if (step > 0f && step.isFinite()) {
         gridLines(origin.x % step - step, step, size.width).forEach { x ->
             drawLine(
-                color = Outline.copy(alpha = 0.32f),
+                color = GridLine.copy(alpha = 0.32f),
                 start = Offset(x, 0f),
                 end = Offset(x, size.height),
                 strokeWidth = 1f,
@@ -52,7 +51,7 @@ internal fun DrawScope.drawGrid(camera: ViewportCameraState) {
         }
         gridLines(origin.y % step - step, step, size.height).forEach { y ->
             drawLine(
-                color = Outline.copy(alpha = 0.28f),
+                color = GridLine.copy(alpha = 0.28f),
                 start = Offset(0f, y),
                 end = Offset(size.width, y),
                 strokeWidth = 1f,
@@ -128,9 +127,9 @@ internal fun DrawScope.drawEffects(
 
 /** Draws the selection box. */
 internal fun DrawScope.drawSelection(rect: Rect) {
-    drawRect(color = PrimaryAccent.copy(alpha = 0.14f), topLeft = rect.topLeft, size = rect.size)
+    drawRect(color = CanvasAccent.copy(alpha = 0.14f), topLeft = rect.topLeft, size = rect.size)
     drawRect(
-        color = PrimaryAccent.copy(alpha = 0.75f),
+        color = CanvasAccent.copy(alpha = 0.75f),
         topLeft = rect.topLeft,
         size = rect.size,
         style = Stroke(width = 1.5.dp.toPx()),
@@ -138,13 +137,13 @@ internal fun DrawScope.drawSelection(rect: Rect) {
 }
 
 private fun DrawScope.drawAxis(start: Offset, end: Offset) {
-    drawLine(color = Outline.copy(alpha = 0.7f), start = start, end = end, strokeWidth = 1.6f, cap = StrokeCap.Round)
+    drawLine(color = GridLine.copy(alpha = 0.7f), start = start, end = end, strokeWidth = 1.6f, cap = StrokeCap.Round)
 }
 
 private fun DrawScope.drawNodeCopy(center: Offset, zoom: Float) {
-    drawCircle(color = PrimaryAccent.copy(alpha = 0.35f), radius = NODE_RADIUS.dp.toPx() * zoom, center = center)
+    drawCircle(color = CanvasAccent.copy(alpha = 0.35f), radius = NODE_RADIUS.dp.toPx() * zoom, center = center)
     drawCircle(
-        color = PrimaryAccent.copy(alpha = 0.6f),
+        color = CanvasAccent.copy(alpha = 0.6f),
         radius = NODE_RADIUS.dp.toPx() * zoom,
         center = center,
         style = Stroke(width = 1.dp.toPx()),
@@ -153,12 +152,12 @@ private fun DrawScope.drawNodeCopy(center: Offset, zoom: Float) {
 
 private fun DrawScope.drawSelectionHalo(center: Offset, zoom: Float) {
     drawCircle(
-        color = SelectionHalo.copy(alpha = 0.20f),
+        color = CanvasAccent.copy(alpha = 0.20f),
         radius = SELECTED_NODE_RADIUS.dp.toPx() * zoom,
         center = center,
     )
     drawCircle(
-        color = PrimaryAccent,
+        color = CanvasAccent,
         radius = SELECTED_NODE_INNER_RADIUS.dp.toPx() * zoom,
         center = center,
         style = Stroke(width = 2.dp.toPx() * zoom),

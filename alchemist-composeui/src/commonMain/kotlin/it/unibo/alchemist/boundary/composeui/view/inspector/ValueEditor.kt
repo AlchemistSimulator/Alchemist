@@ -9,6 +9,7 @@
 
 package it.unibo.alchemist.boundary.composeui.view.inspector
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -19,11 +20,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.MaterialTheme
-import androidx.compose.material.Surface
-import androidx.compose.material.Text
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -46,12 +48,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import it.unibo.alchemist.boundary.composeui.model.ValueEditorState
 import it.unibo.alchemist.boundary.composeui.view.components.TransportButton
-import it.unibo.alchemist.boundary.composeui.view.theme.Danger
-import it.unibo.alchemist.boundary.composeui.view.theme.FloatingPanel
-import it.unibo.alchemist.boundary.composeui.view.theme.Outline
-import it.unibo.alchemist.boundary.composeui.view.theme.PrimaryAccent
-import it.unibo.alchemist.boundary.composeui.view.theme.TextPrimary
-import it.unibo.alchemist.boundary.composeui.view.theme.TextSecondary
+import it.unibo.alchemist.boundary.composeui.view.theme.Hud
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.drop
 
@@ -77,12 +74,12 @@ internal fun ValueEditor(
     modifier: Modifier = Modifier,
 ) {
     val target = editor.molecule to editor.nodeIds
-    var draft by remember(target) { mutableStateOf(editor.sharedText) }
+    val draft = remember(target) { TextFieldState(editor.sharedText) }
     var refusal by remember(target) { mutableStateOf<String?>(null) }
     val currentOnEdit by rememberUpdatedState(onEdit)
     LaunchedEffect(target) {
         // The first text is the current value: only what the user types is sent, the latest first.
-        snapshotFlow { draft }.drop(1).collectLatest { text ->
+        snapshotFlow { draft.text.toString() }.drop(1).collectLatest { text ->
             refusal = currentOnEdit(text).exceptionOrNull()?.let { it.message ?: it.toString() }
         }
     }
@@ -94,10 +91,10 @@ internal fun ValueEditor(
             }
             isEscape
         },
-        color = FloatingPanel,
-        contentColor = TextPrimary,
+        color = Hud.colors.panel,
+        contentColor = Hud.colors.text,
         shape = RoundedCornerShape(12.dp),
-        elevation = 0.dp,
+        border = BorderStroke(1.dp, Hud.colors.outline),
     ) {
         Column(
             modifier = Modifier.verticalScroll(rememberScrollState()).padding(panelPadding),
@@ -105,35 +102,44 @@ internal fun ValueEditor(
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(modifier = Modifier.weight(1f)) {
-                    Text(text = editor.molecule, style = MaterialTheme.typography.h6)
-                    Text(text = editor.subtitle, style = MaterialTheme.typography.body2)
+                    Text(text = editor.molecule, style = MaterialTheme.typography.titleMedium)
+                    Text(text = editor.subtitle, style = MaterialTheme.typography.bodyMedium)
                 }
-                TransportButton(label = "Close", enabled = true, accent = Outline, onClick = onClose)
+                TransportButton(label = "Close", enabled = true, accent = Hud.colors.outline, onClick = onClose)
             }
             EditorField(title = "New value") {
                 BasicTextField(
-                    value = draft,
-                    onValueChange = { draft = it },
+                    state = draft,
                     modifier = Modifier
                         .fillMaxWidth()
                         .heightIn(min = editorMinHeight)
                         .semantics { contentDescription = "New value of ${editor.molecule}" }
-                        .border(width = 1.dp, color = if (refusal == null) Outline else Danger, shape = boxShape)
+                        .border(
+                            width = 1.dp,
+                            color = if (refusal == null) Hud.colors.outline else Hud.colors.danger,
+                            shape = boxShape,
+                        )
                         .padding(boxPadding),
-                    textStyle = MaterialTheme.typography.body2.copy(color = TextPrimary, fontFamily = monospace),
-                    cursorBrush = SolidColor(PrimaryAccent),
+                    textStyle = MaterialTheme.typography.bodyMedium.copy(
+                        color = Hud.colors.text,
+                        fontFamily = monospace,
+                    ),
+                    cursorBrush = SolidColor(Hud.colors.accent),
                 )
                 Text(
                     text = refusal?.let { "Not applied: $it" } ?: TYPING_HINT,
-                    style = MaterialTheme.typography.caption,
-                    color = if (refusal == null) TextSecondary else Danger,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = if (refusal == null) Hud.colors.textSecondary else Hud.colors.danger,
                     maxLines = REFUSAL_LINES,
                 )
             }
-            EditorField(title = "Type") { Text(text = editor.typeText, style = MaterialTheme.typography.caption) }
+            EditorField(title = "Type") { Text(text = editor.typeText, style = MaterialTheme.typography.labelSmall) }
             EditorField(title = "Current value") {
                 SelectionContainer {
-                    Text(text = editor.valueText, style = MaterialTheme.typography.body2.copy(fontFamily = monospace))
+                    Text(
+                        text = editor.valueText,
+                        style = MaterialTheme.typography.bodyMedium.copy(fontFamily = monospace),
+                    )
                 }
             }
         }
@@ -143,7 +149,7 @@ internal fun ValueEditor(
 @Composable
 private fun EditorField(title: String, content: @Composable () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(text = title, style = MaterialTheme.typography.subtitle1)
+        Text(text = title, style = MaterialTheme.typography.titleSmall)
         content()
     }
 }

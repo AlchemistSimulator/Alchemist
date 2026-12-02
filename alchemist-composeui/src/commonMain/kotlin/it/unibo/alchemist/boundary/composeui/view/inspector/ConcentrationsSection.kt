@@ -18,9 +18,9 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.Divider
-import androidx.compose.material.MaterialTheme
-import androidx.compose.material.Text
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -41,9 +41,7 @@ import it.unibo.alchemist.boundary.composeui.util.DisplayValues.toDisplayString
 import it.unibo.alchemist.boundary.composeui.view.components.TransportButtonSize
 import it.unibo.alchemist.boundary.composeui.view.components.componentShape
 import it.unibo.alchemist.boundary.composeui.view.controls.DockTextField
-import it.unibo.alchemist.boundary.composeui.view.theme.Outline
-import it.unibo.alchemist.boundary.composeui.view.theme.SecondaryAccent
-import it.unibo.alchemist.boundary.composeui.view.theme.TextSecondary
+import it.unibo.alchemist.boundary.composeui.view.theme.Hud
 import it.unibo.alchemist.boundary.composeui.view.viewport.clickableKeepingShortcuts
 
 private const val OPEN_GLYPH = "…"
@@ -78,7 +76,7 @@ internal fun ConcentrationsSection(
                 key(field.label) {
                     ConcentrationRow(field, nodeIds, valuesByNode[field.label].orEmpty(), actions)
                 }
-                Divider(color = Outline.copy(alpha = DIVIDER_ALPHA))
+                HorizontalDivider(color = Hud.colors.divider)
             }
             NewMoleculeRow { molecule, value -> actions.onConcentrationSet(nodeIds, molecule, value) }
         }
@@ -114,8 +112,8 @@ private fun ConcentrationRow(
             Text(
                 text = molecule,
                 modifier = Modifier.weight(1f),
-                style = MaterialTheme.typography.body2,
-                color = TextSecondary,
+                style = MaterialTheme.typography.bodyMedium,
+                color = Hud.colors.textSecondary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -150,8 +148,8 @@ private fun NodeValueRow(molecule: String, nodeValue: NodeValue, actions: Inspec
         Text(
             text = "Node ${nodeValue.nodeId}" + if (nodeValue.holds) "" else ", absent",
             modifier = Modifier.weight(1f),
-            style = MaterialTheme.typography.caption,
-            color = TextSecondary,
+            style = MaterialTheme.typography.labelSmall,
+            color = Hud.colors.textSecondary,
         )
         ValueField(
             shown = if (nodeValue.holds) nodeValue.value.toDisplayString() else "",
@@ -230,11 +228,11 @@ private fun SquareButton(text: String, description: String, onClick: () -> Unit)
         modifier = Modifier
             .size(TransportButtonSize)
             .clip(componentShape)
-            .border(width = 1.dp, color = Outline, shape = componentShape)
+            .border(width = 1.dp, color = Hud.colors.outline, shape = componentShape)
             .semantics { contentDescription = description }
             .clickableKeepingShortcuts(onClickLabel = description, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
-        Text(text = text, style = MaterialTheme.typography.subtitle1, color = SecondaryAccent)
+        Text(text = text, style = MaterialTheme.typography.titleSmall, color = Hud.colors.accent)
     }
 }

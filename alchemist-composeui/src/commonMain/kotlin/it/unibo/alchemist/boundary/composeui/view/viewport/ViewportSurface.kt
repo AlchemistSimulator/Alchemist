@@ -18,7 +18,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.Surface
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -48,11 +48,10 @@ import it.unibo.alchemist.boundary.composeui.model.Labeled
 import it.unibo.alchemist.boundary.composeui.view.state.ComposeUiController
 import it.unibo.alchemist.boundary.composeui.view.theme.Background
 import it.unibo.alchemist.boundary.composeui.view.theme.BackgroundVariant
+import it.unibo.alchemist.boundary.composeui.view.theme.Ink
 import it.unibo.alchemist.boundary.composeui.view.theme.NODE_HIT_RADIUS
 import it.unibo.alchemist.boundary.composeui.view.theme.OverlayMargin
 import it.unibo.alchemist.boundary.composeui.view.theme.SELECTED_NODE_RADIUS
-import it.unibo.alchemist.boundary.composeui.view.theme.Surface as SurfaceColor
-import it.unibo.alchemist.boundary.composeui.view.theme.TextPrimary
 import it.unibo.alchemist.boundary.modelview.Snapshot
 import kotlinx.coroutines.launch
 
@@ -149,9 +148,9 @@ internal fun ViewportSurface(
     LaunchedEffect(heldPans) { panWhileHeld(heldPans, KEYBOARD_PAN_SPEED_PX_PER_SECOND, pan) }
     Surface(
         modifier = modifier,
-        color = SurfaceColor,
-        contentColor = TextPrimary,
-        elevation = 0.dp,
+        color = Background,
+        // Text drawn straight on the canvas, which is light until the effects color it.
+        contentColor = Ink,
     ) {
         Box(
             modifier = Modifier

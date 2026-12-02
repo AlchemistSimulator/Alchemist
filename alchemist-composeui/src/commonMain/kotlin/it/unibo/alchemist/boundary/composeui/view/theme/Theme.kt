@@ -19,28 +19,41 @@ package it.unibo.alchemist.boundary.composeui.view.theme
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 
+// The canvas, under the effects: light by default, until the effects color it.
 internal val Background = Color(0xFFF8F9FA)
 internal val BackgroundVariant = Color(0xFFE9ECEF)
-internal val BackgroundGradientEnd = Color(0xFFDEE2E6)
-internal val Surface = Color(0xFFFFFFFF)
-internal val SurfaceStrong = Color(0xFFF1F3F5)
-internal val Outline = Color(0xFFCED4DA)
-internal val PrimaryAccent = Color(0xFF0D6EFD)
-internal val SecondaryAccent = Color(0xFF0A58CA)
-internal val Positive = Color(0xFF198754)
-internal val TextPrimary = Color(0xFF212529)
-internal val TextSecondary = Color(0xFF495057)
-internal val TextMuted = Color(0xFF6C757D)
-internal val Danger = Color(0xFFDC3545)
 
-/** The halo around selected nodes. */
-internal val SelectionHalo = Color(0xFF495057)
+/** The lines of the grid on the canvas. */
+internal val GridLine = Color(0xFFCED4DA)
 
-/** The background of panels floating over the viewport. */
-internal val FloatingPanel = SurfaceStrong.copy(alpha = 0.85f)
+// The palette of the panels floating over the canvas, as in the heads-up display of a game.
 
-/** The background of the help button and panels, lighter than [FloatingPanel]. */
-internal val HelpPanel = SurfaceStrong.copy(alpha = 0.75f)
+/** The accent: controls, focus, selection. */
+internal val Cyan = Color(0xFF22D3EE)
+
+/** The secondary accent: highlights and warnings. */
+internal val Amber = Color(0xFFFBBF24)
+
+/** Errors and destructive actions. */
+internal val Rose = Color(0xFFF43F5E)
+
+/** Running and success. */
+internal val Mint = Color(0xFF34D399)
+
+/** The base of the panels. */
+internal val Ink = Color(0xFF0B1220)
+
+/** Panels raised over other panels. */
+internal val InkRaised = Color(0xFF142034)
+
+/** Text on the panels. */
+internal val Frost = Color(0xFFE6EDF7)
+
+/** Secondary text on the panels. */
+internal val Haze = Color(0xFF9FB0C8)
+
+/** The accent on the canvas, a deeper [Cyan] that stands out on light backgrounds: selection, dragging. */
+internal val CanvasAccent = Color(0xFF0891B2)
 
 /** The space between floating panels and the window edges. */
 internal val OverlayMargin = 16.dp

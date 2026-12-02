@@ -14,9 +14,9 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.width
-import androidx.compose.material.Divider
-import androidx.compose.material.MaterialTheme
-import androidx.compose.material.Text
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -24,11 +24,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import it.unibo.alchemist.boundary.composeui.model.Labeled
 import it.unibo.alchemist.boundary.composeui.util.DisplayValues.toDisplayString
-import it.unibo.alchemist.boundary.composeui.view.theme.Outline
-import it.unibo.alchemist.boundary.composeui.view.theme.TextSecondary
-
-/** How visible the lines between rows are. */
-internal const val DIVIDER_ALPHA = 0.42f
+import it.unibo.alchemist.boundary.composeui.view.theme.Hud
 
 /** An inspector card listing [fields], one per row. */
 @Composable
@@ -36,7 +32,7 @@ internal fun InspectorSection(title: String, description: String, fields: List<L
     InspectorCard(title, description) {
         fields.forEachIndexed { index, field ->
             if (index > 0) {
-                Divider(color = Outline.copy(alpha = DIVIDER_ALPHA))
+                HorizontalDivider(color = Hud.colors.divider)
             }
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -45,13 +41,13 @@ internal fun InspectorSection(title: String, description: String, fields: List<L
             ) {
                 Text(
                     text = field.label,
-                    style = MaterialTheme.typography.body2,
-                    color = TextSecondary,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = Hud.colors.textSecondary,
                 )
                 Spacer(modifier = Modifier.width(12.dp))
                 Text(
                     text = field.value.toDisplayString(),
-                    style = MaterialTheme.typography.subtitle1.copy(fontFamily = FontFamily.Monospace),
+                    style = MaterialTheme.typography.titleSmall.copy(fontFamily = FontFamily.Monospace),
                 )
             }
         }

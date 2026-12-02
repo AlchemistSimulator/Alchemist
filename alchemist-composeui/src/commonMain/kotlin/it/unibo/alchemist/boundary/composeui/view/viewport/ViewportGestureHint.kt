@@ -16,14 +16,13 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.MaterialTheme
-import androidx.compose.material.Surface
-import androidx.compose.material.Text
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import it.unibo.alchemist.boundary.composeui.view.theme.HelpPanel
-import it.unibo.alchemist.boundary.composeui.view.theme.SecondaryAccent
+import it.unibo.alchemist.boundary.composeui.view.theme.Hud
 
 private val shortcuts = listOf(
     "Click" to "Inspect a node",
@@ -61,10 +60,10 @@ internal fun ViewportGestureHint(hasNodes: Boolean, expanded: Boolean, modifier:
                             Text(
                                 text = keys,
                                 modifier = Modifier.width(keyColumnWidth),
-                                style = MaterialTheme.typography.caption,
-                                color = SecondaryAccent,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = Hud.colors.accent,
                             )
-                            Text(text = action, style = MaterialTheme.typography.caption)
+                            Text(text = action, style = MaterialTheme.typography.labelSmall)
                         }
                     }
                 }
@@ -72,7 +71,7 @@ internal fun ViewportGestureHint(hasNodes: Boolean, expanded: Boolean, modifier:
         }
         if (!hasNodes) {
             HintPanel {
-                Text(text = "No nodes to display", style = MaterialTheme.typography.caption)
+                Text(text = "No nodes to display", style = MaterialTheme.typography.labelSmall)
             }
         }
     }
@@ -80,7 +79,7 @@ internal fun ViewportGestureHint(hasNodes: Boolean, expanded: Boolean, modifier:
 
 @Composable
 private fun HintPanel(content: @Composable () -> Unit) {
-    Surface(color = HelpPanel, shape = RoundedCornerShape(8.dp), elevation = 0.dp) {
+    Surface(color = Hud.colors.panelSoft, shape = RoundedCornerShape(8.dp)) {
         Box(modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp)) {
             content()
         }

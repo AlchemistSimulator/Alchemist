@@ -9,17 +9,18 @@
 
 package it.unibo.alchemist.boundary.composeui.view.viewport
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.Surface
-import androidx.compose.material.Text
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import it.unibo.alchemist.boundary.composeui.view.theme.HelpPanel
+import it.unibo.alchemist.boundary.composeui.view.theme.Hud
 
 /** The size of the help button. */
 internal val HelpButtonSize = 32.dp
@@ -34,9 +35,9 @@ internal fun HelpButton(expanded: Boolean, onToggle: () -> Unit, modifier: Modif
                 onClickLabel = if (expanded) "Hide shortcuts (H)" else "Show shortcuts (H)",
                 onClick = onToggle,
             ),
-        color = HelpPanel,
+        color = Hud.colors.panelSoft,
         shape = CircleShape,
-        elevation = 0.dp,
+        border = BorderStroke(1.dp, Hud.colors.outline),
     ) {
         Box(contentAlignment = Alignment.Center) {
             Text(text = "?", fontWeight = FontWeight.Bold)

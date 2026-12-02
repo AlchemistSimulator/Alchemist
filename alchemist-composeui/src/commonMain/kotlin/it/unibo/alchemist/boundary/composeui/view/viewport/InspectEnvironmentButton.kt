@@ -9,16 +9,16 @@
 
 package it.unibo.alchemist.boundary.composeui.view.viewport
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.MaterialTheme
-import androidx.compose.material.Surface
-import androidx.compose.material.Text
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import it.unibo.alchemist.boundary.composeui.view.theme.SurfaceStrong
-import it.unibo.alchemist.boundary.composeui.view.theme.TextPrimary
+import it.unibo.alchemist.boundary.composeui.view.theme.Hud
 
 private const val INSPECT_ENVIRONMENT = "Inspect Environment"
 
@@ -27,14 +27,14 @@ private const val INSPECT_ENVIRONMENT = "Inspect Environment"
 internal fun InspectEnvironmentButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
     Surface(
         modifier = modifier.clickableKeepingShortcuts(onClickLabel = INSPECT_ENVIRONMENT, onClick = onClick),
-        color = SurfaceStrong.copy(alpha = 0.6f),
-        contentColor = TextPrimary,
+        color = Hud.colors.panelRaised.copy(alpha = 0.6f),
+        contentColor = Hud.colors.text,
         shape = RoundedCornerShape(8.dp),
-        elevation = 0.dp,
+        border = BorderStroke(1.dp, Hud.colors.outline),
     ) {
         Text(
             text = INSPECT_ENVIRONMENT,
-            style = MaterialTheme.typography.caption,
+            style = MaterialTheme.typography.labelSmall,
             modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
         )
     }

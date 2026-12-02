@@ -12,28 +12,31 @@ package it.unibo.alchemist.boundary.composeui.view.components
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.Surface
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import it.unibo.alchemist.boundary.composeui.view.theme.Outline
-import it.unibo.alchemist.boundary.composeui.view.theme.Surface as SurfaceColor
-import it.unibo.alchemist.boundary.composeui.view.theme.TextSecondary
+import it.unibo.alchemist.boundary.composeui.view.theme.Hud
 import it.unibo.alchemist.boundary.composeui.view.viewport.clickableKeepingShortcuts
 
-private const val DISABLED_ALPHA = 0.5f
+private const val DISABLED_ALPHA = 0.18f
 
 /** The size of a transport button. */
 internal val TransportButtonSize = 36.dp
 
 private val iconSize = 14.dp
 
+/** How far the glow of an enabled button reaches. */
+private val glow = 10.dp
+
 /**
- * A square button showing a transport [icon], described by [label] for accessibility.
+ * A round button showing a transport [icon], described by [label] for accessibility:
+ * filled with [accent] and glowing while enabled.
  */
 @Composable
 internal fun TransportIconButton(
@@ -43,18 +46,24 @@ internal fun TransportIconButton(
     accent: Color,
     onClick: () -> Unit,
 ) {
+    val iconColor = if (enabled) Hud.colors.onAccent else Hud.colors.textSecondary
     Surface(
         modifier = Modifier
             .size(TransportButtonSize)
+            .shadow(
+                elevation = if (enabled) glow else 0.dp,
+                shape = pillShape,
+                ambientColor = accent,
+                spotColor = accent,
+            )
             .semantics { contentDescription = label }
             .clickableKeepingShortcuts(enabled = enabled, onClickLabel = label, onClick = onClick),
-        color = if (enabled) accent else Outline.copy(alpha = DISABLED_ALPHA),
-        shape = componentShape,
-        elevation = 0.dp,
+        color = if (enabled) accent else Hud.colors.text.copy(alpha = DISABLED_ALPHA),
+        shape = pillShape,
     ) {
         Box(contentAlignment = Alignment.Center) {
             Canvas(modifier = Modifier.size(iconSize)) {
-                icon.draw(this, if (enabled) SurfaceColor else TextSecondary)
+                icon.draw(this, iconColor)
             }
         }
     }

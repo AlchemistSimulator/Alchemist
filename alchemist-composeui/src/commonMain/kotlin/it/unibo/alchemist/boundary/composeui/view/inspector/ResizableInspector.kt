@@ -34,8 +34,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import it.unibo.alchemist.boundary.composeui.model.InspectorState
-import it.unibo.alchemist.boundary.composeui.view.theme.Outline
-import it.unibo.alchemist.boundary.composeui.view.theme.PrimaryAccent
+import it.unibo.alchemist.boundary.composeui.view.theme.Hud
 
 private const val MAX_SHARE = 0.7f
 private const val RESIZE_LABEL = "Resize the inspector"
@@ -89,7 +88,7 @@ internal fun ResizableInspector(
                 modifier = Modifier
                     .size(width = gripSize, height = gripLength)
                     .background(
-                        color = if (hovered || dragged) PrimaryAccent else Outline,
+                        color = if (hovered || dragged) Hud.colors.accent else Hud.colors.outline,
                         shape = RoundedCornerShape(gripSize / 2),
                     ),
             )

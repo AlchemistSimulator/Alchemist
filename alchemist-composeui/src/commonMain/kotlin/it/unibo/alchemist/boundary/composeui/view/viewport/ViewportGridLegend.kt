@@ -22,25 +22,30 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.center
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.toSize
 import it.unibo.alchemist.boundary.composeui.util.DisplayValues.formatFixed
 import it.unibo.alchemist.boundary.composeui.view.theme.SurfaceStrong
 import it.unibo.alchemist.boundary.composeui.view.theme.TextPrimary
 
-/** The world length of one grid step, with a scale bar. Hidden until the viewport has a size and a projection. */
+/**
+ * The world length of one grid step at the viewport center, with a scale bar.
+ * Hidden until the viewport has a size and a projection.
+ */
 @Composable
 internal fun ViewportGridLegend(
     viewportSize: IntSize,
-    zoom: Float,
-    projection: ViewportProjection?,
+    camera: ViewportCameraState,
+    projection: WorldProjection?,
     modifier: Modifier = Modifier,
 ) {
-    val spacing = remember(viewportSize, zoom) {
-        GridSpacing.of(viewportSize.width.toFloat(), viewportSize.height.toFloat(), zoom)
+    val spacing = remember(viewportSize, camera.zoom) {
+        GridSpacing.of(viewportSize.width.toFloat(), viewportSize.height.toFloat(), camera.zoom)
     }
     if (projection != null && viewportSize.width > 0 && viewportSize.height > 0) {
         Surface(
@@ -54,7 +59,9 @@ internal fun ViewportGridLegend(
                 modifier = Modifier.padding(12.dp),
             ) {
                 Text(
-                    text = spacing.worldStep(projection).formatFixed(2),
+                    text = spacing
+                        .worldStep(projection, camera.toBase(viewportSize.toSize().center, viewportSize), viewportSize)
+                        .formatFixed(2),
                     style = MaterialTheme.typography.caption,
                     color = TextPrimary,
                     modifier = Modifier.padding(bottom = 4.dp),

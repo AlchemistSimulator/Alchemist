@@ -12,9 +12,9 @@ package it.unibo.alchemist.boundary.composeui.view.viewport
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.unit.IntSize
 import it.unibo.alchemist.boundary.composeui.model.drag.NodePositionUpdate
-import it.unibo.alchemist.boundary.composeui.util.Snapshots.movedBy
 import it.unibo.alchemist.boundary.composeui.view.state.ComposeUiController
 import it.unibo.alchemist.boundary.modelview.NodeSnapshot
+import kotlinx.collections.immutable.toImmutableList
 
 /**
  * Something the viewport asks for: a change of selection, or a change to the simulation.
@@ -28,7 +28,7 @@ internal class ViewportGestures(
     private val sceneCache: ViewportSceneCache,
     private val viewportSize: IntSize,
     private val camera: ViewportCameraState,
-    private val projection: ViewportProjection?,
+    private val projection: WorldProjection?,
     private val selectedNodeIds: Set<Int>,
     private val tapThresholdPx: Float,
     private val dragThresholdPx: Float,
@@ -123,11 +123,14 @@ internal class ViewportGestures(
     /** Where the nodes [nodeIds] go if moved by [baseDelta] in base coordinates; `null` if nowhere. */
     private fun placements(nodeIds: Set<Int>, baseDelta: Offset): List<NodePositionUpdate>? = projection
         ?.let { projection ->
-            val deltaX = (baseDelta.x / projection.pixelsPerUnit).toDouble()
-            val deltaY = (-baseDelta.y / projection.pixelsPerUnit).toDouble()
             sceneCache.nodes
                 .filter { it.id in nodeIds }
-                .map { it.movedBy(deltaX, deltaY) }
+                .map { node ->
+                    NodePositionUpdate(
+                        nodeId = node.id,
+                        coordinates = projection.moved(node.coordinates, baseDelta, viewportSize).toImmutableList(),
+                    )
+                }
                 .takeIf { it.isNotEmpty() }
         }
 

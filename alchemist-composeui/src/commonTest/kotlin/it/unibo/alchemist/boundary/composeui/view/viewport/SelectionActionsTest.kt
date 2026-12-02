@@ -123,7 +123,7 @@ class SelectionActionsTest {
             sceneCache = ViewportSceneCache(nodes = NODES, baseCenters = persistentListOf(FIRST, SECOND)),
             viewportSize = SIZE,
             camera = ViewportCameraState(),
-            projection = ViewportProjection(worldCenterX = 0.0, worldCenterY = 0.0, pixelsPerUnit = PIXELS_PER_UNIT),
+            projection = EuclideanProjection(worldCenterX = 0.0, worldCenterY = 0.0, pixelsPerUnit = PIXELS_PER_UNIT),
             selectedNodeIds = setOf(1, 2),
             tapThresholdPx = MARGIN,
             dragThresholdPx = GAP,

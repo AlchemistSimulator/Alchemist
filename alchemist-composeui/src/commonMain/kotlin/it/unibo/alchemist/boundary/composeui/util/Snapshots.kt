@@ -10,7 +10,6 @@
 package it.unibo.alchemist.boundary.composeui.util
 
 import it.unibo.alchemist.boundary.composeui.model.ViewportWorldBounds
-import it.unibo.alchemist.boundary.composeui.model.drag.NodePositionUpdate
 import it.unibo.alchemist.boundary.modelview.ContentSnapshot
 import it.unibo.alchemist.boundary.modelview.LinksSnapshot
 import it.unibo.alchemist.boundary.modelview.NodeSnapshot
@@ -33,18 +32,6 @@ internal object Snapshots {
 
     /** The second coordinate. */
     val NodeSnapshot.y: Double get() = coordinates[1]
-
-    /** This node moved by [deltaX] and [deltaY] on the plane, as a position to send to the simulation. */
-    fun NodeSnapshot.movedBy(deltaX: Double, deltaY: Double): NodePositionUpdate = NodePositionUpdate(
-        nodeId = id,
-        coordinates = coordinates.mapIndexed { index, coordinate ->
-            coordinate + when (index) {
-                0 -> deltaX
-                1 -> deltaY
-                else -> 0.0
-            }
-        }.toImmutableList(),
-    )
 
     /** These reactions as text, in the order they run. */
     fun List<ReactionSnapshot>.texts(): ImmutableList<String> =

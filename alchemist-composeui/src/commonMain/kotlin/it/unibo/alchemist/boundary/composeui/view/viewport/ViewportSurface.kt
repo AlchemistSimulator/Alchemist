@@ -85,14 +85,14 @@ internal fun ViewportSurface(
 ) {
     var viewportSize by remember { mutableStateOf(IntSize.Zero) }
     var camera by remember { mutableStateOf(ViewportCameraState()) }
-    var fixedProjection by remember { mutableStateOf<ViewportProjection?>(null) }
+    var fixedProjection by remember { mutableStateOf<WorldProjection?>(null) }
     var drag by remember { mutableStateOf<ViewportDrag>(ViewportDrag.None) }
     var pointer by remember { mutableStateOf<Offset?>(null) }
     var heldPans by remember { mutableStateOf(emptySet<PanDirection>()) }
     val focusRequester = LocalViewportFocus.current
     LaunchedEffect(focusRequester) { focusRequester.requestFocus() }
     val nodes = snapshot?.nodes.orEmpty()
-    val candidateProjection = remember(nodes, viewportSize) { nodes.createViewportProjection(viewportSize) }
+    val candidateProjection = remember(nodes, viewportSize) { EuclideanProjection.fitting(nodes, viewportSize) }
     val projection = fixedProjection ?: candidateProjection
     LaunchedEffect(candidateProjection) {
         if (fixedProjection == null && candidateProjection != null) {
@@ -244,7 +244,7 @@ internal fun ViewportSurface(
                 horizontalArrangement = Arrangement.spacedBy(actionGap),
                 verticalAlignment = Alignment.Bottom,
             ) {
-                ViewportGridLegend(viewportSize = viewportSize, zoom = camera.zoom, projection = projection)
+                ViewportGridLegend(viewportSize = viewportSize, camera = camera, projection = projection)
                 InspectEnvironmentButton(onClick = controller.edits.selection::toggleEnvironment)
             }
         }

@@ -34,14 +34,14 @@ private const val SPATIAL_INDEX_CELL_SIZE = 64f
 internal fun buildViewportSceneCache(
     snapshot: SimulationSnapshot?,
     viewportSize: IntSize,
-    projection: ViewportProjection?,
+    projection: WorldProjection?,
 ): ViewportSceneCache {
     val nodes = snapshot?.nodes.orEmpty()
     val sampledLinks = snapshot?.links?.isSampled == true
     if (projection == null || nodes.isEmpty() || viewportSize.width == 0 || viewportSize.height == 0) {
         return ViewportSceneCache(nodes = nodes, sampledLinks = sampledLinks)
     }
-    val baseCenters = nodes.map { node -> node.toViewportPosition(viewportSize, projection) }.toImmutableList()
+    val baseCenters = nodes.map { node -> projection.toBase(node.coordinates, viewportSize) }.toImmutableList()
     val nodeIndexById = nodes.withIndex().associate { (index, node) -> node.id to index }
     val indexedEdges = snapshot?.links?.links.orEmpty().mapNotNull { link ->
         val fromIndex = nodeIndexById[link.from] ?: return@mapNotNull null

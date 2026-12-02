@@ -20,6 +20,7 @@ import kotlinx.serialization.Serializable
  * @property status the simulation status.
  * @property dimensions how many coordinates each position has.
  * @property nodes the nodes asked for, and the other ends of the links sent, with their position only.
+ * @property nodeCount how many nodes the environment holds, sent or not.
  * @property links the links of the nodes asked to carry them, or `null` if not asked for.
  * @property environment the parts of the environment asked for.
  */
@@ -30,6 +31,7 @@ data class Snapshot(
     val status: SimulationStatus = SimulationStatus.INIT,
     val dimensions: Int = 2,
     val nodes: List<NodeSnapshot> = emptyList(),
+    val nodeCount: Int = nodes.size,
     val links: List<LinkSnapshot>? = null,
     val environment: EnvironmentSnapshot = EnvironmentSnapshot(),
 )

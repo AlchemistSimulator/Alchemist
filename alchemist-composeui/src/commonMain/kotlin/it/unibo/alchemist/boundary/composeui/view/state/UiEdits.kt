@@ -13,6 +13,7 @@ import it.unibo.alchemist.boundary.composeui.view.state.edits.EffectEdits
 import it.unibo.alchemist.boundary.composeui.view.state.edits.FrameRateEdits
 import it.unibo.alchemist.boundary.composeui.view.state.edits.JumpEdits
 import it.unibo.alchemist.boundary.composeui.view.state.edits.SelectionEdits
+import it.unibo.alchemist.boundary.composeui.view.state.edits.ViewportEdits
 
 /**
  * Changes that only touch the UI state in [store], by area, the same whatever runs the simulation.
@@ -26,6 +27,9 @@ internal class UiEdits(store: ComposeUiStateStore) {
 
     /** Which groups of effects are drawn. */
     val effects: EffectEdits = EffectEdits(store)
+
+    /** The part of the world in view. */
+    val viewport: ViewportEdits = ViewportEdits(store)
 
     /** The selected nodes, the inspector and the value editor. */
     val selection: SelectionEdits = SelectionEdits(store)

@@ -106,6 +106,8 @@ internal fun ViewportSurface(
     val viewportFrame = remember(sceneCache, viewportSize, camera) {
         buildViewportFrame(sceneCache, viewportSize, camera)
     }
+    val regionInView = remember(projection, camera, viewportSize) { projection?.regionInView(camera, viewportSize) }
+    LaunchedEffect(regionInView) { regionInView?.let(controller.edits.viewport::show) }
     val selectedNodeIdSet = remember(selectedNodeIds) { selectedNodeIds.toHashSet() }
     val density = LocalDensity.current
     val dragThresholdPx = with(density) { dragThreshold.toPx() }
@@ -169,7 +171,7 @@ internal fun ViewportSurface(
                     .onFocusChanged { focus -> if (!focus.isFocused) heldPans = emptySet() }
                     .focusable()
                     .viewportSemantics(
-                        nodeCount = nodes.size,
+                        nodeCount = snapshot?.nodeCount ?: 0,
                         showLinks = snapshot?.links != null,
                         selectedNodeCount = selectedNodeIds.size,
                         zoom = camera.zoom,

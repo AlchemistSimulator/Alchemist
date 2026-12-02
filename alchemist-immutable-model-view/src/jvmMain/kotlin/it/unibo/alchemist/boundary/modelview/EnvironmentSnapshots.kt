@@ -50,6 +50,7 @@ object EnvironmentSnapshots {
                         molecules.getOrPut(name) { incarnation.createMolecule(name) }
                     }
                 },
+            nodeCount = positioned.size,
             links = links,
             environment = EnvironmentSnapshot(
                 reactions = reactions.current.takeIf { request.environment.reactions }?.map { it.toSnapshot() },

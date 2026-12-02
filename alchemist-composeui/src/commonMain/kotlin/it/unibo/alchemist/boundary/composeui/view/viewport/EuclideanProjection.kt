@@ -47,6 +47,14 @@ internal data class EuclideanProjection(
         )
     }
 
+    override fun toWorld(base: Offset, viewportSize: IntSize): List<Double> {
+        val center = viewportSize.toSize().center
+        return listOf(
+            worldCenterX + (base.x - center.x) / pixelsPerUnit,
+            worldCenterY - (base.y - center.y) / pixelsPerUnit,
+        )
+    }
+
     companion object {
         private const val HORIZONTAL_MARGIN = 0.12f
         private const val VERTICAL_MARGIN = 0.14f

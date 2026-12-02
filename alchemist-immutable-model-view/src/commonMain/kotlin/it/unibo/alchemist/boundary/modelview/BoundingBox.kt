@@ -13,6 +13,7 @@ import kotlinx.serialization.Serializable
 
 /**
  * A box in the coordinates of the environment, in any number of dimensions.
+ * Coordinates beyond its dimensions are not bounded: a box on the plane contains the positions above and below it.
  *
  * @property min the lowest coordinate along each dimension.
  * @property max the highest coordinate along each dimension.
@@ -28,7 +29,7 @@ data class BoundingBox(val min: List<Double>, val max: List<Double>) {
 
     /** Whether [coordinates] are within this box, borders included. */
     operator fun contains(coordinates: List<Double>): Boolean =
-        coordinates.size == min.size && coordinates.indices.all { coordinates[it] in min[it]..max[it] }
+        coordinates.size >= min.size && min.indices.all { coordinates[it] in min[it]..max[it] }
 
     /** The smallest box containing both this and [other]. */
     operator fun plus(other: BoundingBox): BoundingBox {

@@ -77,7 +77,7 @@ class DemoSessionTest {
         session.request(SnapshotRequest(region = RegionRequest(node = NodeRequest(links = true))))
         session.nodes.delete(listOf(3))
         assertTrue(snapshot.nodes.none { it.id == 3 })
-        assertTrue(checkNotNull(snapshot.links).links.none { it.from == 3 || it.to == 3 })
+        assertTrue(checkNotNull(snapshot.links).none { it.from == 3 || it.to == 3 })
     }
 
     @Test

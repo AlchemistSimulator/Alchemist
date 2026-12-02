@@ -14,6 +14,7 @@ import it.unibo.alchemist.boundary.composeui.effect.EffectConfiguration
 import it.unibo.alchemist.boundary.composeui.model.InspectorState.NodeGroup
 import it.unibo.alchemist.boundary.composeui.model.InspectorState.SingleNode
 import it.unibo.alchemist.boundary.composeui.util.Snapshots.texts
+import it.unibo.alchemist.boundary.modelview.BoundingBox
 import it.unibo.alchemist.boundary.modelview.EnvironmentRequest
 import it.unibo.alchemist.boundary.modelview.MoleculeRequest
 import it.unibo.alchemist.boundary.modelview.NodeIdsRequest
@@ -37,6 +38,7 @@ import kotlinx.collections.immutable.toImmutableList
  * @property inspector the inspector; `null` if nothing is selected.
  * @property valueEditor the molecule open in the large value editor; `null` if closed.
  * @property environmentOpen whether the environment inspector is open: it shows while no node is selected.
+ * @property regionInView the part of the world in view, with a margin; `null` for all of it, until the viewport says.
  */
 @Immutable
 internal data class AlchemistUiState(
@@ -48,18 +50,23 @@ internal data class AlchemistUiState(
     val inspector: InspectorState? = null,
     val valueEditor: ValueEditorState? = null,
     val environmentOpen: Boolean = false,
+    val regionInView: BoundingBox? = null,
 ) {
-    /** The nodes of the last snapshot. */
+    /** How many nodes the simulation holds, in view or not. */
+    val nodeCount: Int
+        get() = snapshot?.nodeCount ?: 0
+
+    /** The nodes of the last snapshot: those in view, the selected ones, and the other ends of their links. */
     val nodes: List<NodeSnapshot>
         get() = snapshot?.nodes.orEmpty()
 
     /**
-     * What the snapshots must hold to show this state: every node, carrying what the effects shown need;
+     * What the snapshots must hold to show this state: the nodes in view, carrying what the effects shown need;
      * everything about the selected nodes; and the reactions of the environment if shown.
      */
     val snapshotRequest: SnapshotRequest
         get() = SnapshotRequest(
-            region = RegionRequest(node = effects.nodeRequest),
+            region = RegionRequest(bounds = regionInView, node = effects.nodeRequest),
             nodes = NodeIdsRequest(ids = selectedNodeIds.toSet(), node = INSPECTED),
             environment = EnvironmentRequest(reactions = inspector is InspectorState.Environment),
         )

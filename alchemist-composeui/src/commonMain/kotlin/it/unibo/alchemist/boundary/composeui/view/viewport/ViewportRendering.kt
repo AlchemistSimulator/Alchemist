@@ -69,22 +69,44 @@ internal fun buildViewportFrame(
         .toBase(Rect(Offset.Zero, viewportSize.toSize()), viewportSize)
         .inflate(NODE_HIT_RADIUS / camera.zoom.coerceAtLeast(1e-6f))
     val visibleNodeIndices = cache.queryNodeIndices(visibleBaseRect)
+    val visibleEdges = cache.indexedEdges
+        .filter { edge ->
+            visibleBaseRect.isCrossedBy(cache.baseCenters[edge.fromIndex], cache.baseCenters[edge.toIndex])
+        }
+        .toImmutableList()
     val mutableScreenPositions = MutableList<Offset?>(cache.baseCenters.size) { null }
-    visibleNodeIndices.forEach { nodeIndex ->
+    (visibleNodeIndices + visibleEdges.flatMap { listOf(it.fromIndex, it.toIndex) }).forEach { nodeIndex ->
         mutableScreenPositions[nodeIndex] = camera.toScreen(cache.baseCenters[nodeIndex], viewportSize)
     }
-    val screenPositions = mutableScreenPositions.toImmutableList()
     return ViewportFrame(
-        screenPositions = screenPositions,
+        screenPositions = mutableScreenPositions.toImmutableList(),
         visibleNodeIndices = visibleNodeIndices,
-        visibleEdges = cache.visibleEdges(screenPositions),
+        visibleEdges = visibleEdges,
     )
 }
 
-/** The links to draw: those between nodes on screen. */
-private fun ViewportSceneCache.visibleEdges(screenPositions: List<Offset?>): ImmutableList<IndexedEdge> = indexedEdges
-    .filter { edge -> screenPositions[edge.fromIndex] != null && screenPositions[edge.toIndex] != null }
-    .toImmutableList()
+/**
+ * Whether the segment from [start] to [end] crosses this rectangle, ends included:
+ * a link between two nodes out of view may still cross it.
+ */
+private fun Rect.isCrossedBy(start: Offset, end: Offset): Boolean {
+    val delta = end - start
+    // Liang-Barsky: each side limits the share of the segment within it, from entering to leaving.
+    val sides = listOf(
+        -delta.x to start.x - left,
+        delta.x to right - start.x,
+        -delta.y to start.y - top,
+        delta.y to bottom - start.y,
+    )
+    val (entering, leaving) = sides.fold(0f to 1f) { (entering, leaving), (direction, room) ->
+        when {
+            direction == 0f -> if (room < 0f) 1f to 0f else entering to leaving
+            direction < 0f -> maxOf(entering, room / direction) to leaving
+            else -> entering to minOf(leaving, room / direction)
+        }
+    }
+    return entering <= leaving
+}
 
 internal fun ViewportSceneCache.findHitNode(
     viewportSize: IntSize,

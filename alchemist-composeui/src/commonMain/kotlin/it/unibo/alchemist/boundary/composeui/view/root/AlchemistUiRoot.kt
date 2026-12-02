@@ -170,7 +170,7 @@ internal fun AlchemistUiRoot(state: AlchemistUiState, controller: ComposeUiContr
                         Row(modifier = Modifier.fillMaxSize()) {
                             ControlsOverlay(
                                 controls = state.controls,
-                                nodeCount = state.nodes.size,
+                                nodeCount = state.nodeCount,
                                 effects = state.effects,
                                 controller = controller,
                                 dockVisible = dockVisible,

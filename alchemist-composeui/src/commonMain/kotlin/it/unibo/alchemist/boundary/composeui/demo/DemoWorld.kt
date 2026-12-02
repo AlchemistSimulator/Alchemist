@@ -61,6 +61,7 @@ internal class DemoWorld(initial: Snapshot) {
             val sent = links.orEmpty().filter { it.from in linked || it.to in linked }
             val ends = sent.flatMap { listOf(it.from, it.to) }.toSet()
             return copy(
+                nodeCount = nodes.size,
                 nodes = nodes
                     .filter { it.id in requests || it.id in ends }
                     .map { node -> node.answering(requests[node.id] ?: NodeRequest()) },

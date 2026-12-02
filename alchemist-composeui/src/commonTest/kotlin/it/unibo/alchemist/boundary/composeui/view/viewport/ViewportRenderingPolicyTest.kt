@@ -18,23 +18,30 @@ import kotlinx.collections.immutable.toImmutableList
 
 class ViewportRenderingPolicyTest {
     @Test
-    fun `frame culls off-screen nodes and edges`() {
+    fun `frame culls off-screen nodes, and the links missing the view`() {
+        val centers = listOf(
+            Offset(50f, 50f),
+            Offset(400f, 400f),
+            Offset(80f, 80f),
+            Offset(-100f, 60f),
+            Offset(300f, 60f),
+            Offset(300f, 0f),
+            Offset(0f, 300f),
+        )
+        val crossing = IndexedEdge(fromIndex = 3, toIndex = 4)
         val cache = ViewportSceneCache(
-            nodes = listOf(node(1, 0.0, 0.0), node(2, 1.0, 1.0), node(3, 2.0, 2.0)),
-            baseCenters = listOf(
-                Offset(50f, 50f),
-                Offset(400f, 400f),
-                Offset(80f, 80f),
-            ).toImmutableList(),
+            nodes = centers.indices.map { node(it, 0.0, 0.0) },
+            baseCenters = centers.toImmutableList(),
             indexedEdges = listOf(
                 IndexedEdge(fromIndex = 0, toIndex = 2),
                 IndexedEdge(fromIndex = 0, toIndex = 1),
+                crossing,
+                IndexedEdge(fromIndex = 5, toIndex = 6),
             ).toImmutableList(),
         )
-
         val frame = buildViewportFrame(cache, IntSize(120, 120), ViewportCameraState())
-
         assertEquals(listOf(0, 2), frame.visibleNodeIndices)
-        assertEquals(listOf(IndexedEdge(fromIndex = 0, toIndex = 2)), frame.visibleEdges)
+        assertEquals(cache.indexedEdges.take(3), frame.visibleEdges)
+        assertEquals(listOf(0, 1, 2, 3, 4), frame.screenPositions.indices.filter { frame.screenPositions[it] != null })
     }
 }

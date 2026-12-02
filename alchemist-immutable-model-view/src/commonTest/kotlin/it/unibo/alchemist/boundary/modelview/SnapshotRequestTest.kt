@@ -89,4 +89,11 @@ class SnapshotRequestTest {
         assertTrue(request.asksForLinks)
         assertFalse(SnapshotRequest(nodes = NodeIdsRequest(node = NodeRequest(links = true))).asksForLinks)
     }
+
+    @Test
+    fun `a box bounds only the dimensions it has`() {
+        assertTrue(listOf(0.5, 0.5, 100.0) in box)
+        assertFalse(listOf(0.5) in box)
+        assertFalse(listOf(2.0, 0.5, 0.0) in box)
+    }
 }

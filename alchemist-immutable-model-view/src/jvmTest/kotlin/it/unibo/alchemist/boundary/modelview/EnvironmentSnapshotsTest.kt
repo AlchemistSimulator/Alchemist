@@ -30,13 +30,14 @@ class EnvironmentSnapshotsTest {
     }
 
     @Test
-    fun `a region holds the nodes within it, with their positions only unless asked for more`() {
+    fun `a region holds the nodes within it, positions only unless asked for more, and all are counted`() {
         val all = environment.snapshot(SnapshotRequest(region = RegionRequest()))
         val positions = listOf(listOf(0.0, 0.0), listOf(1.0, 0.0), listOf(5.0, 5.0))
         assertEquals(positions, all.nodes.map { it.coordinates })
         assertTrue(all.nodes.all { it.molecules == null && it.reactions == null && it.properties == null })
         val bounded = environment.snapshot(SnapshotRequest(region = RegionRequest(box(4.0, 6.0))))
         assertEquals(listOf(ids[2]), bounded.nodes.map { it.id })
+        assertEquals(3, bounded.nodeCount)
     }
 
     @Test

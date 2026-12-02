@@ -168,7 +168,8 @@ Five layers, each depending only on those above it:
 - [x] **Snapshot builder** (JVM): builds a snapshot from an `Environment` and a `SnapshotRequest`, merged with `SnapshotRequest.plus`, on the simulation thread, in one go, so that every part refers to the same step. Links are not sampled: the region bounds their number.
 - [ ] **Freshness and cost.**
   - [x] Latest snapshot wins (conflated `StateFlow`): a slow consumer skips snapshots, but never shows an old one; the last one after pause or termination is always sent. `SnapshotMonitor` publishes once initialized, at the steps its consumer marks as due, when the request changes, on `refresh()` (called after pausing), and at the end.
-  - [ ] **Global figures.** Once the UI asks only for the region in view, the snapshot must still carry the node count, and the bounds of all nodes, to frame the scenario.
+  - [x] **Global figures.** A snapshot counts every node (`Snapshot.nodeCount`), sent or not: quick jumps and the viewport description use it.
+  - [ ] The bounds of all nodes, for a "fit everything in view" command: the view is framed once, on the first snapshot, which holds every node.
   - [ ] Over the network (Phase 4), node data may go as changes against the last snapshot received, keyed by node id, with a full snapshot on (re)connection.
 
 ### Layer 5: the UI on layer 2
@@ -204,8 +205,9 @@ Five layers, each depending only on those above it:
 - [ ] Inline definition in the simulation YAML / Kotlin DSL under the monitor's parameters.
 - [x] Default configuration when none is given: one group, "Nodes", with a plain node effect, plus a "Links" group that is off by default, drawn under the nodes.
 - [x] Once links are an effect, remove the ad-hoc link state from the UI model. `AlchemistUiState.showLinks` is gone: the settings show a switch per group, until the effects panel. Links are no longer sampled, so the notice of sampled links is gone.
-- [ ] Ask only for the region in view, plus a margin for effects reaching past their nodes and for panning, instead of the whole space, so that the links sent are those in view.
-- [ ] Fix the culling of links: today a link is drawn only if both its nodes are on screen, so a link from a visible node to one off screen disappears. Cull a link only if its segment misses the view: a link between two off-screen nodes can still cross it.
+- [x] Ask only for the region in view (`regionInView`): the view widened by a quarter on each side, rounded outwards to a grid finer than the view, so that small pans and zooms keep the same request. The whole space is asked for until the view is framed. A box bounds only the coordinates that are drawn.
+- [ ] A link crossing the region between two nodes outside it is not sent: the margin hides it while panning, but a long link can cross the whole view. The producer would have to test every link against the region.
+- [x] Fix the culling of links: a link is drawn if its segment crosses the view, even between two nodes out of it, which get screen positions too.
 
 ### UI
 

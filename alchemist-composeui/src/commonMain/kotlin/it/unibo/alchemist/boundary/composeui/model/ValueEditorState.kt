@@ -10,6 +10,7 @@
 package it.unibo.alchemist.boundary.composeui.model
 
 import androidx.compose.runtime.Immutable
+import it.unibo.alchemist.boundary.modelview.NodeSnapshot
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
 
@@ -55,10 +56,10 @@ internal data class ValueEditorState(val molecule: String, val values: Immutable
     }
 
     internal companion object {
-        /** The editor for [molecule] in those of [nodeIds] still in [scene], or `null` if none is left. */
-        fun of(scene: ViewportScene, nodeIds: Collection<Int>, molecule: String): ValueEditorState? {
+        /** The editor for [molecule] in those of [nodeIds] still among [nodes], or `null` if none is left. */
+        fun of(nodes: List<NodeSnapshot>, nodeIds: Collection<Int>, molecule: String): ValueEditorState? {
             val wanted = nodeIds.toSet()
-            return scene.nodes
+            return nodes
                 .filter { it.id in wanted }
                 .map { NodeValue.of(it, molecule) }
                 .takeIf { it.isNotEmpty() }

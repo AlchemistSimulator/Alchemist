@@ -9,48 +9,37 @@
 
 package it.unibo.alchemist.boundary.composeui
 
-import it.unibo.alchemist.boundary.composeui.model.AlchemistUiState
 import it.unibo.alchemist.boundary.composeui.model.InspectorState.NodeGroup
-import it.unibo.alchemist.boundary.composeui.model.ViewportNode
-import it.unibo.alchemist.boundary.composeui.model.ViewportScene
+import it.unibo.alchemist.boundary.composeui.model.drag.NodePositionUpdate
+import it.unibo.alchemist.boundary.composeui.util.Snapshots.movedBy
+import it.unibo.alchemist.boundary.composeui.util.TestSnapshots.node
+import it.unibo.alchemist.boundary.composeui.util.TestSnapshots.stateOf
+import it.unibo.alchemist.boundary.modelview.NodeSnapshot
+import it.unibo.alchemist.boundary.modelview.SimulationSnapshot
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlinx.collections.immutable.persistentListOf
-import kotlinx.collections.immutable.toImmutableList
 
 class ViewportNodeMovementTest {
     @Test
-    fun `translate selected nodes applies one delta and preserves trailing coordinates`() {
-        val scene = ViewportScene(
-            nodes = listOf(
-                ViewportNode(id = 1, coordinates = persistentListOf(0.0, 1.0, 7.0)),
-                ViewportNode(id = 2, coordinates = persistentListOf(3.0, -2.0, 9.0)),
-                ViewportNode(id = 3, coordinates = persistentListOf(10.0, 10.0, 11.0)),
-            ).toImmutableList(),
+    fun `moving a node applies the delta on the plane and keeps the other coordinates`() {
+        assertEquals(
+            NodePositionUpdate(1, persistentListOf(1.5, 0.5, 7.0)),
+            node(1, 0.0, 1.0, 7.0).movedBy(deltaX = 1.5, deltaY = -0.5),
         )
-        val moved = scene.translateSelectedNodes(listOf(1, 2), deltaX = 1.5, deltaY = -0.5)
-        assertEquals(listOf(1.5, 0.5, 7.0), moved.nodes.first { it.id == 1 }.coordinates)
-        assertEquals(listOf(4.5, -2.5, 9.0), moved.nodes.first { it.id == 2 }.coordinates)
-        assertEquals(listOf(10.0, 10.0, 11.0), moved.nodes.first { it.id == 3 }.coordinates)
     }
 
     @Test
-    fun `selection inspector reflects moved group bounds after commit`() {
-        val state = AlchemistUiState(
-            scene = ViewportScene(
-                nodes = listOf(
-                    ViewportNode(id = 1, coordinates = persistentListOf(0.0, 1.0)),
-                    ViewportNode(id = 2, coordinates = persistentListOf(4.0, 3.0)),
-                ).toImmutableList(),
-            ),
-            selectedNodeIds = persistentListOf(1, 2),
-        )
-        val moved = state
-            .copy(scene = state.scene.translateSelectedNodes(state.selectedNodeIds, deltaX = 2.0, deltaY = -1.5))
-            .withSelection(state.selectedNodeIds)
-        val inspector = assertIs<NodeGroup>(moved.inspector)
-        assertEquals(listOf(1, 2), moved.selectedNodeIds)
+    fun `the inspector shows the bounds of the group where the next snapshot puts it`() {
+        val nodes = listOf(node(1, 0.0, 1.0), node(2, 4.0, 3.0))
+        val state = stateOf(*nodes.toTypedArray()).withSelection(listOf(1, 2))
+        val moved = nodes
+            .map { it.movedBy(deltaX = 2.0, deltaY = -1.5) }
+            .map { NodeSnapshot(it.nodeId, it.coordinates) }
+        val updated = state.withSnapshot(SimulationSnapshot(nodes = moved))
+        val inspector = assertIs<NodeGroup>(updated.inspector)
+        assertEquals(listOf(1, 2), updated.selectedNodeIds)
         assertEquals(2.0, inspector.position.first { it.label == "Min X" }.value)
         assertEquals(6.0, inspector.position.first { it.label == "Max X" }.value)
         assertEquals(-0.5, inspector.position.first { it.label == "Min Y" }.value)

@@ -18,7 +18,6 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
-import it.unibo.alchemist.boundary.composeui.model.ViewportScene
 import it.unibo.alchemist.boundary.composeui.view.theme.Background
 import it.unibo.alchemist.boundary.composeui.view.theme.BackgroundVariant
 import it.unibo.alchemist.boundary.composeui.view.theme.LINK_STROKE_WIDTH
@@ -28,6 +27,7 @@ import it.unibo.alchemist.boundary.composeui.view.theme.Outline
 import it.unibo.alchemist.boundary.composeui.view.theme.PrimaryAccent
 import it.unibo.alchemist.boundary.composeui.view.theme.SELECTED_NODE_INNER_RADIUS
 import it.unibo.alchemist.boundary.composeui.view.theme.SELECTED_NODE_RADIUS
+import it.unibo.alchemist.boundary.modelview.NodeSnapshot
 import kotlin.math.max
 
 /** Fills the viewport background. */
@@ -70,7 +70,7 @@ internal fun DrawScope.drawGrid(camera: ViewportCameraState) {
  * when cloning, the nodes stay, and translucent copies follow the pointer.
  */
 internal fun DrawScope.drawScene(
-    scene: ViewportScene,
+    nodes: List<NodeSnapshot>,
     frame: ViewportFrame,
     camera: ViewportCameraState,
     selectedNodeIds: Set<Int>,
@@ -80,28 +80,26 @@ internal fun DrawScope.drawScene(
     val moving = drag as? ViewportDrag.MoveNodes
     val movingDelta = moving?.screenDelta(camera, viewportSize) ?: Offset.Zero
     val cloning = moving?.kind == ViewportDrag.MoveNodes.Kind.CLONE
-    fun isDragged(nodeIndex: Int) = moving != null && scene.nodes.getOrNull(nodeIndex)?.id in moving.nodeIds
+    fun isDragged(nodeIndex: Int) = moving != null && nodes.getOrNull(nodeIndex)?.id in moving.nodeIds
     fun centerOf(nodeIndex: Int): Offset? = frame.screenPositions[nodeIndex]?.let { position ->
         if (!cloning && isDragged(nodeIndex)) position + movingDelta else position
     }
-    if (scene.showLinks) {
-        frame.visibleEdges.forEach { edge ->
-            val start = centerOf(edge.fromIndex)
-            val end = centerOf(edge.toIndex)
-            if (start != null && end != null) {
-                drawLine(
-                    color = Outline.copy(alpha = 0.42f),
-                    start = start,
-                    end = end,
-                    strokeWidth = LINK_STROKE_WIDTH.dp.toPx(),
-                    cap = StrokeCap.Round,
-                )
-            }
+    frame.visibleEdges.forEach { edge ->
+        val start = centerOf(edge.fromIndex)
+        val end = centerOf(edge.toIndex)
+        if (start != null && end != null) {
+            drawLine(
+                color = Outline.copy(alpha = 0.42f),
+                start = start,
+                end = end,
+                strokeWidth = LINK_STROKE_WIDTH.dp.toPx(),
+                cap = StrokeCap.Round,
+            )
         }
     }
     frame.visibleNodeIndices.forEach { nodeIndex ->
         centerOf(nodeIndex)?.let { center ->
-            drawNode(center, camera.zoom, isSelected = scene.nodes[nodeIndex].id in selectedNodeIds)
+            drawNode(center, camera.zoom, isSelected = nodes[nodeIndex].id in selectedNodeIds)
         }
     }
     if (cloning) {

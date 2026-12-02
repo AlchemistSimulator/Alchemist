@@ -13,5 +13,5 @@ import it.unibo.alchemist.boundary.composeui.view.state.ComposeUiStateStore
 /** Whether [store] shows links: the snapshots carry them only while it does. */
 internal class LinkEdits(private val store: ComposeUiStateStore) {
     /** Shows links if hidden, hides them otherwise. */
-    fun toggle() = store.update { it.copy(scene = it.scene.copy(showLinks = !it.scene.showLinks)) }
+    fun toggle() = store.update { it.copy(showLinks = !it.showLinks) }
 }

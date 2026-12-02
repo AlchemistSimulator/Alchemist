@@ -10,40 +10,30 @@
 package it.unibo.alchemist.boundary.composeui
 
 import androidx.compose.ui.unit.IntSize
-import it.unibo.alchemist.boundary.composeui.model.ViewportNode
-import it.unibo.alchemist.boundary.composeui.model.ViewportScene
+import it.unibo.alchemist.boundary.composeui.util.TestSnapshots.node
 import it.unibo.alchemist.boundary.composeui.view.viewport.createViewportProjection
 import it.unibo.alchemist.boundary.composeui.view.viewport.toViewportPosition
+import it.unibo.alchemist.boundary.modelview.NodeSnapshot
 import kotlin.test.Test
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
-import kotlinx.collections.immutable.persistentListOf
-import kotlinx.collections.immutable.toImmutableList
 
 class ViewportProjectionTest {
+    private val sample = listOf(node(1, 0.0, 0.0), node(2, 10.0, 10.0))
+
     @Test
     fun `projection is unavailable without nodes or viewport size`() {
-        assertNull(ViewportScene().createViewportProjection(IntSize(1280, 720)))
-        assertNull(sampleScene().createViewportProjection(IntSize.Zero))
+        assertNull(emptyList<NodeSnapshot>().createViewportProjection(IntSize(1280, 720)))
+        assertNull(sample.createViewportProjection(IntSize.Zero))
     }
 
     @Test
     fun `projection stays fixed when nodes move beyond initial bounds`() {
         val viewportSize = IntSize(1000, 500)
-        val projection = assertNotNull(sampleScene().createViewportProjection(viewportSize))
-
-        val movedNode = ViewportNode(id = 3, coordinates = persistentListOf(20.0, 20.0))
-        val movedPosition = movedNode.toViewportPosition(viewportSize, projection)
-
+        val projection = assertNotNull(sample.createViewportProjection(viewportSize))
+        val movedPosition = node(3, 20.0, 20.0).toViewportPosition(viewportSize, projection)
         assertTrue(movedPosition.x > viewportSize.width)
         assertTrue(movedPosition.y < 0f)
     }
 }
-
-private fun sampleScene(): ViewportScene = ViewportScene(
-    nodes = listOf(
-        ViewportNode(id = 1, coordinates = persistentListOf(0.0, 0.0)),
-        ViewportNode(id = 2, coordinates = persistentListOf(10.0, 10.0)),
-    ).toImmutableList(),
-)

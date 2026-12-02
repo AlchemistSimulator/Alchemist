@@ -11,12 +11,11 @@ package it.unibo.alchemist.boundary.composeui.view.viewport
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.unit.IntSize
-import it.unibo.alchemist.boundary.composeui.model.AlchemistUiState
-import it.unibo.alchemist.boundary.composeui.model.ViewportNode
-import it.unibo.alchemist.boundary.composeui.model.ViewportScene
 import it.unibo.alchemist.boundary.composeui.model.drag.NodePositionUpdate
 import it.unibo.alchemist.boundary.composeui.session.NoOpSession
 import it.unibo.alchemist.boundary.composeui.session.SimulationSession
+import it.unibo.alchemist.boundary.composeui.util.TestSnapshots.node
+import it.unibo.alchemist.boundary.composeui.util.TestSnapshots.stateOf
 import it.unibo.alchemist.boundary.composeui.view.state.ComposeUiController
 import it.unibo.alchemist.boundary.composeui.view.state.ComposeUiStateStore
 import kotlin.test.Test
@@ -102,7 +101,7 @@ class SelectionActionsTest {
         }
 
         suspend fun run(action: ViewportAction?) {
-            action?.invoke(ComposeUiController(ComposeUiStateStore(AlchemistUiState(scene = SCENE)), callbacks))
+            action?.invoke(ComposeUiController(ComposeUiStateStore(stateOf(*NODES.toTypedArray())), callbacks))
         }
     }
 
@@ -115,18 +114,13 @@ class SelectionActionsTest {
         val FIRST = Offset(100f, 100f)
         val SECOND = Offset(110f, 100f)
         val SIZE = IntSize(400, 300)
-        val SCENE = ViewportScene(
-            nodes = persistentListOf(
-                ViewportNode(id = 1, coordinates = persistentListOf(0.0, 0.0)),
-                ViewportNode(id = 2, coordinates = persistentListOf(1.0, 0.0)),
-            ),
-        )
+        val NODES = listOf(node(1, 0.0, 0.0), node(2, 1.0, 0.0))
 
         fun position(nodeId: Int, x: Double, y: Double) = NodePositionUpdate(nodeId, persistentListOf(x, y))
 
         /** Gestures over nodes 1 and 2, both selected, drawn at [FIRST] and [SECOND], 10 pixels a unit apart. */
         fun gestures() = ViewportGestures(
-            sceneCache = ViewportSceneCache(scene = SCENE, baseCenters = persistentListOf(FIRST, SECOND)),
+            sceneCache = ViewportSceneCache(nodes = NODES, baseCenters = persistentListOf(FIRST, SECOND)),
             viewportSize = SIZE,
             camera = ViewportCameraState(),
             projection = ViewportProjection(worldCenterX = 0.0, worldCenterY = 0.0, pixelsPerUnit = PIXELS_PER_UNIT),

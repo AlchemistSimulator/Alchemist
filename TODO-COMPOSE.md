@@ -60,8 +60,7 @@ Make the module consistent with the rest of the repository before building on it
 Direction: a simulation-first sandbox, in the style of Universe Sandbox: a full-window viewport with small floating controls. From RTS games, keep box selection, shortcuts for everything, and group summaries.
 
 - [x] Use the Alchemist icon (`site/static/images/logo.svg`, shipped as a resource of the module) as the application/window icon. The top left shows no icon or name: the window title is "Alchemist Simulator (<scenario>)".
-- [x] `ComposeMonitor` takes the scenario name as `scenario`, shown in the window title.
-- [ ] The loader passes the scenario name (the loaded file, without extensions) to `ComposeMonitor` on its own, for YAML and Kotlin scenarios alike; `scenario` overrides it.
+- [x] `ComposeMonitor` takes the scenario name as `scenario`, shown in the window title. The loader does not pass it on its own: the scenario sets it, if wanted.
 - [x] "To Step" defaults to the current step + 1; "To Time" defaults to the current time + 1. Keep them in sync while the simulation runs, unless the user is editing the field.
 - [x] All controls in the bottom bar have the same height, and sit in one row.
 - [x] Scale the whole UI (bottom bar included) with the window size, so it looks right at any screen size and density. Sizes come from the window, not from fixed `dp` values tuned on one screen.
@@ -178,7 +177,7 @@ Five layers, each depending only on those above it:
   - `RemoteSession` (common): through a service, in Phase 4.
 - [x] **Environment inspector.** Show the environment's reactions, read-only, like those of a node: in an inspector panel opened when no node is selected, or from a control in the bottom bar. The snapshot carries them only while the panel is open. A small see-through "Inspect Environment" button, right of the scale legend, opens it in place of any selected nodes, or closes it if shown. While the inspector is open, the legend and the button move left of it and above the dock, so neither covers them.
 - [x] The engine monitor and the demo produce snapshots; the view reads them. Commands wait for a fresh snapshot, so a jump or Step shows the nodes where it paused. composeui's own link sampling (`EdgeSnapshot`, `EdgeKey`) and adapters are gone; the inspector shows the node properties.
-- [ ] `ViewportScene` keeps only UI state (selection, camera, dialogs, link visibility): it still holds the nodes and links of the last snapshot, converted.
+- [x] The UI state keeps the last snapshot as it came, beside its own state (selection, links shown, summary): `ViewportScene` and `ViewportNode` are gone, and the viewport, the inspector and the value editor read the nodes of the snapshot. `compose-stability.conf` tells Compose that snapshots never change.
 - [ ] **Projection abstraction**: `WorldProjection` with an identity/Euclidean implementation now and Web Mercator in Phase 5. Camera, hit-testing, selection and drag must work through it.
 - [x] Move the demo controller onto a `FakeSession` so the browser demo exercises the same code paths: `DemoSession` keeps a full snapshot, and publishes what the request asks for.
 
@@ -219,6 +218,10 @@ Five layers, each depending only on those above it:
   - browser: download/upload.
 - [ ] Keyboard toggles for the first 9 groups (`1`–`9`).
 - [ ] Legend: per group, a colour summary of each effect (Swing's colour chips, but readable).
+
+### Tools
+
+- [ ] **Measure distance**, as in Google Maps: click points on the viewport to draw a path, and see the length of each segment and the total, in simulator units (metres on maps). Points can be dragged or removed; Esc or the tool button clears the path.
 
 ---
 

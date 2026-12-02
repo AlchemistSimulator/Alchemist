@@ -14,7 +14,6 @@ import it.unibo.alchemist.boundary.composeui.model.AlchemistUiState
 import it.unibo.alchemist.boundary.composeui.model.InspectorState.NodeGroup
 import it.unibo.alchemist.boundary.composeui.model.QuickJumps
 import it.unibo.alchemist.boundary.composeui.model.SimulationControlsState
-import it.unibo.alchemist.boundary.composeui.model.ViewportScene
 import it.unibo.alchemist.boundary.composeui.model.pacing.Pacing
 import it.unibo.alchemist.boundary.composeui.model.pacing.PacingMode
 import it.unibo.alchemist.boundary.composeui.util.DisplayValues.formatCompact
@@ -67,18 +66,18 @@ class SimulationControlsStateTest {
 
     @Test
     fun `viewport links are hidden by default`() {
-        assertFalse(ViewportScene().showLinks)
+        assertFalse(AlchemistUiState().showLinks)
     }
 
     @Test
     fun `showing links asks the simulation for them, keeping the selection`() = runTest {
         val controller = syncedDemo()
         controller.edits.selection.select(listOf(3))
-        assertTrue(controller.store.state.scene.edges.isEmpty())
+        assertNull(controller.store.state.snapshot?.links)
         controller.edits.links.toggle()
         catchUp()
-        assertTrue(controller.store.state.scene.showLinks)
-        assertTrue(controller.store.state.scene.edges.isNotEmpty())
+        assertTrue(controller.store.state.showLinks)
+        assertTrue(controller.store.state.snapshot?.links?.links.orEmpty().isNotEmpty())
         assertEquals(listOf(3), controller.store.state.selectedNodeIds)
     }
 

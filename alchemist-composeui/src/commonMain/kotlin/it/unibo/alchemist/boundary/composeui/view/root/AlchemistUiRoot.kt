@@ -154,7 +154,9 @@ internal fun AlchemistUiRoot(state: AlchemistUiState, controller: ComposeUiContr
                         var dockVisible by remember { mutableStateOf(true) }
                         var helpVisible by remember { mutableStateOf(false) }
                         ViewportSurface(
-                            scene = state.scene,
+                            snapshot = state.snapshot,
+                            showLinks = state.showLinks,
+                            summary = state.summary,
                             selectedNodeIds = state.selectedNodeIds,
                             controller = controller,
                             onToggleHelp = { helpVisible = !helpVisible },
@@ -168,8 +170,8 @@ internal fun AlchemistUiRoot(state: AlchemistUiState, controller: ComposeUiContr
                         Row(modifier = Modifier.fillMaxSize()) {
                             ControlsOverlay(
                                 controls = state.controls,
-                                nodeCount = state.scene.nodes.size,
-                                showLinks = state.scene.showLinks,
+                                nodeCount = state.nodes.size,
+                                showLinks = state.showLinks,
                                 controller = controller,
                                 dockVisible = dockVisible,
                                 onToggleDock = { dockVisible = !dockVisible },

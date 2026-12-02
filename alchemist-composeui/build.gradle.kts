@@ -59,6 +59,17 @@ kotlin {
     }
 }
 
+composeCompiler {
+    /*
+     * When a composable's parameters haven't changed, Compose can skip redrawing it,
+     * but only if it knows the parameter types are "stable" (immutable).
+     * The snapshots never change, but their module has no Compose compiler to tell.
+     * The stability file tells the Compose compiler to treat every class in
+     * the packages listed there (the alchemist immutable views over the model) are stable.
+     */
+    stabilityConfigurationFiles.add(layout.projectDirectory.file("compose-stability.conf"))
+}
+
 compose.resources {
     packageOfResClass = "it.unibo.alchemist.boundary.composeui.resources"
 }

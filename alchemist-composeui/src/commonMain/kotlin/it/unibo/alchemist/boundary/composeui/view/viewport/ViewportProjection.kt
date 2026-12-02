@@ -17,8 +17,10 @@ package it.unibo.alchemist.boundary.composeui.view.viewport
 
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.unit.IntSize
-import it.unibo.alchemist.boundary.composeui.model.ViewportNode
-import it.unibo.alchemist.boundary.composeui.model.ViewportScene
+import it.unibo.alchemist.boundary.composeui.util.Snapshots.toWorldBounds
+import it.unibo.alchemist.boundary.composeui.util.Snapshots.x
+import it.unibo.alchemist.boundary.composeui.util.Snapshots.y
+import it.unibo.alchemist.boundary.modelview.NodeSnapshot
 import kotlin.math.max
 import kotlin.math.min
 
@@ -34,11 +36,11 @@ internal data class ViewportProjection(val worldCenterX: Double, val worldCenter
     }
 }
 
-internal fun ViewportScene.createViewportProjection(viewportSize: IntSize): ViewportProjection? {
-    if (nodes.isEmpty() || viewportSize.width <= 0 || viewportSize.height <= 0) {
+internal fun List<NodeSnapshot>.createViewportProjection(viewportSize: IntSize): ViewportProjection? {
+    if (viewportSize.width <= 0 || viewportSize.height <= 0) {
         return null
     }
-    val bounds = worldBounds ?: return null
+    val bounds = toWorldBounds() ?: return null
     val minX = bounds.minX
     val maxX = bounds.maxX
     val minY = bounds.minY
@@ -58,11 +60,11 @@ internal fun ViewportScene.createViewportProjection(viewportSize: IntSize): View
     )
 }
 
-internal fun ViewportNode.toViewportPosition(viewportSize: IntSize, projection: ViewportProjection): Offset {
+internal fun NodeSnapshot.toViewportPosition(viewportSize: IntSize, projection: ViewportProjection): Offset {
     val center = Offset(viewportSize.width / 2f, viewportSize.height / 2f)
     return Offset(
-        x = center.x + ((coordinates[0] - projection.worldCenterX) * projection.pixelsPerUnit).toFloat(),
-        y = center.y - ((coordinates[1] - projection.worldCenterY) * projection.pixelsPerUnit).toFloat(),
+        x = center.x + ((x - projection.worldCenterX) * projection.pixelsPerUnit).toFloat(),
+        y = center.y - ((y - projection.worldCenterY) * projection.pixelsPerUnit).toFloat(),
     )
 }
 

@@ -18,14 +18,14 @@ import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
-import it.unibo.alchemist.boundary.composeui.model.ViewportScene
 import it.unibo.alchemist.boundary.composeui.util.DisplayValues.formatFixed
 
 /**
  * Describes the viewport to screen readers and exposes its controls as accessibility actions.
  */
 internal fun Modifier.viewportSemantics(
-    scene: ViewportScene,
+    nodeCount: Int,
+    showLinks: Boolean,
     selectedNodeCount: Int,
     zoom: Float,
     onClearSelection: () -> Boolean,
@@ -34,9 +34,9 @@ internal fun Modifier.viewportSemantics(
     onPan: (Offset) -> Unit,
 ): Modifier = semantics {
     contentDescription = buildString {
-        append("Simulation viewport with ${scene.nodes.size.counted("node")}. ")
+        append("Simulation viewport with ${nodeCount.counted("node")}. ")
         append("${selectedNodeCount.counted("node")} selected. ")
-        append(if (scene.showLinks) "Links are visible." else "Links are hidden.")
+        append(if (showLinks) "Links are visible." else "Links are hidden.")
     }
     stateDescription = "Zoom ${zoom.toDouble().formatFixed(2)}, $selectedNodeCount selected"
     role = Role.Image

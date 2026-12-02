@@ -20,7 +20,6 @@ import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.unit.Density
 import it.unibo.alchemist.boundary.LoadAlchemist
 import it.unibo.alchemist.boundary.composeui.model.AlchemistUiState
-import it.unibo.alchemist.boundary.composeui.model.ViewportScene
 import it.unibo.alchemist.boundary.composeui.session.NoOpSession
 import it.unibo.alchemist.boundary.composeui.view.app
 import it.unibo.alchemist.boundary.composeui.view.state.ComposeUiController
@@ -79,7 +78,7 @@ private fun File.runToSnapshot(): AlchemistUiState {
         details = NodeDetailsRequest(nodes = environment.nodes.current.map { it.id }.toSet()),
         maxLinks = FULL_EDGE_RENDER_LIMIT,
     )
-    return AlchemistUiState(scene = ViewportScene(showLinks = true))
+    return AlchemistUiState(showLinks = true)
         .withSnapshot(environment.snapshot(request).copy(status = SimulationStatus.PAUSED))
 }
 

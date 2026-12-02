@@ -11,9 +11,10 @@ package it.unibo.alchemist.boundary.composeui.view.viewport
 
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.unit.IntSize
-import it.unibo.alchemist.boundary.composeui.model.ViewportNode
 import it.unibo.alchemist.boundary.composeui.model.drag.NodePositionUpdate
+import it.unibo.alchemist.boundary.composeui.util.Snapshots.movedBy
 import it.unibo.alchemist.boundary.composeui.view.state.ComposeUiController
+import it.unibo.alchemist.boundary.modelview.NodeSnapshot
 
 /**
  * Something the viewport asks for: a change of selection, or a change to the simulation.
@@ -72,7 +73,7 @@ internal class ViewportGestures(
         ?.let { nodeIds -> action { session.nodes.delete(nodeIds.toList()) } }
 
     /** The node nearest to [position], however far; `null` if there are no nodes. */
-    fun nearestNode(position: Offset): ViewportNode? = sceneCache.findNearestNode(viewportSize, camera, position)
+    fun nearestNode(position: Offset): NodeSnapshot? = sceneCache.findNearestNode(viewportSize, camera, position)
 
     /**
      * What to do when [drag] ends; `null` for nothing.
@@ -108,7 +109,7 @@ internal class ViewportGestures(
         kind = kind,
     )
 
-    private fun hitNode(position: Offset): ViewportNode? =
+    private fun hitNode(position: Offset): NodeSnapshot? =
         sceneCache.findHitNode(viewportSize, camera, position, tapThresholdPx)
 
     private fun moveOrClone(drag: ViewportDrag.MoveNodes): ViewportAction? =
@@ -122,15 +123,11 @@ internal class ViewportGestures(
     /** Where the nodes [nodeIds] go if moved by [baseDelta] in base coordinates; `null` if nowhere. */
     private fun placements(nodeIds: Set<Int>, baseDelta: Offset): List<NodePositionUpdate>? = projection
         ?.let { projection ->
-            sceneCache.scene
-                .translateSelectedNodes(
-                    nodeIds = nodeIds,
-                    deltaX = (baseDelta.x / projection.pixelsPerUnit).toDouble(),
-                    deltaY = (-baseDelta.y / projection.pixelsPerUnit).toDouble(),
-                )
-                .nodes
+            val deltaX = (baseDelta.x / projection.pixelsPerUnit).toDouble()
+            val deltaY = (-baseDelta.y / projection.pixelsPerUnit).toDouble()
+            sceneCache.nodes
                 .filter { it.id in nodeIds }
-                .map(ViewportNode::toPositionUpdate)
+                .map { it.movedBy(deltaX, deltaY) }
                 .takeIf { it.isNotEmpty() }
         }
 

@@ -17,26 +17,45 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import it.unibo.alchemist.boundary.composeui.model.ViewportScene
+import it.unibo.alchemist.boundary.composeui.model.Labeled
+import it.unibo.alchemist.boundary.composeui.util.DisplayValues.formatCompact
+import it.unibo.alchemist.boundary.composeui.util.Snapshots.isSampled
+import it.unibo.alchemist.boundary.modelview.SimulationSnapshot
 
-/** The scene message and the summary bar, over the top-left of the viewport. */
+/**
+ * The scene message and the summary bar, over the top-left of the viewport:
+ * the bar tells when only some of the links of [snapshot] are drawn, if [showLinks].
+ */
 @Composable
-internal fun ViewportChrome(scene: ViewportScene, modifier: Modifier = Modifier) {
+internal fun ViewportChrome(
+    snapshot: SimulationSnapshot?,
+    showLinks: Boolean,
+    summary: List<Labeled<*>>,
+    modifier: Modifier = Modifier,
+) {
     Column(
         modifier = modifier,
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        if (scene.message.isNotBlank()) {
+        val message = when {
+            snapshot == null -> "Waiting for simulation data"
+            snapshot.nodes.isEmpty() -> "The environment has no nodes"
+            else -> null
+        }
+        message?.let {
             Text(
-                text = scene.message,
+                text = it,
                 style = MaterialTheme.typography.body2,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
         }
         SummaryRail(
-            summary = scene.summary,
-            linkRenderNotice = scene.linkRenderNotice.takeIf { scene.showLinks },
+            summary = summary,
+            linkRenderNotice = snapshot?.links?.takeIf { showLinks && it.isSampled }?.let { links ->
+                val drawn = MAX_DRAWN_EDGES_PER_FRAME.toLong().formatCompact()
+                "showing $drawn of ${links.total.toLong().formatCompact()} links"
+            },
         )
     }
 }

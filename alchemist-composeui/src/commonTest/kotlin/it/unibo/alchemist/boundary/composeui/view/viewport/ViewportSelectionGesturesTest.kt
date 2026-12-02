@@ -10,16 +10,14 @@ package it.unibo.alchemist.boundary.composeui.view.viewport
 
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.unit.IntSize
-import it.unibo.alchemist.boundary.composeui.model.AlchemistUiState
-import it.unibo.alchemist.boundary.composeui.model.ViewportNode
-import it.unibo.alchemist.boundary.composeui.model.ViewportScene
 import it.unibo.alchemist.boundary.composeui.session.NoOpSession
+import it.unibo.alchemist.boundary.composeui.util.TestSnapshots.node
+import it.unibo.alchemist.boundary.composeui.util.TestSnapshots.stateOf
 import it.unibo.alchemist.boundary.composeui.view.state.ComposeUiController
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlinx.collections.immutable.persistentListOf
-import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.test.runTest
 
 class ViewportSelectionGesturesTest {
@@ -71,13 +69,11 @@ class ViewportSelectionGesturesTest {
         val BOX_START = Offset(40f, 0f)
         val BOX_END = Offset(100f, 20f)
         val SIZE = IntSize(200, 100)
-        val scene = ViewportScene(
-            nodes = (1..3).map { ViewportNode(id = it, coordinates = persistentListOf(0.0, 0.0)) }.toImmutableList(),
-        )
+        val nodes = (1..3).map { node(it, 0.0, 0.0) }
 
         /** Gestures over nodes 1, 2 and 3, drawn at [FIRST], [SECOND] and [THIRD]. */
         fun gestures(selected: Set<Int>) = ViewportGestures(
-            sceneCache = ViewportSceneCache(scene = scene, baseCenters = persistentListOf(FIRST, SECOND, THIRD)),
+            sceneCache = ViewportSceneCache(nodes = nodes, baseCenters = persistentListOf(FIRST, SECOND, THIRD)),
             viewportSize = SIZE,
             camera = ViewportCameraState(),
             projection = null,
@@ -99,7 +95,7 @@ class ViewportSelectionGesturesTest {
                 .press(at, secondaryPressed = false, ctrlPressed = ctrl, shiftPressed = shift)
                 .movedTo(to, secondaryPressed = false)
             val controller = ComposeUiController(
-                AlchemistUiState(scene = scene).withSelection(selected.toList()),
+                stateOf(*nodes.toTypedArray()).withSelection(selected.toList()),
             ) { NoOpSession }
             gestures.release(drag)?.invoke(controller)
             return controller.store.state.selectedNodeIds

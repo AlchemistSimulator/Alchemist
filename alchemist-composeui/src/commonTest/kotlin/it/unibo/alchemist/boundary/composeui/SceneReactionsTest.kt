@@ -9,24 +9,17 @@
 package it.unibo.alchemist.boundary.composeui
 
 import it.unibo.alchemist.boundary.composeui.model.InspectorState.NodeGroup
-import it.unibo.alchemist.boundary.composeui.model.ViewportNode
-import it.unibo.alchemist.boundary.composeui.model.ViewportScene
+import it.unibo.alchemist.boundary.composeui.util.TestSnapshots.node
+import it.unibo.alchemist.boundary.composeui.util.TestSnapshots.stateOf
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
-import kotlinx.collections.immutable.persistentListOf
 
 class SceneReactionsTest {
-    private val scene = ViewportScene(
-        nodes = persistentListOf(
-            ViewportNode(id = 1, coordinates = persistentListOf(0.0, 0.0), reactions = persistentListOf("fresh")),
-            ViewportNode(id = 2, coordinates = persistentListOf(1.0, 1.0)),
-        ),
-    )
-
     @Test
     fun `a group inspector carries the reactions of each node`() {
-        val inspector = assertIs<NodeGroup>(scene.toInspectorState(listOf(1, 2)))
+        val state = stateOf(node(1, 0.0, 0.0, reactions = listOf("fresh")), node(2, 1.0, 1.0))
+        val inspector = assertIs<NodeGroup>(state.withSelection(listOf(1, 2)).inspector)
         assertEquals(mapOf(1 to listOf("fresh"), 2 to null), inspector.reactionsByNode)
     }
 }

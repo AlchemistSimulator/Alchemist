@@ -10,6 +10,7 @@
 package it.unibo.alchemist.boundary.composeui.model
 
 import androidx.compose.runtime.Immutable
+import it.unibo.alchemist.boundary.modelview.NodeSnapshot
 import it.unibo.alchemist.boundary.modelview.ValueSnapshot
 
 /**
@@ -26,8 +27,8 @@ internal data class NodeValue(val nodeId: Int, val value: ValueSnapshot? = null,
 
     internal companion object {
         /** The value of [molecule] in [node]. */
-        fun of(node: ViewportNode, molecule: String): NodeValue {
-            val held = node.concentrations.firstOrNull { it.molecule == molecule }
+        fun of(node: NodeSnapshot, molecule: String): NodeValue {
+            val held = node.details?.contents?.firstOrNull { it.molecule == molecule }
             return NodeValue(nodeId = node.id, value = held?.value, type = held?.type)
         }
     }

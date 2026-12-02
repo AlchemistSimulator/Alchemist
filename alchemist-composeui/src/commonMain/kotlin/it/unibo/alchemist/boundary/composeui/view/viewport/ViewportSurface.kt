@@ -43,7 +43,7 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
-import it.unibo.alchemist.boundary.composeui.model.ViewportScene
+import it.unibo.alchemist.boundary.composeui.model.Labeled
 import it.unibo.alchemist.boundary.composeui.view.state.ComposeUiController
 import it.unibo.alchemist.boundary.composeui.view.theme.Background
 import it.unibo.alchemist.boundary.composeui.view.theme.BackgroundVariant
@@ -52,6 +52,7 @@ import it.unibo.alchemist.boundary.composeui.view.theme.OverlayMargin
 import it.unibo.alchemist.boundary.composeui.view.theme.SELECTED_NODE_RADIUS
 import it.unibo.alchemist.boundary.composeui.view.theme.Surface as SurfaceColor
 import it.unibo.alchemist.boundary.composeui.view.theme.TextPrimary
+import it.unibo.alchemist.boundary.modelview.SimulationSnapshot
 import kotlinx.coroutines.launch
 
 private const val KEYBOARD_PAN_SPEED_PX_PER_SECOND = 900f
@@ -65,13 +66,16 @@ private val actionGap = 6.dp
 private val cloneShift = 24.dp
 
 /**
- * The simulation viewport: draws the scene and handles camera, selection and node dragging.
+ * The simulation viewport: draws the nodes of [snapshot], and its links if [showLinks],
+ * and handles camera, selection and node dragging.
  * The scale legend and the environment button sit in the bottom-right corner, moved inwards by [cornerPadding].
  */
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
 internal fun ViewportSurface(
-    scene: ViewportScene,
+    snapshot: SimulationSnapshot?,
+    showLinks: Boolean,
+    summary: List<Labeled<*>>,
     selectedNodeIds: List<Int>,
     controller: ComposeUiController,
     onToggleHelp: () -> Unit,
@@ -87,27 +91,28 @@ internal fun ViewportSurface(
     var heldPans by remember { mutableStateOf(emptySet<PanDirection>()) }
     val focusRequester = LocalViewportFocus.current
     LaunchedEffect(focusRequester) { focusRequester.requestFocus() }
-    val candidateProjection = remember(scene.nodes, viewportSize) { scene.createViewportProjection(viewportSize) }
+    val nodes = snapshot?.nodes.orEmpty()
+    val candidateProjection = remember(nodes, viewportSize) { nodes.createViewportProjection(viewportSize) }
     val projection = fixedProjection ?: candidateProjection
     LaunchedEffect(candidateProjection) {
         if (fixedProjection == null && candidateProjection != null) {
             fixedProjection = candidateProjection
         }
     }
-    val sceneCache = remember(scene, viewportSize, projection) {
-        buildViewportSceneCache(scene, viewportSize, projection)
+    val sceneCache = remember(snapshot, viewportSize, projection) {
+        buildViewportSceneCache(snapshot, viewportSize, projection)
     }
-    val viewportFrame = remember(sceneCache, viewportSize, camera) {
-        buildViewportFrame(sceneCache, viewportSize, camera)
+    val viewportFrame = remember(sceneCache, viewportSize, camera, showLinks) {
+        buildViewportFrame(sceneCache, viewportSize, camera, showLinks)
     }
     val selectedNodeIdSet = remember(selectedNodeIds) { selectedNodeIds.toHashSet() }
     val density = LocalDensity.current
     val dragThresholdPx = with(density) { dragThreshold.toPx() }
-    val selectionActions = remember(scene, viewportFrame, selectedNodeIdSet, density) {
+    val selectionActions = remember(nodes, viewportFrame, selectedNodeIdSet, density) {
         with(density) {
             SelectionActions.of(
-                nodeCenters = scene.nodes.indices
-                    .filter { scene.nodes[it].id in selectedNodeIdSet }
+                nodeCenters = nodes.indices
+                    .filter { nodes[it].id in selectedNodeIdSet }
                     .mapNotNull(viewportFrame.screenPositions::getOrNull),
                 margin = SELECTED_NODE_RADIUS.dp.toPx() * camera.zoom,
                 buttonSize = Size(actionButtonWidth.toPx(), actionButtonHeight.toPx()),
@@ -163,7 +168,8 @@ internal fun ViewportSurface(
                     .onFocusChanged { focus -> if (!focus.isFocused) heldPans = emptySet() }
                     .focusable()
                     .viewportSemantics(
-                        scene = scene,
+                        nodeCount = nodes.size,
+                        showLinks = showLinks,
                         selectedNodeCount = selectedNodeIds.size,
                         zoom = camera.zoom,
                         onClearSelection = clearSelection,
@@ -223,12 +229,14 @@ internal fun ViewportSurface(
             ) {
                 drawBackdrop()
                 drawGrid(camera)
-                drawScene(scene, viewportFrame, camera, selectedNodeIdSet, drag, viewportSize)
+                drawScene(nodes, viewportFrame, camera, selectedNodeIdSet, drag, viewportSize)
                 selectionRect?.let { drawSelection(it) }
             }
             shownActions?.let { SelectionActionsOverlay(it) }
             ViewportChrome(
-                scene = scene,
+                snapshot = snapshot,
+                showLinks = showLinks,
+                summary = summary,
                 modifier = Modifier.align(Alignment.TopStart).padding(OverlayMargin),
             )
             Row(

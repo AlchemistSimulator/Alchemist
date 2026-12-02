@@ -12,7 +12,7 @@ package it.unibo.alchemist.boundary.composeui.model
 import androidx.compose.runtime.Immutable
 
 /**
- * The world-space bounds of the viewport scene.
+ * The box containing some nodes on the plane, in world coordinates.
  *
  * @property minX the smallest x.
  * @property maxX the largest x.

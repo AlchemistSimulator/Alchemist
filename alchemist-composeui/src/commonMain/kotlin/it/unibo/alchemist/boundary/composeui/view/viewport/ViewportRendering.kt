@@ -16,11 +16,11 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.toSize
-import it.unibo.alchemist.boundary.composeui.model.LinkRenderMode
-import it.unibo.alchemist.boundary.composeui.model.ViewportNode
-import it.unibo.alchemist.boundary.composeui.model.ViewportScene
 import it.unibo.alchemist.boundary.composeui.util.DoubleInt
+import it.unibo.alchemist.boundary.composeui.util.Snapshots.isSampled
 import it.unibo.alchemist.boundary.composeui.view.theme.NODE_HIT_RADIUS
+import it.unibo.alchemist.boundary.modelview.NodeSnapshot
+import it.unibo.alchemist.boundary.modelview.SimulationSnapshot
 import kotlin.math.floor
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
@@ -32,27 +32,30 @@ private const val SPATIAL_INDEX_THRESHOLD = 2_000
 private const val SPATIAL_INDEX_CELL_SIZE = 64f
 
 internal fun buildViewportSceneCache(
-    scene: ViewportScene,
+    snapshot: SimulationSnapshot?,
     viewportSize: IntSize,
     projection: ViewportProjection?,
 ): ViewportSceneCache {
-    if (projection == null || scene.nodes.isEmpty() || viewportSize.width == 0 || viewportSize.height == 0) {
-        return ViewportSceneCache(scene = scene)
+    val nodes = snapshot?.nodes.orEmpty()
+    val sampledLinks = snapshot?.links?.isSampled == true
+    if (projection == null || nodes.isEmpty() || viewportSize.width == 0 || viewportSize.height == 0) {
+        return ViewportSceneCache(nodes = nodes, sampledLinks = sampledLinks)
     }
-    val baseCenters = scene.nodes.map { node -> node.toViewportPosition(viewportSize, projection) }.toImmutableList()
-    val nodeIndexById = scene.nodes.withIndex().associate { (index, node) -> node.id to index }
-    val indexedEdges = scene.edges.mapNotNull { edge ->
-        val fromIndex = nodeIndexById[edge.fromNodeId] ?: return@mapNotNull null
-        val toIndex = nodeIndexById[edge.toNodeId] ?: return@mapNotNull null
+    val baseCenters = nodes.map { node -> node.toViewportPosition(viewportSize, projection) }.toImmutableList()
+    val nodeIndexById = nodes.withIndex().associate { (index, node) -> node.id to index }
+    val indexedEdges = snapshot?.links?.links.orEmpty().mapNotNull { link ->
+        val fromIndex = nodeIndexById[link.from] ?: return@mapNotNull null
+        val toIndex = nodeIndexById[link.to] ?: return@mapNotNull null
         IndexedEdge(fromIndex = fromIndex, toIndex = toIndex)
     }.toImmutableList()
-    val spatialIndex = if (scene.nodes.size >= SPATIAL_INDEX_THRESHOLD) {
+    val spatialIndex = if (nodes.size >= SPATIAL_INDEX_THRESHOLD) {
         NodeSpatialIndex(baseCenters)
     } else {
         null
     }
     return ViewportSceneCache(
-        scene = scene,
+        nodes = nodes,
+        sampledLinks = sampledLinks,
         baseCenters = baseCenters,
         indexedEdges = indexedEdges,
         spatialIndex = spatialIndex,
@@ -63,6 +66,7 @@ internal fun buildViewportFrame(
     cache: ViewportSceneCache,
     viewportSize: IntSize,
     camera: ViewportCameraState,
+    showLinks: Boolean,
 ): ViewportFrame {
     if (cache.baseCenters.isEmpty() || viewportSize.width == 0 || viewportSize.height == 0) {
         return ViewportFrame.empty(cache.baseCenters.size)
@@ -79,18 +83,19 @@ internal fun buildViewportFrame(
     return ViewportFrame(
         screenPositions = screenPositions,
         visibleNodeIndices = visibleNodeIndices,
-        visibleEdges = cache.visibleEdges(screenPositions),
+        visibleEdges = cache.visibleEdges(screenPositions, showLinks),
     )
 }
 
-/** The links to draw between nodes on screen, at most as many as the link render mode allows. */
-private fun ViewportSceneCache.visibleEdges(screenPositions: List<Offset?>): ImmutableList<IndexedEdge> {
+/** The links to draw between nodes on screen, if [showLinks]: all of them, or a few if only a sample was sent. */
+private fun ViewportSceneCache.visibleEdges(
+    screenPositions: List<Offset?>,
+    showLinks: Boolean,
+): ImmutableList<IndexedEdge> {
     val edgeBudget = when {
-        !scene.showLinks -> 0
-        else -> when (scene.linkRenderMode) {
-            LinkRenderMode.FULL -> indexedEdges.size
-            LinkRenderMode.SAMPLED -> MAX_DRAWN_EDGES_PER_FRAME
-        }
+        !showLinks -> 0
+        sampledLinks -> MAX_DRAWN_EDGES_PER_FRAME
+        else -> indexedEdges.size
     }
     return indexedEdges
         .asSequence()
@@ -104,7 +109,7 @@ internal fun ViewportSceneCache.findHitNode(
     camera: ViewportCameraState,
     tapOffset: Offset,
     tapThresholdPx: Float,
-): ViewportNode? {
+): NodeSnapshot? {
     if (baseCenters.isEmpty()) {
         return null
     }
@@ -121,18 +126,18 @@ internal fun ViewportSceneCache.findHitNode(
     val bestMatch = candidateIndices
         .minByOrNull { nodeIndex -> (baseCenters[nodeIndex] - tapInBaseSpace).getDistance() }
         ?.takeIf { nodeIndex -> (baseCenters[nodeIndex] - tapInBaseSpace).getDistance() <= tapRadius }
-    return bestMatch?.let(scene.nodes::get)
+    return bestMatch?.let(nodes::get)
 }
 
 internal fun ViewportSceneCache.findNearestNode(
     viewportSize: IntSize,
     camera: ViewportCameraState,
     position: Offset,
-): ViewportNode? {
+): NodeSnapshot? {
     val target = camera.toBase(position, viewportSize)
     return baseCenters.indices
         .minByOrNull { nodeIndex -> (baseCenters[nodeIndex] - target).getDistanceSquared() }
-        ?.let(scene.nodes::get)
+        ?.let(nodes::get)
 }
 
 internal fun ViewportSceneCache.selectNodes(
@@ -146,11 +151,12 @@ internal fun ViewportSceneCache.selectNodes(
     val selectionInBaseSpace = camera.toBase(selectionRect, viewportSize)
     return queryNodeIndices(selectionInBaseSpace)
         .filter { nodeIndex -> selectionInBaseSpace.contains(baseCenters[nodeIndex]) }
-        .map { nodeIndex -> scene.nodes[nodeIndex].id }
+        .map { nodeIndex -> nodes[nodeIndex].id }
 }
 
 internal data class ViewportSceneCache(
-    val scene: ViewportScene,
+    val nodes: List<NodeSnapshot> = emptyList(),
+    val sampledLinks: Boolean = false,
     val baseCenters: ImmutableList<Offset> = persistentListOf(),
     val indexedEdges: ImmutableList<IndexedEdge> = persistentListOf(),
     val spatialIndex: NodeSpatialIndex? = null,

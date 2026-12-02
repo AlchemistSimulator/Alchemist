@@ -10,17 +10,24 @@
 package it.unibo.alchemist.boundary.composeui.model
 
 import androidx.compose.runtime.Immutable
+import it.unibo.alchemist.boundary.composeui.model.InspectorState.NodeGroup
+import it.unibo.alchemist.boundary.composeui.model.InspectorState.SingleNode
+import it.unibo.alchemist.boundary.composeui.util.Snapshots.texts
 import it.unibo.alchemist.boundary.composeui.view.viewport.FULL_EDGE_RENDER_LIMIT
 import it.unibo.alchemist.boundary.modelview.NodeDetailsRequest
+import it.unibo.alchemist.boundary.modelview.NodeSnapshot
 import it.unibo.alchemist.boundary.modelview.SimulationSnapshot
 import it.unibo.alchemist.boundary.modelview.SnapshotRequest
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
+import kotlinx.collections.immutable.toImmutableList
 
 /**
  * Top-level state consumed by the Compose UI shell.
  *
- * @property scene the viewport.
+ * @property snapshot the last snapshot of the simulation; `null` until the first one.
+ * @property showLinks whether links are shown.
+ * @property summary the values shown in the summary bar.
  * @property controls the control bar.
  * @property selectedNodeIds the selected node ids.
  * @property inspector the inspector; `null` if nothing is selected.
@@ -29,13 +36,19 @@ import kotlinx.collections.immutable.persistentListOf
  */
 @Immutable
 internal data class AlchemistUiState(
-    val scene: ViewportScene = ViewportScene(),
+    val snapshot: SimulationSnapshot? = null,
+    val showLinks: Boolean = false,
+    val summary: ImmutableList<Labeled<Any>> = persistentListOf(),
     val controls: SimulationControlsState = SimulationControlsState(),
     val selectedNodeIds: ImmutableList<Int> = persistentListOf(),
     val inspector: InspectorState? = null,
     val valueEditor: ValueEditorState? = null,
     val environmentOpen: Boolean = false,
 ) {
+    /** The nodes of the last snapshot. */
+    val nodes: List<NodeSnapshot>
+        get() = snapshot?.nodes.orEmpty()
+
     /**
      * What the snapshots must hold to show this state:
      * the details of the selected nodes, the links if shown, and the reactions of the environment if shown.
@@ -43,7 +56,7 @@ internal data class AlchemistUiState(
     val snapshotRequest: SnapshotRequest
         get() = SnapshotRequest(
             details = NodeDetailsRequest(nodes = selectedNodeIds.toSet()),
-            maxLinks = FULL_EDGE_RENDER_LIMIT.takeIf { scene.showLinks },
+            maxLinks = FULL_EDGE_RENDER_LIMIT.takeIf { showLinks },
             environmentReactions = inspector is InspectorState.Environment,
         )
 
@@ -66,24 +79,28 @@ internal data class AlchemistUiState(
 
     /**
      * This state, with [nodeIds] selected and the inspector updated.
-     * The value editor follows the scene, and keeps only the nodes still selected.
+     * Ids missing from the last snapshot are left out; the value editor keeps only the nodes still selected.
      */
     internal fun withSelection(nodeIds: List<Int>): AlchemistUiState {
-        val selectedIds = scene.sanitizeSelection(nodeIds)
-        val selected = selectedIds.toSet()
+        val nodesById = nodes.associateBy(NodeSnapshot::id)
+        val selectedNodes = nodeIds.distinct().mapNotNull(nodesById::get)
+        val selected = selectedNodes.mapTo(hashSetOf(), NodeSnapshot::id)
         return copy(
-            selectedNodeIds = selectedIds,
-            inspector = scene.toInspectorState(selectedIds)
-                ?: InspectorState.Environment(scene.environmentReactions).takeIf { environmentOpen },
+            selectedNodeIds = selectedNodes.map(NodeSnapshot::id).toImmutableList(),
+            inspector = when (selectedNodes.size) {
+                0 -> InspectorState.Environment(snapshot?.environmentReactions?.texts()).takeIf { environmentOpen }
+                1 -> SingleNode.of(selectedNodes.single())
+                else -> NodeGroup.of(selectedNodes)
+            },
             valueEditor = valueEditor?.let { editor ->
-                ValueEditorState.of(scene, editor.nodeIds.filter(selected::contains), editor.molecule)
+                ValueEditorState.of(nodes, editor.nodeIds.filter(selected::contains), editor.molecule)
             },
         )
     }
 
     /** This state, showing [snapshot]; the selection keeps the nodes still there. */
     internal fun withSnapshot(snapshot: SimulationSnapshot): AlchemistUiState = copy(
-        scene = scene.withSnapshot(snapshot),
+        snapshot = snapshot,
         controls = controls.copy(time = snapshot.time, step = snapshot.step, status = snapshot.status),
     ).withSelection(selectedNodeIds)
 
@@ -92,7 +109,7 @@ internal data class AlchemistUiState(
      * or with the editor closed if it already shows them.
      */
     internal fun withValueEditorToggled(nodeIds: List<Int>, molecule: String): AlchemistUiState {
-        val requested = ValueEditorState.of(scene, nodeIds, molecule)
+        val requested = ValueEditorState.of(nodes, nodeIds, molecule)
         val alreadyOpen = valueEditor != null &&
             valueEditor.molecule == molecule &&
             valueEditor.nodeIds.toSet() == requested?.nodeIds?.toSet()

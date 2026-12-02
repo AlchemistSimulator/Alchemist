@@ -15,39 +15,30 @@ import it.unibo.alchemist.boundary.composeui.model.InspectorState.NodeGroup
 import it.unibo.alchemist.boundary.composeui.model.InspectorState.NodeGroup.Companion.MIXED_CONCENTRATION_PLACEHOLDER
 import it.unibo.alchemist.boundary.composeui.model.InspectorState.SingleNode
 import it.unibo.alchemist.boundary.composeui.model.NodeValue
-import it.unibo.alchemist.boundary.composeui.model.ViewportNode
-import it.unibo.alchemist.boundary.composeui.model.ViewportScene
+import it.unibo.alchemist.boundary.composeui.util.TestSnapshots.node
+import it.unibo.alchemist.boundary.composeui.util.TestSnapshots.stateOf
+import it.unibo.alchemist.boundary.modelview.SimulationSnapshot
 import it.unibo.alchemist.boundary.modelview.ValueSnapshot
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlinx.collections.immutable.persistentListOf
-import kotlinx.collections.immutable.toImmutableList
 
 class NodeGroupTest {
     @Test
     fun `group inspector aggregates bounds and concentrations`() {
-        val scene = ViewportScene(
-            nodes = listOf(
-                ViewportNode(
-                    id = 10,
-                    coordinates = persistentListOf(-2.0, 5.0),
-                    concentrations = persistentListOf(content("shared", 1), content("variant", "A")),
-                ),
-                ViewportNode(
-                    id = 20,
-                    coordinates = persistentListOf(4.0, -1.0),
-                    concentrations = persistentListOf(
-                        content("shared", 1),
-                        content("variant", "B"),
-                        content("partial", "yes"),
-                    ),
-                ),
-            ).toImmutableList(),
+        val state = stateOf(
+            node(10, -2.0, 5.0, contents = listOf(content("shared", 1), content("variant", "A"))),
+            node(
+                20,
+                4.0,
+                -1.0,
+                contents = listOf(content("shared", 1), content("variant", "B"), content("partial", "yes")),
+            ),
         )
 
-        val inspector = assertIs<NodeGroup>(scene.toInspectorState(listOf(10, 20)))
+        val inspector = assertIs<NodeGroup>(state.withSelection(listOf(10, 20)).inspector)
 
         assertEquals(listOf(10, 20), inspector.nodeIds)
         assertEquals(-2.0, inspector.position.first { it.label == "Min X" }.value)
@@ -68,11 +59,9 @@ class NodeGroupTest {
     }
 
     @Test
-    fun `selection is cleared when all selected nodes disappear from the scene`() {
+    fun `selection is cleared when all selected nodes disappear from the snapshot`() {
         val state = AlchemistUiState(
-            scene = ViewportScene(
-                nodes = persistentListOf(ViewportNode(id = 1, coordinates = persistentListOf(0.0, 0.0))),
-            ),
+            snapshot = SimulationSnapshot(nodes = listOf(node(1, 0.0, 0.0))),
             selectedNodeIds = persistentListOf(1),
             inspector = SingleNode(
                 nodeId = 1,
@@ -83,7 +72,7 @@ class NodeGroupTest {
             ),
         )
 
-        val refreshed = state.copy(scene = ViewportScene()).withSelection(state.selectedNodeIds)
+        val refreshed = state.withSnapshot(SimulationSnapshot())
 
         assertEquals(emptyList(), refreshed.selectedNodeIds)
         assertNull(refreshed.inspector)

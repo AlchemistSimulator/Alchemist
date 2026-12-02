@@ -43,6 +43,7 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import it.unibo.alchemist.boundary.composeui.effect.EffectConfiguration
 import it.unibo.alchemist.boundary.composeui.model.Labeled
 import it.unibo.alchemist.boundary.composeui.view.state.ComposeUiController
 import it.unibo.alchemist.boundary.composeui.view.theme.Background
@@ -66,7 +67,7 @@ private val actionGap = 6.dp
 private val cloneShift = 24.dp
 
 /**
- * The simulation viewport: draws the nodes of [snapshot], and its links if [showLinks],
+ * The simulation viewport: draws the nodes of [snapshot] through [effects], and its links if [showLinks],
  * and handles camera, selection and node dragging.
  * The scale legend and the environment button sit in the bottom-right corner, moved inwards by [cornerPadding].
  */
@@ -74,6 +75,7 @@ private val cloneShift = 24.dp
 @Composable
 internal fun ViewportSurface(
     snapshot: SimulationSnapshot?,
+    effects: EffectConfiguration,
     showLinks: Boolean,
     summary: List<Labeled<*>>,
     selectedNodeIds: List<Int>,
@@ -229,7 +231,7 @@ internal fun ViewportSurface(
             ) {
                 drawBackdrop()
                 drawGrid(camera)
-                drawScene(nodes, viewportFrame, camera, selectedNodeIdSet, drag, viewportSize)
+                drawScene(nodes, effects, viewportFrame, camera, selectedNodeIdSet, drag, viewportSize)
                 selectionRect?.let { drawSelection(it) }
             }
             shownActions?.let { SelectionActionsOverlay(it) }

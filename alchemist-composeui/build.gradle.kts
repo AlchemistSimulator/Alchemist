@@ -16,6 +16,7 @@ plugins {
     id("kotlin-multiplatform-convention")
     alias(libs.plugins.compose.multiplatform)
     alias(libs.plugins.compose.compiler)
+    alias(libs.plugins.kotlin.serialization)
 }
 
 kotlin {
@@ -31,6 +32,7 @@ kotlin {
                 implementation(alchemist("immutable-model-view"))
                 implementation(libs.bundles.compose)
                 implementation(libs.kotlinx.collections.immutable)
+                implementation(libs.kotlinx.serialization.json)
             }
         }
         commonTest {

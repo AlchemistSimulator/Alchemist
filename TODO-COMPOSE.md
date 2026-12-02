@@ -187,24 +187,23 @@ Five layers, each depending only on those above it:
 
 ### Model (`commonMain`, `@Serializable`)
 
-- [ ] `Effect`: `id`, `name`, `enabled`, plus parameters.
-  - **Node effects** are applied to each visible node.
-  - **Scene effects** are drawn once per frame: obstacles, layers, graphs.
-- [ ] `EffectGroup`: `name`, `enabled`, `opacity`, and an ordered list of effects. The UI shows an ordered list of groups. Toggling a group shows or hides a whole visualisation in one click; toggling an effect within a group fine-tunes it.
-- [ ] **Data requirements.** Each effect declares what it needs, for example "concentration of molecule `x`", "property `p` of molecule `x`" (DrawShape semantics through `Incarnation.getProperty`), "obstacles", "layer `L` sampled at N×N", "navigation graph". The requirements are part of the snapshot request (layer 2): the builder collects only the union of those of enabled effects. Disabled groups cost nothing.
-- [ ] **Rendering.** A common renderer draws effects through `DrawScope`, in group order and effect order within a group, applying group opacity.
+- [x] `Effect`: `name`, `enabled`, plus the parameters of its type, as properties. Ids come with the effects panel, if editing needs them.
+  - [x] **Node effects** are applied to each visible node. `PlainNodes` draws each node as a dot, as the viewport did before effects.
+  - [ ] **Scene effects** are drawn once per frame: obstacles, layers, graphs.
+- [x] `EffectGroup`: `name`, `enabled`, `opacity`, and an ordered list of effects. The UI shows an ordered list of groups. Toggling a group shows or hides a whole visualisation in one click; toggling an effect within a group fine-tunes it.
+- [ ] **Data requirements.** So far, the molecules whose value each node carries (`Effect.values`), merged into the snapshot request. Each effect declares what it needs, for example "concentration of molecule `x`", "property `p` of molecule `x`" (DrawShape semantics through `Incarnation.getProperty`), "obstacles", "layer `L` sampled at N×N", "navigation graph". The requirements are part of the snapshot request (layer 2): the builder collects only the union of those of enabled effects. Disabled groups cost nothing.
+- [x] **Rendering.** A common renderer draws effects through `DrawScope`, in group order and effect order within a group, applying group opacity. The UI state holds the configuration, `EffectConfiguration.DEFAULT` until one can be given; the selection halo stays with the viewport, under the effects.
 - [ ] **Parameter descriptors.** Each effect type exposes typed parameter descriptors: number with range, colour, enum, molecule name, boolean. The editor UI is generated from these, with no reflection.
 - [ ] **Extensibility.** A polymorphic serializer registry, with JVM extractor contributions discovered through `ServiceLoader`, so new effects can be added without touching the core.
 
 ### Configuration
 
-- [ ] JSON format (kotlinx.serialization) usable on all targets.
+- [ ] JSON format (kotlinx.serialization) usable on all targets. `EffectFormats.json` reads and writes configurations, each effect and group tagged by its `type`, colors as `#RRGGBBAA`; the format still needs a version, and the effect types their registry.
 - [ ] `ComposeMonitor` parameter `effects: <path or classpath resource>`, mirroring `SwingGUI`'s `graphics`.
 - [ ] Inline definition in the simulation YAML / Kotlin DSL under the monitor's parameters.
 - [ ] Default configuration when none is given: one group, "Nodes", with a plain node effect, plus a "Links" group that is off by default.
-- [ ] Once links are an effect, remove the ad-hoc link state from the UI model: `LinkRenderMode`, `ViewportScene.showLinks`, `linkRenderMode`, `linkRenderNotice`, and the summary-bar links toggle.
+- [ ] Once links are an effect, remove the ad-hoc link state from the UI model: `AlchemistUiState.showLinks`, the sampled-links notice in `ViewportChrome`, and the summary-bar links toggle.
   - Fix the culling: today a link is drawn only if both its nodes are on screen, so a link from a visible node to one off screen disappears. Cull a link only if its segment misses the view: a link between two off-screen nodes can still cross it.
-- [ ] Legacy import (JVM): read Swing effect JSON (`DrawShape` and friends) and convert it to the new format, so existing `effects/*.json` (e.g. in `external-resources/learning-scafi-alchemist`) keep working.
 
 ### UI
 

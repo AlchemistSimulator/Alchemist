@@ -155,6 +155,7 @@ internal fun AlchemistUiRoot(state: AlchemistUiState, controller: ComposeUiContr
                         var helpVisible by remember { mutableStateOf(false) }
                         ViewportSurface(
                             snapshot = state.snapshot,
+                            effects = state.effects,
                             showLinks = state.showLinks,
                             summary = state.summary,
                             selectedNodeIds = state.selectedNodeIds,

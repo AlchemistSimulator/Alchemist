@@ -33,8 +33,8 @@ internal val TextSecondary = Color(0xFF495057)
 internal val TextMuted = Color(0xFF6C757D)
 internal val Danger = Color(0xFFDC3545)
 
-/** One neutral color for every node, until effects choose colors. */
-internal val NodeColor = Color(0xFF495057)
+/** The halo around selected nodes. */
+internal val SelectionHalo = Color(0xFF495057)
 
 /** The background of panels floating over the viewport. */
 internal val FloatingPanel = SurfaceStrong.copy(alpha = 0.85f)

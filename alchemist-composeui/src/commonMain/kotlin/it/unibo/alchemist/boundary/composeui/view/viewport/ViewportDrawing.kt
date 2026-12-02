@@ -18,17 +18,18 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import it.unibo.alchemist.boundary.composeui.effect.EffectConfiguration
+import it.unibo.alchemist.boundary.composeui.effect.NodeEffect
 import it.unibo.alchemist.boundary.composeui.view.theme.Background
 import it.unibo.alchemist.boundary.composeui.view.theme.BackgroundVariant
 import it.unibo.alchemist.boundary.composeui.view.theme.LINK_STROKE_WIDTH
 import it.unibo.alchemist.boundary.composeui.view.theme.NODE_RADIUS
-import it.unibo.alchemist.boundary.composeui.view.theme.NodeColor
 import it.unibo.alchemist.boundary.composeui.view.theme.Outline
 import it.unibo.alchemist.boundary.composeui.view.theme.PrimaryAccent
 import it.unibo.alchemist.boundary.composeui.view.theme.SELECTED_NODE_INNER_RADIUS
 import it.unibo.alchemist.boundary.composeui.view.theme.SELECTED_NODE_RADIUS
+import it.unibo.alchemist.boundary.composeui.view.theme.SelectionHalo
 import it.unibo.alchemist.boundary.modelview.NodeSnapshot
-import kotlin.math.max
 
 /** Fills the viewport background. */
 internal fun DrawScope.drawBackdrop() {
@@ -66,11 +67,13 @@ internal fun DrawScope.drawGrid(camera: ViewportCameraState) {
 }
 
 /**
- * Draws the links and the nodes, moving the nodes being dragged along with the pointer;
+ * Draws the links, the halos of the selected nodes, and the [effects] on the nodes,
+ * moving the nodes being dragged along with the pointer;
  * when cloning, the nodes stay, and translucent copies follow the pointer.
  */
 internal fun DrawScope.drawScene(
     nodes: List<NodeSnapshot>,
+    effects: EffectConfiguration,
     frame: ViewportFrame,
     camera: ViewportCameraState,
     selectedNodeIds: Set<Int>,
@@ -97,14 +100,30 @@ internal fun DrawScope.drawScene(
             )
         }
     }
-    frame.visibleNodeIndices.forEach { nodeIndex ->
-        centerOf(nodeIndex)?.let { center ->
-            drawNode(center, camera.zoom, isSelected = nodes[nodeIndex].id in selectedNodeIds)
-        }
-    }
+    frame.visibleNodeIndices
+        .filter { nodes[it].id in selectedNodeIds }
+        .forEach { nodeIndex -> centerOf(nodeIndex)?.let { center -> drawSelectionHalo(center, camera.zoom) } }
+    val centers = frame.visibleNodeIndices.mapNotNull { index -> centerOf(index)?.let { nodes[index] to it } }
+    drawNodeEffects(effects, centers, camera.zoom)
     if (cloning) {
         frame.visibleNodeIndices.filter(::isDragged).forEach { nodeIndex ->
             frame.screenPositions[nodeIndex]?.let { position -> drawNodeCopy(position + movingDelta, camera.zoom) }
+        }
+    }
+}
+
+/**
+ * Draws the node effects of [effects] on the [nodes], each at its center:
+ * group by group, effect by effect, each over the previous ones.
+ */
+internal fun DrawScope.drawNodeEffects(
+    effects: EffectConfiguration,
+    nodes: List<Pair<NodeSnapshot, Offset>>,
+    zoom: Float,
+) {
+    effects.groups.forEach { group ->
+        group.shown.filterIsInstance<NodeEffect>().forEach { effect ->
+            nodes.forEach { (node, center) -> with(effect) { draw(node, center, zoom, group.opacity) } }
         }
     }
 }
@@ -134,25 +153,17 @@ private fun DrawScope.drawNodeCopy(center: Offset, zoom: Float) {
     )
 }
 
-private fun DrawScope.drawNode(center: Offset, zoom: Float, isSelected: Boolean) {
-    val selectedRadius = SELECTED_NODE_RADIUS.dp.toPx() * zoom
-    if (isSelected) {
-        drawCircle(color = NodeColor.copy(alpha = 0.20f), radius = selectedRadius, center = center)
-        drawCircle(
-            color = PrimaryAccent,
-            radius = SELECTED_NODE_INNER_RADIUS.dp.toPx() * zoom,
-            center = center,
-            style = Stroke(width = 2.dp.toPx() * zoom),
-        )
-    }
+private fun DrawScope.drawSelectionHalo(center: Offset, zoom: Float) {
     drawCircle(
-        brush = Brush.radialGradient(
-            colors = listOf(NodeColor, NodeColor.copy(alpha = 0.45f)),
-            center = center,
-            radius = max(1f, selectedRadius),
-        ),
-        radius = NODE_RADIUS.dp.toPx() * zoom,
+        color = SelectionHalo.copy(alpha = 0.20f),
+        radius = SELECTED_NODE_RADIUS.dp.toPx() * zoom,
         center = center,
+    )
+    drawCircle(
+        color = PrimaryAccent,
+        radius = SELECTED_NODE_INNER_RADIUS.dp.toPx() * zoom,
+        center = center,
+        style = Stroke(width = 2.dp.toPx() * zoom),
     )
 }
 

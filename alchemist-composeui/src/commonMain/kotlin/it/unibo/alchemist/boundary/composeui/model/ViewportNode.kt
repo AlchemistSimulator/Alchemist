@@ -76,10 +76,11 @@ internal data class ViewportNode(
                 .map { Labeled<Any?>("Property", it) }
                 .toImmutableList(),
             concentrations = snapshot.details?.contents.orEmpty().toImmutableList(),
-            reactions = snapshot.details?.reactions
-                ?.sortedBy(ReactionSnapshot::nextOccurrence)
-                ?.map(ReactionSnapshot::text)
-                ?.toImmutableList(),
+            reactions = snapshot.details?.reactions?.texts(),
         )
+
+        /** These reactions as text, in the order they run. */
+        fun List<ReactionSnapshot>.texts(): ImmutableList<String> =
+            sortedBy(ReactionSnapshot::nextOccurrence).map(ReactionSnapshot::text).toImmutableList()
     }
 }

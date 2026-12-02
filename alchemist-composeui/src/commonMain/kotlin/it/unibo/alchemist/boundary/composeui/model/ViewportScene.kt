@@ -11,6 +11,7 @@ package it.unibo.alchemist.boundary.composeui.model
 
 import androidx.compose.runtime.Immutable
 import it.unibo.alchemist.boundary.composeui.model.InspectorState.NodeGroup
+import it.unibo.alchemist.boundary.composeui.model.ViewportNode.Companion.texts
 import it.unibo.alchemist.boundary.composeui.util.DisplayValues.formatCompact
 import it.unibo.alchemist.boundary.composeui.util.ViewportNodes.toWorldBounds
 import it.unibo.alchemist.boundary.composeui.view.viewport.MAX_DRAWN_EDGES_PER_FRAME
@@ -32,6 +33,8 @@ import kotlinx.collections.immutable.toImmutableList
  * @property worldBounds the box containing all nodes; `null` if there are none.
  * @property summary the values shown in the summary bar.
  * @property message the text shown when there is nothing to draw.
+ * @property environmentReactions the reactions of the environment as text, sent only while they are shown;
+ * `null` if not sent.
  */
 @Immutable
 internal data class ViewportScene(
@@ -45,6 +48,7 @@ internal data class ViewportScene(
     val worldBounds: ViewportWorldBounds? = nodes.toWorldBounds(),
     val summary: ImmutableList<Labeled<Any>> = persistentListOf(),
     val message: String = "Waiting for simulation data",
+    val environmentReactions: ImmutableList<String>? = null,
 ) {
     /** The inspector for [selectedNodeIds]; `null` if none of them is in the scene. */
     internal fun toInspectorState(selectedNodeIds: List<Int>): InspectorState? {
@@ -87,6 +91,7 @@ internal data class ViewportScene(
             },
             dimensions = snapshot.dimensions,
             message = if (snapshot.nodes.isEmpty()) "The environment has no nodes" else "",
+            environmentReactions = snapshot.environmentReactions?.texts(),
         )
     }
 

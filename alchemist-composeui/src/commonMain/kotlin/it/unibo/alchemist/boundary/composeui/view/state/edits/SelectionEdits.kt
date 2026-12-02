@@ -12,13 +12,20 @@ import it.unibo.alchemist.boundary.composeui.view.state.ComposeUiStateStore
 
 /**
  * The selected nodes in [store], and the panels showing them: the inspector and the value editor.
+ * With no node selected, the inspector may show the environment.
  */
 internal class SelectionEdits(private val store: ComposeUiStateStore) {
     /** Clears the selection, closing the inspector and the value editor. */
     fun clear() = select(emptyList())
 
+    /** Closes the inspector: clears the selection, and closes the environment inspector. */
+    fun dismissInspector() = store.update { it.withInspectorDismissed() }
+
     /** Closes the value editor. */
     fun closeValueEditor() = store.update { it.copy(valueEditor = null) }
+
+    /** Closes the environment inspector if shown, or otherwise clears the selection and opens it. */
+    fun toggleEnvironment() = store.update { it.withEnvironmentToggled() }
 
     /** Opens [molecule] of the nodes [nodeIds] in the value editor, or closes it if it already shows them. */
     fun toggleValueEditor(nodeIds: List<Int>, molecule: String) =

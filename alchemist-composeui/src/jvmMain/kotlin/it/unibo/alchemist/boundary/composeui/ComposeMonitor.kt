@@ -53,12 +53,14 @@ import org.slf4j.LoggerFactory
  * @param failOnHeadless whether to fail, instead of warning, when there is no display.
  * @param timeJumps the time quick jumps, by default 10, 100 and 1000 time units.
  * @param stepJumps the step quick jumps, by default one, two and ten steps per node.
+ * @param scenario the name of the scenario, shown in the window title.
  */
 class ComposeMonitor<T, P : Position<P>> @JvmOverloads constructor(
     targetFps: Int = 30,
     failOnHeadless: Boolean = false,
     timeJumps: List<Number> = QuickJumps().time,
     stepJumps: List<Number>? = null,
+    scenario: String? = null,
 ) : OutputMonitor<T, P> {
     private val headAttached = !GraphicsEnvironment.isHeadless()
     private val maxUiFps = MAX_UI_FPS
@@ -72,6 +74,7 @@ class ComposeMonitor<T, P : Position<P>> @JvmOverloads constructor(
     // Not added to the simulation: this monitor passes it only the steps that the frame schedule picks.
     private val snapshots = SnapshotMonitor<T, P>()
     private val throttle = SimulationThrottle()
+    private val windowTitle = "Alchemist Simulator" + scenario?.let { " ($it)" }.orEmpty()
     private val currentUiState by lazy {
         ComposeUiStateStore(
             AlchemistUiState(
@@ -151,7 +154,7 @@ class ComposeMonitor<T, P : Position<P>> @JvmOverloads constructor(
                         onPreviewKeyEvent = { event ->
                             event.isQuitShortcut.also { quit -> if (quit) close() }
                         },
-                        title = "Alchemist",
+                        title = windowTitle,
                         icon = painterResource(Res.drawable.alchemist_logo),
                         state = rememberWindowState(
                             size = DpSize(

@@ -28,6 +28,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.isSpecified
 import it.unibo.alchemist.boundary.composeui.model.InspectorState
+import it.unibo.alchemist.boundary.composeui.model.InspectorState.Environment
 import it.unibo.alchemist.boundary.composeui.model.InspectorState.NodeGroup
 import it.unibo.alchemist.boundary.composeui.model.InspectorState.SingleNode
 import it.unibo.alchemist.boundary.composeui.model.Labeled
@@ -73,6 +74,7 @@ private fun InspectorPanel(inspector: InspectorState, actions: InspectorActions,
             when (inspector) {
                 is SingleNode -> SingleNodeInspector(inspector, actions)
                 is NodeGroup -> GroupNodeInspector(inspector, actions)
+                is Environment -> EnvironmentInspector(inspector)
             }
         }
     }
@@ -103,6 +105,16 @@ private fun InspectorHeader(title: String, subtitle: String, onDismiss: () -> Un
             onClick = onDismiss,
         )
     }
+}
+
+@Composable
+private fun EnvironmentInspector(inspector: Environment) {
+    ReactionsSection(
+        title = "Reactions",
+        description = "What the environment runs, as the simulation describes it.",
+        // The key only tells apart the nodes of a group: here there is one list.
+        reactionsByNode = mapOf(0 to inspector.reactions),
+    )
 }
 
 @Composable
@@ -164,6 +176,7 @@ private val InspectorState.title: String
         when (this) {
             is NodeGroup -> title
             is SingleNode -> title
+            is Environment -> "Environment"
         }
 
 private val InspectorState.subtitle: String
@@ -171,6 +184,7 @@ private val InspectorState.subtitle: String
         when (this) {
             is NodeGroup -> subtitle
             is SingleNode -> subtitle
+            is Environment -> "No node selected"
         }
 
 private fun Typography.scaled(factor: Float): Typography = copy(

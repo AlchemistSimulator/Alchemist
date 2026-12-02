@@ -59,8 +59,9 @@ Make the module consistent with the rest of the repository before building on it
 
 Direction: a simulation-first sandbox, in the style of Universe Sandbox: a full-window viewport with small floating controls. From RTS games, keep box selection, shortcuts for everything, and group summaries.
 
-- [x] Show the Alchemist icon next to "Alchemist Simulator" at the top left. Source: `site/static/images/logo.svg`; ship it as a resource of the module.
-- [x] Use the same icon as the application/window icon.
+- [x] Use the Alchemist icon (`site/static/images/logo.svg`, shipped as a resource of the module) as the application/window icon. The top left shows no icon or name: the window title is "Alchemist Simulator (<scenario>)".
+- [x] `ComposeMonitor` takes the scenario name as `scenario`, shown in the window title.
+- [ ] The loader passes the scenario name (the loaded file, without extensions) to `ComposeMonitor` on its own, for YAML and Kotlin scenarios alike; `scenario` overrides it.
 - [x] "To Step" defaults to the current step + 1; "To Time" defaults to the current time + 1. Keep them in sync while the simulation runs, unless the user is editing the field.
 - [x] All controls in the bottom bar have the same height, and sit in one row.
 - [x] Scale the whole UI (bottom bar included) with the window size, so it looks right at any screen size and density. Sizes come from the window, not from fixed `dp` values tuned on one screen.
@@ -175,7 +176,7 @@ Five layers, each depending only on those above it:
 - [x] **Session abstraction** in `commonMain`: a `SimulationSession` with `snapshots: StateFlow<…>`, what to include (selection, effect requirements), commands (play, pause, step, go to time/step, move/clone/delete nodes, set concentrations, set pacing), and the active effect configuration (Phase 3). The UI derives its `SnapshotRequest` from the selection and the links toggle, and folds each snapshot into its state (`ComposeUiController.sync`). Dialogs and the pace still go to the UI store: `RemoteSession` will need them as results or state of their own.
   - [x] `LocalSession` (JVM): in memory, on the engine commands and a `SnapshotMonitor`, fed by `ComposeMonitor` at the steps its frame schedule picks.
   - `RemoteSession` (common): through a service, in Phase 4.
-- [ ] **Environment inspector.** Show the environment's reactions, read-only, like those of a node: in an inspector panel opened when no node is selected, or from a control in the bottom bar. The snapshot carries them only while the panel is open.
+- [x] **Environment inspector.** Show the environment's reactions, read-only, like those of a node: in an inspector panel opened when no node is selected, or from a control in the bottom bar. The snapshot carries them only while the panel is open. A small see-through "Inspect Environment" button, right of the scale legend, opens it in place of any selected nodes, or closes it if shown. While the inspector is open, the legend and the button move left of it and above the dock, so neither covers them.
 - [x] The engine monitor and the demo produce snapshots; the view reads them. Commands wait for a fresh snapshot, so a jump or Step shows the nodes where it paused. composeui's own link sampling (`EdgeSnapshot`, `EdgeKey`) and adapters are gone; the inspector shows the node properties.
 - [ ] `ViewportScene` keeps only UI state (selection, camera, dialogs, link visibility): it still holds the nodes and links of the last snapshot, converted.
 - [ ] **Projection abstraction**: `WorldProjection` with an identity/Euclidean implementation now and Web Mercator in Phase 5. Camera, hit-testing, selection and drag must work through it.

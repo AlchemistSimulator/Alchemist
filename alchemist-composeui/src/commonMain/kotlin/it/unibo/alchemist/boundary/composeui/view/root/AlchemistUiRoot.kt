@@ -10,6 +10,7 @@
 package it.unibo.alchemist.boundary.composeui.view.root
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.fadeIn
@@ -17,6 +18,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -131,6 +133,13 @@ internal fun AlchemistUiRoot(state: AlchemistUiState, controller: ComposeUiContr
                 BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
                     var inspectorWidth by remember { mutableStateOf(defaultInspectorWidth) }
                     val inspectorRoom = maxWidth - OverlayMargin * 2
+                    // Follows the inspector as it slides, so neither it nor the dock covers the corner of the viewport.
+                    val inspectorShare by animateFloatAsState(
+                        targetValue = if (state.inspector == null) 0f else 1f,
+                        animationSpec = tween(INSPECTOR_SLIDE_MILLIS),
+                    )
+                    val inspectorSpace = shownInspectorWidth(inspectorWidth, inspectorRoom) + OverlayMargin
+                    var dockHeight by remember { mutableStateOf(0.dp) }
                     Box(
                         modifier = Modifier
                             .fillMaxSize()
@@ -151,6 +160,10 @@ internal fun AlchemistUiRoot(state: AlchemistUiState, controller: ComposeUiContr
                             onToggleHelp = { helpVisible = !helpVisible },
                             onToggleControls = { dockVisible = !dockVisible },
                             modifier = Modifier.fillMaxSize(),
+                            cornerPadding = PaddingValues(
+                                end = inspectorSpace * inspectorShare,
+                                bottom = dockHeight * inspectorShare,
+                            ),
                         )
                         Row(modifier = Modifier.fillMaxSize()) {
                             ControlsOverlay(
@@ -160,6 +173,7 @@ internal fun AlchemistUiRoot(state: AlchemistUiState, controller: ComposeUiContr
                                 controller = controller,
                                 dockVisible = dockVisible,
                                 onToggleDock = { dockVisible = !dockVisible },
+                                onDockHeightChanged = { height -> dockHeight = height },
                                 helpVisible = helpVisible,
                                 onToggleHelp = { helpVisible = !helpVisible },
                                 modifier = Modifier
@@ -183,7 +197,7 @@ internal fun AlchemistUiRoot(state: AlchemistUiState, controller: ComposeUiContr
                                         availableWidth = inspectorRoom,
                                         onWidthChange = { width -> inspectorWidth = width },
                                         actions = InspectorActions(
-                                            onDismiss = controller.edits.selection::clear,
+                                            onDismiss = controller.edits.selection::dismissInspector,
                                             onConcentrationSet = { nodeIds, molecule, value ->
                                                 coroutineScope.launch {
                                                     nodes.setConcentration(nodeIds, molecule, value).onFailure {
@@ -210,11 +224,8 @@ internal fun AlchemistUiRoot(state: AlchemistUiState, controller: ComposeUiContr
                     state.valueEditor?.let { editor ->
                         val viewportFocus = LocalViewportFocus.current
                         // The editor sticks to the left of the inspector, so it shrinks as the inspector widens.
-                        val inspectorSpace = when (state.inspector) {
-                            null -> OverlayMargin
-                            else -> shownInspectorWidth(inspectorWidth, inspectorRoom) + OverlayMargin
-                        }
-                        Box(modifier = Modifier.fillMaxSize().padding(end = inspectorSpace)) {
+                        val editorEnd = if (state.inspector == null) OverlayMargin else inspectorSpace
+                        Box(modifier = Modifier.fillMaxSize().padding(end = editorEnd)) {
                             ValueEditor(
                                 editor = editor,
                                 onEdit = { text -> nodes.setConcentration(editor.nodeIds, editor.molecule, text) },

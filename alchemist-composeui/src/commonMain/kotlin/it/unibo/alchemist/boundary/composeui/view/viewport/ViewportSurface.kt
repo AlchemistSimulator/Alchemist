@@ -12,7 +12,10 @@ package it.unibo.alchemist.boundary.composeui.view.viewport
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.Surface
@@ -63,6 +66,7 @@ private val cloneShift = 24.dp
 
 /**
  * The simulation viewport: draws the scene and handles camera, selection and node dragging.
+ * The scale legend and the environment button sit in the bottom-right corner, moved inwards by [cornerPadding].
  */
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
@@ -73,6 +77,7 @@ internal fun ViewportSurface(
     onToggleHelp: () -> Unit,
     onToggleControls: () -> Unit,
     modifier: Modifier = Modifier,
+    cornerPadding: PaddingValues = PaddingValues(0.dp),
 ) {
     var viewportSize by remember { mutableStateOf(IntSize.Zero) }
     var camera by remember { mutableStateOf(ViewportCameraState()) }
@@ -226,12 +231,14 @@ internal fun ViewportSurface(
                 scene = scene,
                 modifier = Modifier.align(Alignment.TopStart).padding(OverlayMargin),
             )
-            ViewportGridLegend(
-                viewportSize = viewportSize,
-                zoom = camera.zoom,
-                projection = projection,
-                modifier = Modifier.align(Alignment.BottomEnd).padding(OverlayMargin),
-            )
+            Row(
+                modifier = Modifier.align(Alignment.BottomEnd).padding(cornerPadding).padding(OverlayMargin),
+                horizontalArrangement = Arrangement.spacedBy(actionGap),
+                verticalAlignment = Alignment.Bottom,
+            ) {
+                ViewportGridLegend(viewportSize = viewportSize, zoom = camera.zoom, projection = projection)
+                InspectEnvironmentButton(onClick = controller.edits.selection::toggleEnvironment)
+            }
         }
     }
 }

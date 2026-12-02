@@ -34,6 +34,9 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import it.unibo.alchemist.boundary.composeui.model.SimulationControlsState
 import it.unibo.alchemist.boundary.composeui.view.controls.ControlDock
@@ -57,6 +60,7 @@ private val settingsGap = 8.dp
  * The controls at the bottom of the window: the help, and the control dock.
  * The help panels open above, so they never cover the dock.
  * A handle line above the dock hides or shows it, and the ⚙ button of the dock opens the settings above it.
+ * [onDockHeightChanged] gets the height of the handle and the dock, shrinking to the handle alone while hidden.
  */
 @Composable
 internal fun ControlsOverlay(
@@ -66,6 +70,7 @@ internal fun ControlsOverlay(
     controller: ComposeUiController,
     dockVisible: Boolean,
     onToggleDock: () -> Unit,
+    onDockHeightChanged: (Dp) -> Unit = {},
     helpVisible: Boolean,
     onToggleHelp: () -> Unit,
     modifier: Modifier = Modifier,
@@ -97,33 +102,37 @@ internal fun ControlsOverlay(
                             modifier = Modifier.padding(bottom = settingsGap),
                         )
                     }
-                    DockHandle(
-                        dockVisible = dockVisible,
-                        onToggle = onToggleDock,
-                        modifier = Modifier.align(Alignment.CenterHorizontally),
-                    )
-                    AnimatedVisibility(
-                        visible = dockVisible,
-                        enter = expandVertically() + fadeIn(),
-                        exit = shrinkVertically() + fadeOut(),
+                    val density = LocalDensity.current
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        modifier = Modifier.onSizeChanged { size ->
+                            onDockHeightChanged(with(density) { size.height.toDp() })
+                        },
                     ) {
-                        ControlDock(
-                            controls = controls,
-                            nodeCount = nodeCount,
-                            settingsOpen = settingsOpen,
-                            onPlay = { send(transport::play) },
-                            onPause = { send(transport::pause) },
-                            onStep = { send(transport::step) },
-                            onToTimeInputChanged = edits.jumps::setTimeInput,
-                            onToTimeSubmit = { edits.jumps.timeTarget()?.let { send { transport.runToTime(it) } } },
-                            onToStepInputChanged = edits.jumps::setStepInput,
-                            onToStepSubmit = { edits.jumps.stepTarget()?.let { send { transport.runToStep(it) } } },
-                            onJumpTimeBy = { send { transport.jumpTimeBy(it) } },
-                            onJumpStepBy = { send { transport.jumpStepBy(it) } },
-                            onPacingInputChanged = { send { pace.setRateInput(it) } },
-                            onPacingModeChanged = { send { pace.setMode(it) } },
-                            onToggleSettings = { settingsOpen = !settingsOpen },
-                        )
+                        DockHandle(dockVisible = dockVisible, onToggle = onToggleDock)
+                        AnimatedVisibility(
+                            visible = dockVisible,
+                            enter = expandVertically() + fadeIn(),
+                            exit = shrinkVertically() + fadeOut(),
+                        ) {
+                            ControlDock(
+                                controls = controls,
+                                nodeCount = nodeCount,
+                                settingsOpen = settingsOpen,
+                                onPlay = { send(transport::play) },
+                                onPause = { send(transport::pause) },
+                                onStep = { send(transport::step) },
+                                onToTimeInputChanged = edits.jumps::setTimeInput,
+                                onToTimeSubmit = { edits.jumps.timeTarget()?.let { send { transport.runToTime(it) } } },
+                                onToStepInputChanged = edits.jumps::setStepInput,
+                                onToStepSubmit = { edits.jumps.stepTarget()?.let { send { transport.runToStep(it) } } },
+                                onJumpTimeBy = { send { transport.jumpTimeBy(it) } },
+                                onJumpStepBy = { send { transport.jumpStepBy(it) } },
+                                onPacingInputChanged = { send { pace.setRateInput(it) } },
+                                onPacingModeChanged = { send { pace.setMode(it) } },
+                                onToggleSettings = { settingsOpen = !settingsOpen },
+                            )
+                        }
                     }
                 }
             }

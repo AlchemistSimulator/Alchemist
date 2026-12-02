@@ -103,4 +103,13 @@ internal sealed interface InspectorState {
             }
         }
     }
+
+    /**
+     * Inspector state for the environment, shown while no node is selected.
+     *
+     * @property reactions the reactions of the environment as text; `null` until the simulation sends them,
+     * while an empty list means that it has none.
+     */
+    @Immutable
+    data class Environment(val reactions: ImmutableList<String>? = null) : InspectorState
 }

@@ -19,7 +19,7 @@ import it.unibo.alchemist.boundary.modelview.SimulationStatus
 import it.unibo.alchemist.boundary.modelview.ValueSnapshot
 
 /**
- * The simulation of the demo, with every detail.
+ * The simulation of the demo, with every detail: neither its nodes nor its environment run reactions.
  */
 internal object DemoSnapshots {
     /** Demo time units per step. */
@@ -44,6 +44,7 @@ internal object DemoSnapshots {
                 LinkSnapshot(from, to)
             },
         ),
+        environmentReactions = emptyList(),
     )
 
     /** [molecule] holding [value], as the demo parses it: numbers as numbers, anything else as text. */

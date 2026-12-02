@@ -99,25 +99,32 @@ internal fun SettingsPanel(
                     width = fpsFieldWidth,
                 )
             }
-            Row(
-                modifier = Modifier.toggleable(
-                    value = showLinks,
-                    role = Role.Switch,
-                    onValueChange = {
-                        onToggleLinks()
-                        viewportFocus.requestFocus()
-                    },
-                ),
-                horizontalArrangement = Arrangement.spacedBy(stripItemSpacing),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(text = "links", style = MaterialTheme.typography.caption, color = SecondaryAccent)
-                Switch(
-                    checked = showLinks,
-                    onCheckedChange = null,
-                    colors = SwitchDefaults.colors(checkedThumbColor = PrimaryAccent),
-                )
-            }
+            SettingSwitch(label = "links", checked = showLinks, onToggle = onToggleLinks)
         }
+    }
+}
+
+/** A switch named [label], [checked] or not, giving the focus back to the viewport once [onToggle] runs. */
+@Composable
+private fun SettingSwitch(label: String, checked: Boolean, onToggle: () -> Unit) {
+    val viewportFocus = LocalViewportFocus.current
+    Row(
+        modifier = Modifier.toggleable(
+            value = checked,
+            role = Role.Switch,
+            onValueChange = {
+                onToggle()
+                viewportFocus.requestFocus()
+            },
+        ),
+        horizontalArrangement = Arrangement.spacedBy(stripItemSpacing),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(text = label, style = MaterialTheme.typography.caption, color = SecondaryAccent)
+        Switch(
+            checked = checked,
+            onCheckedChange = null,
+            colors = SwitchDefaults.colors(checkedThumbColor = PrimaryAccent),
+        )
     }
 }

@@ -25,6 +25,7 @@ import kotlinx.collections.immutable.persistentListOf
  * @property selectedNodeIds the selected node ids.
  * @property inspector the inspector; `null` if nothing is selected.
  * @property valueEditor the molecule open in the large value editor; `null` if closed.
+ * @property environmentOpen whether the environment inspector is open: it shows while no node is selected.
  */
 @Immutable
 internal data class AlchemistUiState(
@@ -33,18 +34,35 @@ internal data class AlchemistUiState(
     val selectedNodeIds: ImmutableList<Int> = persistentListOf(),
     val inspector: InspectorState? = null,
     val valueEditor: ValueEditorState? = null,
+    val environmentOpen: Boolean = false,
 ) {
-    /** What the snapshots must hold to show this state: the details of the selected nodes, and the links if shown. */
+    /**
+     * What the snapshots must hold to show this state:
+     * the details of the selected nodes, the links if shown, and the reactions of the environment if shown.
+     */
     val snapshotRequest: SnapshotRequest
         get() = SnapshotRequest(
             details = NodeDetailsRequest(nodes = selectedNodeIds.toSet()),
             maxLinks = FULL_EDGE_RENDER_LIMIT.takeIf { scene.showLinks },
+            environmentReactions = inspector is InspectorState.Environment,
         )
 
     /** This state, showing a dialog. */
     internal fun withDialog(title: String, message: String): AlchemistUiState = copy(
         controls = controls.copy(dialog = ControlDialogState(title, message)),
     )
+
+    /**
+     * This state, with the environment inspector closed if shown,
+     * or otherwise open in place of the selected nodes, which are deselected.
+     */
+    internal fun withEnvironmentToggled(): AlchemistUiState = when (inspector) {
+        is InspectorState.Environment -> withInspectorDismissed()
+        else -> copy(environmentOpen = true).withSelection(emptyList())
+    }
+
+    /** This state, without the inspector: with no node selected, and the environment inspector closed. */
+    internal fun withInspectorDismissed(): AlchemistUiState = copy(environmentOpen = false).withSelection(emptyList())
 
     /**
      * This state, with [nodeIds] selected and the inspector updated.
@@ -55,7 +73,8 @@ internal data class AlchemistUiState(
         val selected = selectedIds.toSet()
         return copy(
             selectedNodeIds = selectedIds,
-            inspector = scene.toInspectorState(selectedIds),
+            inspector = scene.toInspectorState(selectedIds)
+                ?: InspectorState.Environment(scene.environmentReactions).takeIf { environmentOpen },
             valueEditor = valueEditor?.let { editor ->
                 ValueEditorState.of(scene, editor.nodeIds.filter(selected::contains), editor.molecule)
             },

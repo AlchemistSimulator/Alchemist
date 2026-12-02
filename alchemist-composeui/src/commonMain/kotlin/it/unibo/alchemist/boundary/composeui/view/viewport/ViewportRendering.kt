@@ -26,7 +26,6 @@ import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 
-internal const val FULL_EDGE_RENDER_LIMIT = 20_000
 internal const val MAX_DRAWN_EDGES_PER_FRAME = 5_000
 private const val SPATIAL_INDEX_THRESHOLD = 2_000
 private const val SPATIAL_INDEX_CELL_SIZE = 64f
@@ -66,7 +65,6 @@ internal fun buildViewportFrame(
     cache: ViewportSceneCache,
     viewportSize: IntSize,
     camera: ViewportCameraState,
-    showLinks: Boolean,
 ): ViewportFrame {
     if (cache.baseCenters.isEmpty() || viewportSize.width == 0 || viewportSize.height == 0) {
         return ViewportFrame.empty(cache.baseCenters.size)
@@ -83,20 +81,13 @@ internal fun buildViewportFrame(
     return ViewportFrame(
         screenPositions = screenPositions,
         visibleNodeIndices = visibleNodeIndices,
-        visibleEdges = cache.visibleEdges(screenPositions, showLinks),
+        visibleEdges = cache.visibleEdges(screenPositions),
     )
 }
 
-/** The links to draw between nodes on screen, if [showLinks]: all of them, or a few if only a sample was sent. */
-private fun ViewportSceneCache.visibleEdges(
-    screenPositions: List<Offset?>,
-    showLinks: Boolean,
-): ImmutableList<IndexedEdge> {
-    val edgeBudget = when {
-        !showLinks -> 0
-        sampledLinks -> MAX_DRAWN_EDGES_PER_FRAME
-        else -> indexedEdges.size
-    }
+/** The links to draw between nodes on screen: all of them, or a few if only a sample was sent. */
+private fun ViewportSceneCache.visibleEdges(screenPositions: List<Offset?>): ImmutableList<IndexedEdge> {
+    val edgeBudget = if (sampledLinks) MAX_DRAWN_EDGES_PER_FRAME else indexedEdges.size
     return indexedEdges
         .asSequence()
         .filter { edge -> screenPositions[edge.fromIndex] != null && screenPositions[edge.toIndex] != null }

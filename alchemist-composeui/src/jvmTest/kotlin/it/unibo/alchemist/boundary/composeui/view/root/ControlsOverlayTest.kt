@@ -36,6 +36,7 @@ import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.v2.runComposeUiTest
+import it.unibo.alchemist.boundary.composeui.effect.EffectConfiguration
 import it.unibo.alchemist.boundary.composeui.model.AlchemistUiState
 import it.unibo.alchemist.boundary.composeui.model.SimulationControlsState
 import it.unibo.alchemist.boundary.composeui.session.NoOpSession
@@ -121,7 +122,7 @@ class ControlsOverlayTest {
                     ControlsOverlay(
                         controls = SimulationControlsState(),
                         nodeCount = 0,
-                        showLinks = false,
+                        effects = EffectConfiguration.DEFAULT,
                         controller = ComposeUiController(ComposeUiStateStore(AlchemistUiState()), NoOpSession),
                         dockVisible = true,
                         onToggleDock = {},

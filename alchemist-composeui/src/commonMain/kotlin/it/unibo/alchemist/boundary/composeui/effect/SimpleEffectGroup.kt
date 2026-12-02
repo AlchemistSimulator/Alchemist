@@ -28,4 +28,6 @@ internal data class SimpleEffectGroup(
     init {
         require(opacity in 0f..1f) { "The opacity of $name must be between 0 and 1, not $opacity." }
     }
+
+    override fun withEnabled(enabled: Boolean): EffectGroup = copy(enabled = enabled)
 }

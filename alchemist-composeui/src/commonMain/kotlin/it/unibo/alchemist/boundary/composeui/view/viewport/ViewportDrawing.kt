@@ -20,9 +20,10 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import it.unibo.alchemist.boundary.composeui.effect.EffectConfiguration
 import it.unibo.alchemist.boundary.composeui.effect.NodeEffect
+import it.unibo.alchemist.boundary.composeui.effect.SceneEffect
+import it.unibo.alchemist.boundary.composeui.effect.ScreenScene
 import it.unibo.alchemist.boundary.composeui.view.theme.Background
 import it.unibo.alchemist.boundary.composeui.view.theme.BackgroundVariant
-import it.unibo.alchemist.boundary.composeui.view.theme.LINK_STROKE_WIDTH
 import it.unibo.alchemist.boundary.composeui.view.theme.NODE_RADIUS
 import it.unibo.alchemist.boundary.composeui.view.theme.Outline
 import it.unibo.alchemist.boundary.composeui.view.theme.PrimaryAccent
@@ -67,7 +68,7 @@ internal fun DrawScope.drawGrid(camera: ViewportCameraState) {
 }
 
 /**
- * Draws the links, the halos of the selected nodes, and the [effects] on the nodes,
+ * Draws the halos of the selected nodes, then the [effects],
  * moving the nodes being dragged along with the pointer;
  * when cloning, the nodes stay, and translucent copies follow the pointer.
  */
@@ -87,24 +88,16 @@ internal fun DrawScope.drawScene(
     fun centerOf(nodeIndex: Int): Offset? = frame.screenPositions[nodeIndex]?.let { position ->
         if (!cloning && isDragged(nodeIndex)) position + movingDelta else position
     }
-    frame.visibleEdges.forEach { edge ->
-        val start = centerOf(edge.fromIndex)
-        val end = centerOf(edge.toIndex)
-        if (start != null && end != null) {
-            drawLine(
-                color = Outline.copy(alpha = 0.42f),
-                start = start,
-                end = end,
-                strokeWidth = LINK_STROKE_WIDTH.dp.toPx(),
-                cap = StrokeCap.Round,
-            )
-        }
-    }
     frame.visibleNodeIndices
         .filter { nodes[it].id in selectedNodeIds }
         .forEach { nodeIndex -> centerOf(nodeIndex)?.let { center -> drawSelectionHalo(center, camera.zoom) } }
     val centers = frame.visibleNodeIndices.mapNotNull { index -> centerOf(index)?.let { nodes[index] to it } }
-    drawNodeEffects(effects, centers, camera.zoom)
+    val scene = DrawnScene(zoom = camera.zoom) {
+        frame.visibleEdges.mapNotNull { edge ->
+            centerOf(edge.fromIndex)?.let { start -> centerOf(edge.toIndex)?.let { end -> start to end } }
+        }
+    }
+    drawEffects(effects, centers, scene)
     if (cloning) {
         frame.visibleNodeIndices.filter(::isDragged).forEach { nodeIndex ->
             frame.screenPositions[nodeIndex]?.let { position -> drawNodeCopy(position + movingDelta, camera.zoom) }
@@ -113,17 +106,22 @@ internal fun DrawScope.drawScene(
 }
 
 /**
- * Draws the node effects of [effects] on the [nodes], each at its center:
- * group by group, effect by effect, each over the previous ones.
+ * Draws [effects] group by group, effect by effect, each over the previous ones:
+ * node effects on the [nodes], each at its center, and scene effects over [scene].
  */
-internal fun DrawScope.drawNodeEffects(
+internal fun DrawScope.drawEffects(
     effects: EffectConfiguration,
     nodes: List<Pair<NodeSnapshot, Offset>>,
-    zoom: Float,
+    scene: ScreenScene,
 ) {
     effects.groups.forEach { group ->
-        group.shown.filterIsInstance<NodeEffect>().forEach { effect ->
-            nodes.forEach { (node, center) -> with(effect) { draw(node, center, zoom, group.opacity) } }
+        group.shown.forEach { effect ->
+            when (effect) {
+                is NodeEffect -> nodes.forEach { (node, center) ->
+                    with(effect) { draw(node, center, scene.zoom, group.opacity) }
+                }
+                is SceneEffect -> with(effect) { draw(scene, group.opacity) }
+            }
         }
     }
 }

@@ -25,4 +25,19 @@ data class NodeDetailsRequest(
     val contents: Boolean = true,
     val reactions: Boolean = true,
     val properties: Boolean = true,
-)
+) {
+    /**
+     * The smallest request detailing the nodes of both this and [other], with the parts either asks for.
+     * A request with no nodes asks for nothing, so its parts are ignored.
+     */
+    operator fun plus(other: NodeDetailsRequest): NodeDetailsRequest = when {
+        other.nodes.isEmpty() -> this
+        nodes.isEmpty() -> other
+        else -> NodeDetailsRequest(
+            nodes = nodes + other.nodes,
+            contents = contents || other.contents,
+            reactions = reactions || other.reactions,
+            properties = properties || other.properties,
+        )
+    }
+}

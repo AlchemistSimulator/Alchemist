@@ -31,6 +31,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import it.unibo.alchemist.boundary.composeui.SimulationControlsConfig.MIN_UI_FPS
+import it.unibo.alchemist.boundary.composeui.effect.EffectConfiguration
 import it.unibo.alchemist.boundary.composeui.model.SimulationControlsState
 import it.unibo.alchemist.boundary.composeui.view.theme.FloatingPanel
 import it.unibo.alchemist.boundary.composeui.view.theme.Outline
@@ -47,17 +48,17 @@ private val panelPadding = 12.dp
 private val panelCornerRadius = 12.dp
 
 /**
- * The display settings: the UI frame rate cap, applied as it changes, and whether links are drawn.
+ * The display settings: the UI frame rate cap, applied as it changes, and which groups of [effects] are drawn.
  * It is part of the overlay, not a popup, so the viewport behind it keeps receiving the pointer.
  * Its controls give the focus back to the viewport once used, so the keyboard shortcuts keep working.
  */
 @Composable
 internal fun SettingsPanel(
     controls: SimulationControlsState,
-    showLinks: Boolean,
+    effects: EffectConfiguration,
     onFpsInputChanged: (String) -> Unit,
     onFpsSubmit: () -> Unit,
-    onToggleLinks: () -> Unit,
+    onToggleGroup: (Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val viewportFocus = LocalViewportFocus.current
@@ -99,7 +100,9 @@ internal fun SettingsPanel(
                     width = fpsFieldWidth,
                 )
             }
-            SettingSwitch(label = "links", checked = showLinks, onToggle = onToggleLinks)
+            effects.groups.forEachIndexed { index, group ->
+                SettingSwitch(label = group.name, checked = group.enabled, onToggle = { onToggleGroup(index) })
+            }
         }
     }
 }

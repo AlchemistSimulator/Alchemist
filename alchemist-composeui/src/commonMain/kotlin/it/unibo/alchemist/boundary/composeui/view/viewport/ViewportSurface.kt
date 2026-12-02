@@ -67,7 +67,7 @@ private val actionGap = 6.dp
 private val cloneShift = 24.dp
 
 /**
- * The simulation viewport: draws the nodes of [snapshot] through [effects], and its links if [showLinks],
+ * The simulation viewport: draws [snapshot] through [effects],
  * and handles camera, selection and node dragging.
  * The scale legend and the environment button sit in the bottom-right corner, moved inwards by [cornerPadding].
  */
@@ -76,7 +76,6 @@ private val cloneShift = 24.dp
 internal fun ViewportSurface(
     snapshot: SimulationSnapshot?,
     effects: EffectConfiguration,
-    showLinks: Boolean,
     summary: List<Labeled<*>>,
     selectedNodeIds: List<Int>,
     controller: ComposeUiController,
@@ -104,8 +103,8 @@ internal fun ViewportSurface(
     val sceneCache = remember(snapshot, viewportSize, projection) {
         buildViewportSceneCache(snapshot, viewportSize, projection)
     }
-    val viewportFrame = remember(sceneCache, viewportSize, camera, showLinks) {
-        buildViewportFrame(sceneCache, viewportSize, camera, showLinks)
+    val viewportFrame = remember(sceneCache, viewportSize, camera) {
+        buildViewportFrame(sceneCache, viewportSize, camera)
     }
     val selectedNodeIdSet = remember(selectedNodeIds) { selectedNodeIds.toHashSet() }
     val density = LocalDensity.current
@@ -171,7 +170,7 @@ internal fun ViewportSurface(
                     .focusable()
                     .viewportSemantics(
                         nodeCount = nodes.size,
-                        showLinks = showLinks,
+                        showLinks = snapshot?.links != null,
                         selectedNodeCount = selectedNodeIds.size,
                         zoom = camera.zoom,
                         onClearSelection = clearSelection,
@@ -237,7 +236,6 @@ internal fun ViewportSurface(
             shownActions?.let { SelectionActionsOverlay(it) }
             ViewportChrome(
                 snapshot = snapshot,
-                showLinks = showLinks,
                 summary = summary,
                 modifier = Modifier.align(Alignment.TopStart).padding(OverlayMargin),
             )

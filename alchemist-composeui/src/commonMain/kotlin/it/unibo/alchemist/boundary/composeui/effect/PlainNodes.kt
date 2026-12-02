@@ -40,9 +40,6 @@ internal data class PlainNodes(
         require(radius >= 0f) { "The radius of the nodes cannot be negative: $radius" }
     }
 
-    override val values: Set<String>
-        get() = emptySet()
-
     override fun DrawScope.draw(node: NodeSnapshot, center: Offset, zoom: Float, opacity: Float) {
         val tint = color.copy(alpha = color.alpha * opacity)
         val pixels = radius.dp.toPx() * zoom

@@ -24,15 +24,10 @@ import it.unibo.alchemist.boundary.modelview.SimulationSnapshot
 
 /**
  * The scene message and the summary bar, over the top-left of the viewport:
- * the bar tells when only some of the links of [snapshot] are drawn, if [showLinks].
+ * the bar tells when only some of the links of [snapshot] are drawn.
  */
 @Composable
-internal fun ViewportChrome(
-    snapshot: SimulationSnapshot?,
-    showLinks: Boolean,
-    summary: List<Labeled<*>>,
-    modifier: Modifier = Modifier,
-) {
+internal fun ViewportChrome(snapshot: SimulationSnapshot?, summary: List<Labeled<*>>, modifier: Modifier = Modifier) {
     Column(
         modifier = modifier,
         verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -52,7 +47,7 @@ internal fun ViewportChrome(
         }
         SummaryRail(
             summary = summary,
-            linkRenderNotice = snapshot?.links?.takeIf { showLinks && it.isSampled }?.let { links ->
+            linkRenderNotice = snapshot?.links?.takeIf { it.isSampled }?.let { links ->
                 val drawn = MAX_DRAWN_EDGES_PER_FRAME.toLong().formatCompact()
                 "showing $drawn of ${links.total.toLong().formatCompact()} links"
             },

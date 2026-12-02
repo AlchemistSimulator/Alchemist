@@ -19,11 +19,11 @@ import androidx.compose.ui.input.pointer.PointerButtons
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.unit.Density
 import it.unibo.alchemist.boundary.LoadAlchemist
+import it.unibo.alchemist.boundary.composeui.effect.EffectConfiguration
 import it.unibo.alchemist.boundary.composeui.model.AlchemistUiState
 import it.unibo.alchemist.boundary.composeui.session.NoOpSession
 import it.unibo.alchemist.boundary.composeui.view.app
 import it.unibo.alchemist.boundary.composeui.view.state.ComposeUiController
-import it.unibo.alchemist.boundary.composeui.view.viewport.FULL_EDGE_RENDER_LIMIT
 import it.unibo.alchemist.boundary.modelview.EnvironmentSnapshots.snapshot
 import it.unibo.alchemist.boundary.modelview.NodeDetailsRequest
 import it.unibo.alchemist.boundary.modelview.SimulationStatus
@@ -74,12 +74,13 @@ private fun File.runToSnapshot(): AlchemistUiState {
     simulation.play()
     simulation.run()
     val environment = simulation.environment
-    val request = SnapshotRequest(
-        details = NodeDetailsRequest(nodes = environment.nodes.current.map { it.id }.toSet()),
-        maxLinks = FULL_EDGE_RENDER_LIMIT,
-    )
-    return AlchemistUiState(showLinks = true)
-        .withSnapshot(environment.snapshot(request).copy(status = SimulationStatus.PAUSED))
+    val effects = EffectConfiguration.DEFAULT.let { default ->
+        default.withGroupToggled(default.groups.indexOfFirst { it.name == "Links" })
+    }
+    val state = AlchemistUiState(effects = effects)
+    val request = state.snapshotRequest +
+        SnapshotRequest(details = NodeDetailsRequest(nodes = environment.nodes.current.map { it.id }.toSet()))
+    return state.withSnapshot(environment.snapshot(request).copy(status = SimulationStatus.PAUSED))
 }
 
 /**

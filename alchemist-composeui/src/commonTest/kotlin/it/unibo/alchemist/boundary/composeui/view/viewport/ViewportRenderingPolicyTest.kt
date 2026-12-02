@@ -33,7 +33,7 @@ class ViewportRenderingPolicyTest {
             ).toImmutableList(),
         )
 
-        val frame = buildViewportFrame(cache, IntSize(120, 120), ViewportCameraState(), showLinks = true)
+        val frame = buildViewportFrame(cache, IntSize(120, 120), ViewportCameraState())
 
         assertEquals(listOf(0, 2), frame.visibleNodeIndices)
         assertEquals(listOf(IndexedEdge(fromIndex = 0, toIndex = 2)), frame.visibleEdges)
@@ -49,7 +49,7 @@ class ViewportRenderingPolicyTest {
                 .toImmutableList(),
         )
 
-        val frame = buildViewportFrame(cache, IntSize(120, 120), ViewportCameraState(), showLinks = true)
+        val frame = buildViewportFrame(cache, IntSize(120, 120), ViewportCameraState())
 
         assertEquals(MAX_DRAWN_EDGES_PER_FRAME, frame.visibleEdges.size)
     }

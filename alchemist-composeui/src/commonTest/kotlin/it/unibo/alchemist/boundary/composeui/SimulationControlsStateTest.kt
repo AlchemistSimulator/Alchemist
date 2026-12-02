@@ -65,8 +65,8 @@ class SimulationControlsStateTest {
     }
 
     @Test
-    fun `viewport links are hidden by default`() {
-        assertFalse(AlchemistUiState().showLinks)
+    fun `viewport links are hidden by default, and not asked for`() {
+        assertNull(AlchemistUiState().snapshotRequest.maxLinks)
     }
 
     @Test
@@ -74,9 +74,8 @@ class SimulationControlsStateTest {
         val controller = syncedDemo()
         controller.edits.selection.select(listOf(3))
         assertNull(controller.store.state.snapshot?.links)
-        controller.edits.links.toggle()
+        controller.edits.effects.toggleGroup(controller.store.state.effects.groups.indexOfFirst { it.name == "Links" })
         catchUp()
-        assertTrue(controller.store.state.showLinks)
         assertTrue(controller.store.state.snapshot?.links?.links.orEmpty().isNotEmpty())
         assertEquals(listOf(3), controller.store.state.selectedNodeIds)
     }

@@ -9,8 +9,6 @@
 
 package it.unibo.alchemist.boundary.modelview
 
-import kotlinx.serialization.Serializable
-
 /**
  * How much of a value goes in a snapshot, so that large values stay cheap.
  *
@@ -18,7 +16,6 @@ import kotlinx.serialization.Serializable
  * @property depth how many levels of nested collections are kept; deeper ones keep only their size.
  * @property textLength how many characters of a text are kept.
  */
-@Serializable
 data class ValueLimits(
     val items: Int = 100,
     val depth: Int = 4,

@@ -20,11 +20,12 @@ import java.util.PriorityQueue
 /** Builds snapshots of a running simulation. */
 object EnvironmentSnapshots {
     /**
-     * This environment at [time] and [step], holding what [request] asks for.
+     * This environment at [time] and [step], holding what [request] asks for, with values cut to [limits].
      * Call it on the simulation thread, between two steps, so that every part refers to the same moment.
      */
     fun <T, P : Position<P>> Environment<T, P>.snapshot(
         request: SnapshotRequest = SnapshotRequest(),
+        limits: ValueLimits = ValueLimits(),
         time: Double = simulation.currentTime.toDouble(),
         step: Long = simulation.step,
     ): SimulationSnapshot {
@@ -41,12 +42,12 @@ object EnvironmentSnapshots {
                     values = molecules
                         .takeIf { it.isNotEmpty() }
                         ?.mapNotNull { (name, molecule) ->
-                            node.contents.current[molecule]?.let { name to ValueSnapshot.of(it, request.valueLimits) }
+                            node.contents.current[molecule]?.let { name to ValueSnapshot.of(it, limits) }
                         }
                         ?.toMap(),
                     details = request.details
                         .takeIf { node.id in it.nodes }
-                        ?.let { node.details(it, request.valueLimits) },
+                        ?.let { node.details(it, limits) },
                 )
             },
             links = request.maxLinks?.let { links(it) },

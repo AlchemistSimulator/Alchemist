@@ -19,54 +19,68 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import it.unibo.alchemist.boundary.composeui.effect.EffectConfiguration
 import it.unibo.alchemist.boundary.composeui.effect.NodeEffect
+import it.unibo.alchemist.boundary.composeui.effect.SceneEffect
+import it.unibo.alchemist.boundary.composeui.effect.ScreenScene
 import it.unibo.alchemist.boundary.composeui.effect.SimpleEffectGroup
 import it.unibo.alchemist.boundary.composeui.util.TestSnapshots.node
 import it.unibo.alchemist.boundary.modelview.NodeSnapshot
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-class NodeEffectsDrawingTest {
+class EffectsDrawingTest {
     @Test
     fun `effects are drawn group by group, effect by effect, with the opacity of their group`() {
-        val drawn = mutableListOf<Triple<String, Int, Float>>()
+        val drawn = mutableListOf<String>()
         val effects = EffectConfiguration(
             listOf(
-                SimpleEffectGroup("first", listOf(Recording("a", drawn), Recording("b", drawn)), opacity = 0.5f),
-                SimpleEffectGroup("hidden", listOf(Recording("c", drawn)), enabled = false),
-                SimpleEffectGroup("last", listOf(Recording("d", drawn, enabled = false), Recording("e", drawn))),
+                SimpleEffectGroup("first", listOf(OnNodes("a", drawn), OnScene("b", drawn)), opacity = 0.5f),
+                SimpleEffectGroup("hidden", listOf(OnNodes("c", drawn)), enabled = false),
+                SimpleEffectGroup("last", listOf(OnScene("d", drawn, enabled = false), OnNodes("e", drawn))),
             ),
         )
         draw(effects, listOf(node(1, 0.0, 0.0) to Offset(1f, 1f), node(2, 1.0, 1.0) to Offset(2f, 2f)))
-        assertEquals(
-            listOf(
-                Triple("a", 1, 0.5f),
-                Triple("a", 2, 0.5f),
-                Triple("b", 1, 0.5f),
-                Triple("b", 2, 0.5f),
-                Triple("e", 1, 1f),
-                Triple("e", 2, 1f),
-            ),
-            drawn,
-        )
+        assertEquals(listOf("a 1 0.5", "a 2 0.5", "b 1 links 0.5", "e 1 1.0", "e 2 1.0"), drawn)
     }
 
-    private class Recording(
+    @Test
+    fun `the links are worked out only if an effect draws them`() {
+        var found = 0
+        val scene = DrawnScene(zoom = 1f) {
+            found++
+            emptyList()
+        }
+        draw(EffectConfiguration.DEFAULT, emptyList(), scene)
+        assertEquals(0, found)
+    }
+
+    private class OnNodes(
         override val name: String,
-        private val drawn: MutableList<Triple<String, Int, Float>>,
+        private val drawn: MutableList<String>,
         override val enabled: Boolean = true,
     ) : NodeEffect {
-        override val values: Set<String>
-            get() = emptySet()
-
         override fun DrawScope.draw(node: NodeSnapshot, center: Offset, zoom: Float, opacity: Float) {
-            drawn += Triple(name, node.id, opacity)
+            drawn += "$name ${node.id} $opacity"
+        }
+    }
+
+    private class OnScene(
+        override val name: String,
+        private val drawn: MutableList<String>,
+        override val enabled: Boolean = true,
+    ) : SceneEffect {
+        override fun DrawScope.draw(scene: ScreenScene, opacity: Float) {
+            drawn += "$name ${scene.links.size} links $opacity"
         }
     }
 
     private companion object {
-        fun draw(effects: EffectConfiguration, nodes: List<Pair<NodeSnapshot, Offset>>) {
+        fun draw(
+            effects: EffectConfiguration,
+            nodes: List<Pair<NodeSnapshot, Offset>>,
+            scene: ScreenScene = DrawnScene(zoom = 1f) { listOf(nodes.first().second to nodes.last().second) },
+        ) {
             CanvasDrawScope().draw(Density(1f), LayoutDirection.Ltr, Canvas(ImageBitmap(4, 4)), Size(4f, 4f)) {
-                drawNodeEffects(effects, nodes, zoom = 1f)
+                drawEffects(effects, nodes, scene)
             }
         }
     }

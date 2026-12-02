@@ -27,9 +27,11 @@ import kotlinx.coroutines.flow.asStateFlow
  * a slow consumer skips some, but never gets an old one.
  * A snapshot is taken once the simulation is initialized, at the steps [isDue] picks (given time and step),
  * when [request] changes, on [refresh], and at the end.
+ * Values are cut to [limits], so that large ones do not weigh on the snapshots.
  */
 class SnapshotMonitor<T, P : Position<P>>(
     request: SnapshotRequest = SnapshotRequest(),
+    private val limits: ValueLimits = ValueLimits(),
     private val isDue: (time: Double, step: Long) -> Boolean = { _, _ -> true },
 ) : OutputMonitor<T, P> {
     private val latest = MutableStateFlow<SimulationSnapshot?>(null)
@@ -87,7 +89,7 @@ class SnapshotMonitor<T, P : Position<P>>(
     // Locked, so that of two snapshots taken at the end, the one with the latest request is published last,
     // and so that a refresh is answered only by a snapshot taken after it.
     private fun publish(environment: Environment<T, P>) = synchronized(lock) {
-        val snapshot = environment.snapshot(request)
+        val snapshot = environment.snapshot(request, limits)
         latest.value = snapshot
         waiting.forEach { it.complete(snapshot) }
         waiting.clear()

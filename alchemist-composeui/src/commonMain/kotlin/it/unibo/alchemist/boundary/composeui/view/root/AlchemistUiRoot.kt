@@ -156,7 +156,6 @@ internal fun AlchemistUiRoot(state: AlchemistUiState, controller: ComposeUiContr
                         ViewportSurface(
                             snapshot = state.snapshot,
                             effects = state.effects,
-                            showLinks = state.showLinks,
                             summary = state.summary,
                             selectedNodeIds = state.selectedNodeIds,
                             controller = controller,
@@ -172,7 +171,7 @@ internal fun AlchemistUiRoot(state: AlchemistUiState, controller: ComposeUiContr
                             ControlsOverlay(
                                 controls = state.controls,
                                 nodeCount = state.nodes.size,
-                                showLinks = state.showLinks,
+                                effects = state.effects,
                                 controller = controller,
                                 dockVisible = dockVisible,
                                 onToggleDock = { dockVisible = !dockVisible },

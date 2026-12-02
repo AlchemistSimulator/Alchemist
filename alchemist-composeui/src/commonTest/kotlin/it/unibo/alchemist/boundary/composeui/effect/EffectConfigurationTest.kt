@@ -11,8 +11,11 @@ package it.unibo.alchemist.boundary.composeui.effect
 
 import androidx.compose.ui.graphics.Color
 import it.unibo.alchemist.boundary.composeui.model.AlchemistUiState
+import it.unibo.alchemist.boundary.modelview.SnapshotRequest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
 
 class EffectConfigurationTest {
     @Test
@@ -23,7 +26,7 @@ class EffectConfigurationTest {
                 SimpleEffectGroup("hidden", listOf(Reading("c", "z")), enabled = false),
             ),
         )
-        assertEquals(setOf("x"), effects.values)
+        assertEquals(SnapshotRequest(values = setOf("x")), effects.request)
     }
 
     @Test
@@ -35,8 +38,19 @@ class EffectConfigurationTest {
     }
 
     @Test
-    fun `the default configuration reads no values`() {
-        assertEquals(emptySet(), AlchemistUiState().snapshotRequest.values)
+    fun `by default the snapshots carry no values and no links`() {
+        val request = AlchemistUiState().snapshotRequest
+        assertEquals(emptySet(), request.values)
+        assertNull(request.maxLinks)
+    }
+
+    @Test
+    fun `showing the links group asks for the links`() {
+        val default = EffectConfiguration.DEFAULT
+        val shown = default.withGroupToggled(default.groups.indexOfFirst { it.name == "Links" })
+        val links = assertNotNull(AlchemistUiState(effects = shown).snapshotRequest.maxLinks)
+        assertEquals(SnapshotRequest(maxLinks = links), shown.request)
+        assertEquals(default, shown.withGroupToggled(default.groups.indexOfFirst { it.name == "Links" }))
     }
 
     @Test
@@ -48,7 +62,11 @@ class EffectConfigurationTest {
                     effects = listOf(PlainNodes(color = Color(red = 1, green = 2, blue = 3, alpha = 4), radius = 3f)),
                     opacity = 0.5f,
                 ),
-                SimpleEffectGroup("Hidden", listOf(PlainNodes(enabled = false)), enabled = false),
+                SimpleEffectGroup(
+                    name = "Hidden",
+                    effects = listOf(PlainNodes(enabled = false), PlainLinks(width = 2f)),
+                    enabled = false,
+                ),
             ),
         )
         val json = EffectFormats.json
@@ -61,7 +79,7 @@ class EffectConfigurationTest {
         val molecule: String,
         override val enabled: Boolean = true,
     ) : Effect {
-        override val values: Set<String>
-            get() = setOf(molecule)
+        override val request: SnapshotRequest
+            get() = SnapshotRequest(values = setOf(molecule))
     }
 }

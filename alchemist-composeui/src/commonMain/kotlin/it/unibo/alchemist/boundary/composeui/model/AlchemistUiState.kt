@@ -14,7 +14,6 @@ import it.unibo.alchemist.boundary.composeui.effect.EffectConfiguration
 import it.unibo.alchemist.boundary.composeui.model.InspectorState.NodeGroup
 import it.unibo.alchemist.boundary.composeui.model.InspectorState.SingleNode
 import it.unibo.alchemist.boundary.composeui.util.Snapshots.texts
-import it.unibo.alchemist.boundary.composeui.view.viewport.FULL_EDGE_RENDER_LIMIT
 import it.unibo.alchemist.boundary.modelview.NodeDetailsRequest
 import it.unibo.alchemist.boundary.modelview.NodeSnapshot
 import it.unibo.alchemist.boundary.modelview.SimulationSnapshot
@@ -28,7 +27,6 @@ import kotlinx.collections.immutable.toImmutableList
  *
  * @property snapshot the last snapshot of the simulation; `null` until the first one.
  * @property effects what the viewport draws.
- * @property showLinks whether links are shown.
  * @property summary the values shown in the summary bar.
  * @property controls the control bar.
  * @property selectedNodeIds the selected node ids.
@@ -40,7 +38,6 @@ import kotlinx.collections.immutable.toImmutableList
 internal data class AlchemistUiState(
     val snapshot: SimulationSnapshot? = null,
     val effects: EffectConfiguration = EffectConfiguration.DEFAULT,
-    val showLinks: Boolean = false,
     val summary: ImmutableList<Labeled<Any>> = persistentListOf(),
     val controls: SimulationControlsState = SimulationControlsState(),
     val selectedNodeIds: ImmutableList<Int> = persistentListOf(),
@@ -53,14 +50,12 @@ internal data class AlchemistUiState(
         get() = snapshot?.nodes.orEmpty()
 
     /**
-     * What the snapshots must hold to show this state: the values the effects drawn read,
-     * the details of the selected nodes, the links if shown, and the reactions of the environment if shown.
+     * What the snapshots must hold to show this state: what the effects drawn need,
+     * the details of the selected nodes, and the reactions of the environment if shown.
      */
     val snapshotRequest: SnapshotRequest
-        get() = SnapshotRequest(
-            values = effects.values,
+        get() = effects.request + SnapshotRequest(
             details = NodeDetailsRequest(nodes = selectedNodeIds.toSet()),
-            maxLinks = FULL_EDGE_RENDER_LIMIT.takeIf { showLinks },
             environmentReactions = inspector is InspectorState.Environment,
         )
 

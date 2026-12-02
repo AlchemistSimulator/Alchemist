@@ -9,9 +9,9 @@
 package it.unibo.alchemist.boundary.composeui.view.state
 
 import it.unibo.alchemist.boundary.composeui.view.state.edits.DialogEdits
+import it.unibo.alchemist.boundary.composeui.view.state.edits.EffectEdits
 import it.unibo.alchemist.boundary.composeui.view.state.edits.FrameRateEdits
 import it.unibo.alchemist.boundary.composeui.view.state.edits.JumpEdits
-import it.unibo.alchemist.boundary.composeui.view.state.edits.LinkEdits
 import it.unibo.alchemist.boundary.composeui.view.state.edits.SelectionEdits
 
 /**
@@ -24,8 +24,8 @@ internal class UiEdits(store: ComposeUiStateStore) {
     /** The frame rate cap of the UI. */
     val frameRate: FrameRateEdits = FrameRateEdits(store)
 
-    /** Whether links are shown. */
-    val links: LinkEdits = LinkEdits(store)
+    /** Which groups of effects are drawn. */
+    val effects: EffectEdits = EffectEdits(store)
 
     /** The selected nodes, the inspector and the value editor. */
     val selection: SelectionEdits = SelectionEdits(store)

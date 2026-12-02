@@ -9,6 +9,8 @@
 
 package it.unibo.alchemist.boundary.composeui.effect
 
+import it.unibo.alchemist.boundary.modelview.SnapshotRequest
+
 /**
  * Something drawn in the viewport from the snapshots of the simulation.
  */
@@ -19,6 +21,7 @@ internal interface Effect {
     /** The name shown to the user. */
     val name: String
 
-    /** The molecules whose value every node must carry for this effect. */
-    val values: Set<String>
+    /** What the snapshots must carry for this effect: by default, nothing more than positions. */
+    val request: SnapshotRequest
+        get() = SnapshotRequest()
 }

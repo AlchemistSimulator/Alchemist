@@ -10,8 +10,8 @@ package it.unibo.alchemist.boundary.composeui.view.state.edits
 
 import it.unibo.alchemist.boundary.composeui.view.state.ComposeUiStateStore
 
-/** Whether [store] shows links: the snapshots carry them only while it does. */
-internal class LinkEdits(private val store: ComposeUiStateStore) {
-    /** Shows links if hidden, hides them otherwise. */
-    fun toggle() = store.update { it.copy(showLinks = !it.showLinks) }
+/** Which groups of effects [store] draws: the snapshots carry what the groups drawn need. */
+internal class EffectEdits(private val store: ComposeUiStateStore) {
+    /** Shows the group at [index] if hidden, hides it otherwise. */
+    fun toggleGroup(index: Int) = store.update { it.copy(effects = it.effects.withGroupToggled(index)) }
 }

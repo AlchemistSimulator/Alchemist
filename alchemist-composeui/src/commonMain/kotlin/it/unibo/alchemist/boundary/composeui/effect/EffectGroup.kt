@@ -30,4 +30,7 @@ internal interface EffectGroup {
 
     /** The effects drawn: none if the group is disabled. */
     val shown: List<Effect> get() = if (enabled) effects.filter { it.enabled } else emptyList()
+
+    /** This group, [enabled] or not. */
+    fun withEnabled(enabled: Boolean): EffectGroup
 }

@@ -74,8 +74,8 @@ public final class DrawSmartcam implements Effect {
             final int y
     ) {
         @SuppressWarnings("unchecked")
-        final Shape<?, ?> geometricShape = node.asPropertyOrNull(OccupiesSpaceProperty.class) != null
-                ? node.asProperty(OccupiesSpaceProperty.class).getShape()
+        final Shape<?, ?> geometricShape = node.capabilityOrNull(OccupiesSpaceProperty.class) != null
+                ? node.capability(OccupiesSpaceProperty.class).getShape()
                 : null;
         if (geometricShape instanceof AwtShapeCompatible) {
             final AffineTransform transform = getTransform(x, y, zoom, getRotation(node, environment));

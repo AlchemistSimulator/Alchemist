@@ -14,7 +14,7 @@ import com.github.benmanes.caffeine.cache.LoadingCache
 import it.unibo.alchemist.model.Incarnation
 import it.unibo.alchemist.model.Neighborhood
 import it.unibo.alchemist.model.Node
-import it.unibo.alchemist.model.Node.Companion.asPropertyOrNull
+import it.unibo.alchemist.model.Node.Companion.capabilityOrNull
 import it.unibo.alchemist.model.environments.Continuous2DEnvironment
 import it.unibo.alchemist.model.environments.Euclidean2DEnvironment
 import it.unibo.alchemist.model.geometry.Euclidean2DShape
@@ -46,7 +46,7 @@ open class ContinuousPhysics2DEnvironment<T>(incarnation: Incarnation<T, Euclide
 
     private val shapefulNodes: LoadingCache<Node<T>, Euclidean2DShape> =
         Caffeine.newBuilder().weakKeys().build { node ->
-            node.asPropertyOrNull<T, AreaProperty<T>>()?.shape ?: adimensional
+            node.capabilityOrNull<T, AreaProperty<T>>()?.shape ?: adimensional
         }
 
     override fun getNodesWithin(shape: Euclidean2DShape): List<Node<T>> = when {
@@ -81,7 +81,7 @@ open class ContinuousPhysics2DEnvironment<T>(incarnation: Incarnation<T, Euclide
     override fun nodeRemoved(node: Node<T>, neighborhood: Neighborhood<T>) {
         super.nodeRemoved(node, neighborhood)
         nodeToHeading.remove(node)
-        val occupiesSpaceProperty = node.asPropertyOrNull<T, AreaProperty<T>>()
+        val occupiesSpaceProperty = node.capabilityOrNull<T, AreaProperty<T>>()
         if (occupiesSpaceProperty != null && largestShapeDiameter <= occupiesSpaceProperty.shape.diameter) {
             largestShapeDiameter = nodes.current
                 .asSequence()
@@ -171,7 +171,7 @@ open class ContinuousPhysics2DEnvironment<T>(incarnation: Incarnation<T, Euclide
      * node is shapeless, true is returned.
      */
     private fun Node<T>.canFitIn(position: Euclidean2DPosition): Boolean {
-        val nodeShape = asPropertyOrNull<T, AreaProperty<T>>()?.shape
+        val nodeShape = capabilityOrNull<T, AreaProperty<T>>()?.shape
         return nodeShape == null || overlappingNodes(nodeShape, position).isEmpty()
     }
 

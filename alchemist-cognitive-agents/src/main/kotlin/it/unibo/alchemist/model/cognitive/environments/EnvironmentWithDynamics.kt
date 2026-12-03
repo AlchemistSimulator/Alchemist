@@ -11,7 +11,7 @@ package it.unibo.alchemist.model.cognitive.environments
 
 import it.unibo.alchemist.model.Incarnation
 import it.unibo.alchemist.model.Node
-import it.unibo.alchemist.model.Node.Companion.asProperty
+import it.unibo.alchemist.model.Node.Companion.capability
 import it.unibo.alchemist.model.Reaction
 import it.unibo.alchemist.model.environments.Continuous2DEnvironment
 import it.unibo.alchemist.model.observables.ObservableMutableList
@@ -181,11 +181,11 @@ constructor(
 
     private fun addNodeBody(node: Node<T>) {
         val nodeBody = Body()
-        addPhysicalProperties(nodeBody, node.asProperty<T, AreaProperty<T>>().shape.radius)
+        addPhysicalProperties(nodeBody, node.capability<T, AreaProperty<T>>().shape.radius)
         nodeToBody[node] = nodeBody
         world.addBody(nodeBody)
         node
-            .asProperty<T, PhysicalPedestrian2D<T>>()
+            .capability<T, PhysicalPedestrian2D<T>>()
             .onFall {
                 /*
                  * This disables collision response with the falling agent, as

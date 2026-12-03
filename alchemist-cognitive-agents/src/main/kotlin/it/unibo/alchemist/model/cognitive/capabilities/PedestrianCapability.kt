@@ -7,14 +7,16 @@
  * as described in the file LICENSE in the Alchemist distribution's top directory.
  */
 
-package it.unibo.alchemist.model.cognitive.properties
-
-import it.unibo.alchemist.model.geometry.Euclidean2DTransformation
-import it.unibo.alchemist.model.positions.Euclidean2DPosition
+package it.unibo.alchemist.model.cognitive.capabilities
 
 /**
- * A capability representing a pedestrian's individual characteristics in a 2D space.
+ * A node that moves as a pedestrian: it can walk and run.
  *
  * @param T the concentration type.
  */
-typealias Human2DProperty<T> = HumanProperty<T, Euclidean2DPosition, Euclidean2DTransformation>
+interface PedestrianCapability<T> :
+    WalkingPedestrianCapability<T>,
+    RunningPedestrianCapability<T> {
+    /** The current speed of the pedestrian. */
+    fun speed(): Double
+}

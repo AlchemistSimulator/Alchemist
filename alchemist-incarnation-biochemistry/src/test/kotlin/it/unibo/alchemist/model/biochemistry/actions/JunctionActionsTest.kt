@@ -10,9 +10,9 @@
 package it.unibo.alchemist.model.biochemistry.actions
 
 import it.unibo.alchemist.model.Node
-import it.unibo.alchemist.model.Node.Companion.asProperty
+import it.unibo.alchemist.model.Node.Companion.capability
 import it.unibo.alchemist.model.biochemistry.BiochemistryIncarnation
-import it.unibo.alchemist.model.biochemistry.CellProperty
+import it.unibo.alchemist.model.biochemistry.Cell
 import it.unibo.alchemist.model.biochemistry.environments.BioRect2DEnvironment
 import it.unibo.alchemist.model.biochemistry.molecules.Junction
 import it.unibo.alchemist.model.biochemistry.reactions.BiochemicalNodeReaction
@@ -31,7 +31,7 @@ class JunctionActionsTest {
     private val reaction =
         BiochemicalNodeReaction(cell, ExponentialTime(1.0, randomGenerator), environment, randomGenerator)
 
-    private val Node<Double>.linkedNodes get() = asProperty<Double, CellProperty<*>>().getNeighborLinkWithJunction(
+    private val Node<Double>.linkedNodes get() = capability<Double, Cell<*>>().getNeighborLinkWithJunction(
         junction,
     )
 

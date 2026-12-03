@@ -25,7 +25,7 @@ import it.unibo.alchemist.model.observation.Observable
 /**
  * A node's capability to behave as a cell.
  */
-interface CellProperty<P : Vector<P>> : Capability<Double> {
+interface Cell<P : Vector<P>> : Capability<Double> {
 
     /**
      * The map junction - node - quantity.

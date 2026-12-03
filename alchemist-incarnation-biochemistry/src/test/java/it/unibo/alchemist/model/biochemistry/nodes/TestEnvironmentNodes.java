@@ -17,8 +17,8 @@ import it.unibo.alchemist.model.Molecule;
 import it.unibo.alchemist.model.Node;
 import it.unibo.alchemist.model.Position;
 import it.unibo.alchemist.model.biochemistry.BiochemistryIncarnation;
-import it.unibo.alchemist.model.biochemistry.CellProperty;
-import it.unibo.alchemist.model.biochemistry.CircularCellProperty;
+import it.unibo.alchemist.model.biochemistry.Cell;
+import it.unibo.alchemist.model.biochemistry.CircularCell;
 import it.unibo.alchemist.model.biochemistry.EnvironmentNode;
 import it.unibo.alchemist.model.biochemistry.environments.BioRect2DEnvironment;
 import it.unibo.alchemist.model.biochemistry.molecules.Biomolecule;
@@ -71,7 +71,7 @@ final class TestEnvironmentNodes {
         final double conAInCell = TestEnvironmentNodes.<Double, Euclidean2DPosition>testNoVar("testEnv3.yml")
             .getNodes().getCurrent()
             .stream()
-            .filter(n -> n.asPropertyOrNull(CircularCellProperty.class) != null)
+            .filter(n -> n.capabilityOrNull(CircularCell.class) != null)
             .findAny()
             .map(node -> getOrZeroConcentration(node, new Biomolecule(A)))
             .orElseThrow();
@@ -95,7 +95,7 @@ final class TestEnvironmentNodes {
             .getNodes().getCurrent()
             .stream()
             .parallel()
-            .filter(n -> n.asPropertyOrNull(CircularCellProperty.class) != null)
+            .filter(n -> n.capabilityOrNull(CircularCell.class) != null)
             .findAny()
             .map(node -> getOrZeroConcentration(node, new Biomolecule(A)))
             .orElseThrow();
@@ -119,7 +119,7 @@ final class TestEnvironmentNodes {
         final Environment<Double, Euclidean2DPosition> environment = testNoVar("testEnv8.yml");
         final double conAInCell = environment.getNodes().getCurrent().stream()
             .parallel()
-            .filter(n -> n.asPropertyOrNull(CellProperty.class) != null)
+            .filter(n -> n.capabilityOrNull(Cell.class) != null)
             .findAny()
             .map(node -> getOrZeroConcentration(node, new Biomolecule(A)))
             .orElseThrow();
@@ -135,7 +135,7 @@ final class TestEnvironmentNodes {
         final Environment<Double, Euclidean2DPosition> environment = testNoVar("testEnv2.yml");
         final Node<Double> center = environment.getNodes().getCurrent().stream()
             .parallel()
-            .filter(n -> n.asPropertyOrNull(CellProperty.class) != null)
+            .filter(n -> n.capabilityOrNull(Cell.class) != null)
             .findAny()
             .orElseThrow();
         final double conAInNearest = environment.getNodes().getCurrent().stream()
@@ -302,7 +302,7 @@ final class TestEnvironmentNodes {
         final Environment<Double, Euclidean2DPosition> environment = testNoVar("testEnv7.yml");
         final double conAInCell = environment.getNodes().getCurrent().stream()
             .parallel()
-            .filter(n -> n.asPropertyOrNull(CellProperty.class) != null)
+            .filter(n -> n.capabilityOrNull(Cell.class) != null)
             .findAny()
             .map(node -> getOrZeroConcentration(node, new Biomolecule(A)))
             .orElseThrow();

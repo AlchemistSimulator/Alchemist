@@ -10,9 +10,9 @@
 package it.unibo.alchemist.model.biochemistry.environments
 
 import it.unibo.alchemist.model.Node
-import it.unibo.alchemist.model.Node.Companion.asProperty
+import it.unibo.alchemist.model.Node.Companion.capability
 import it.unibo.alchemist.model.biochemistry.BiochemistryIncarnation
-import it.unibo.alchemist.model.biochemistry.CellProperty
+import it.unibo.alchemist.model.biochemistry.Cell
 import it.unibo.alchemist.model.biochemistry.molecules.Junction
 import it.unibo.alchemist.model.networks.connectWithinDistance
 import it.unibo.alchemist.model.positions.Euclidean2DPosition
@@ -57,6 +57,6 @@ class TestBioRect2DEnvironment {
     }
 
     private companion object {
-        private val Node<Double>.cell get() = asProperty<Double, CellProperty<*>>()
+        private val Node<Double>.cell get() = capability<Double, Cell<*>>()
     }
 }

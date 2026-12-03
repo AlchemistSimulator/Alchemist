@@ -20,12 +20,11 @@ import it.unibo.alchemist.model.Environment
 import it.unibo.alchemist.model.Incarnation
 import it.unibo.alchemist.model.Molecule
 import it.unibo.alchemist.model.Node
-import it.unibo.alchemist.model.Node.Companion.asProperty
-import it.unibo.alchemist.model.Node.Companion.asPropertyOrNull
+import it.unibo.alchemist.model.Node.Companion.capability
+import it.unibo.alchemist.model.Node.Companion.capabilityOrNull
 import it.unibo.alchemist.model.NodeReaction
 import it.unibo.alchemist.model.Position
 import it.unibo.alchemist.model.Reaction
-import it.unibo.alchemist.model.Time
 import it.unibo.alchemist.model.TimeDistribution
 import it.unibo.alchemist.model.molecules.SimpleMolecule
 import it.unibo.alchemist.model.nodes.GenericNode
@@ -90,7 +89,7 @@ class ProtelisIncarnation<P : Position<P>> : Incarnation<Any, P> {
             "Global protelis programs are not supported"
         }
         val device =
-            requireNotNull(node.asProperty<Any, ProtelisDevice<P>>()) {
+            requireNotNull(node.capability<Any, ProtelisDevice<P>>()) {
                 "The node must be a ${ProtelisDevice::class.simpleName}"
             }
         return if (parameters.equals("send", ignoreCase = true)) {
@@ -146,7 +145,7 @@ class ProtelisIncarnation<P : Position<P>> : Incarnation<Any, P> {
             requireNotNull(node) {
                 "Global protelis programs are not supported"
             }
-            requireNotNull(node.asPropertyOrNull<Any, ProtelisDevice<*>>()) {
+            requireNotNull(node.capabilityOrNull<Any, ProtelisDevice<*>>()) {
                 "Node $node must be a Protelis device"
             }
             /*
@@ -182,7 +181,7 @@ class ProtelisIncarnation<P : Position<P>> : Incarnation<Any, P> {
         environment: Environment<Any, P>,
         parameter: Any?,
     ): Node<Any> = GenericNode(environment).apply {
-        addProperty(ProtelisDevice(environment, this))
+        addCapability(ProtelisDevice(environment, this))
     }
 
     override fun createReaction(
@@ -275,7 +274,7 @@ class ProtelisIncarnation<P : Position<P>> : Incarnation<Any, P> {
         ) {
         override fun getCurrentTime(): Number = 0
 
-        override fun getDeviceUID(): DeviceUID = node.asPropertyOrNull<Any, ProtelisDevice<*>>() ?: NO_NODE_ID
+        override fun getDeviceUID(): DeviceUID = node.capabilityOrNull<Any, ProtelisDevice<*>>() ?: NO_NODE_ID
 
         override fun instance(): DummyContext = this
 
@@ -365,11 +364,11 @@ class ProtelisIncarnation<P : Position<P>> : Incarnation<Any, P> {
 
         override val moleculeCount: Observable<Int> get() = notImplemented()
 
-        override val properties: List<Capability<Any>> = emptyList()
+        override val capabilities: List<Capability<Any>> = emptyList()
 
         override val reactions: ObservableList<Reaction<Any>> get() = notImplemented()
 
-        override fun addProperty(capability: Capability<Any>) = notImplemented<Unit>()
+        override fun addCapability(capability: Capability<Any>) = notImplemented<Unit>()
 
         override fun addReaction(reaction: Reaction<Any>) = notImplemented<Unit>()
 

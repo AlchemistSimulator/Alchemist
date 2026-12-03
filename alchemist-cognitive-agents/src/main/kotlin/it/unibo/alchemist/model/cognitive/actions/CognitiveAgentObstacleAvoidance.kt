@@ -10,7 +10,7 @@
 package it.unibo.alchemist.model.cognitive.actions
 
 import it.unibo.alchemist.model.NodeReaction
-import it.unibo.alchemist.model.cognitive.properties.PedestrianProperty
+import it.unibo.alchemist.model.cognitive.capabilities.PedestrianCapability
 import it.unibo.alchemist.model.cognitive.reactions.SteeringBehavior
 import it.unibo.alchemist.model.environments.Environment2DWithObstacles
 import it.unibo.alchemist.model.geometry.Euclidean2DTransformation
@@ -30,7 +30,7 @@ import kotlin.reflect.jvm.jvmName
 class CognitiveAgentObstacleAvoidance<W : it.unibo.alchemist.model.Obstacle2D<Euclidean2DPosition>, T>(
     override val environment: Environment2DWithObstacles<W, T>,
     reaction: SteeringBehavior<T>,
-    pedestrian: PedestrianProperty<T>,
+    pedestrian: PedestrianCapability<T>,
     private val proximityRange: Double,
 ) : AbstractSteeringAction<T, Euclidean2DPosition, Euclidean2DTransformation>(environment, reaction, pedestrian) {
     private val steeringBehavior: SteeringBehavior<T> = reaction

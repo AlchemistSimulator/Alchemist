@@ -9,7 +9,7 @@
 
 package it.unibo.alchemist.model.cognitive.actions
 
-import it.unibo.alchemist.model.Node.Companion.asProperty
+import it.unibo.alchemist.model.Node.Companion.capability
 import it.unibo.alchemist.model.NodeReaction
 import it.unibo.alchemist.model.Position
 import it.unibo.alchemist.model.cognitive.NavigationAction
@@ -21,8 +21,8 @@ import it.unibo.alchemist.model.cognitive.actions.AbstractNavigationAction.Navig
 import it.unibo.alchemist.model.cognitive.actions.AbstractNavigationAction.NavigationState.MOVING_TO_FINAL
 import it.unibo.alchemist.model.cognitive.actions.AbstractNavigationAction.NavigationState.NEW_ROOM
 import it.unibo.alchemist.model.cognitive.actions.AbstractNavigationAction.NavigationState.START
-import it.unibo.alchemist.model.cognitive.properties.OrientingProperty
-import it.unibo.alchemist.model.cognitive.properties.PedestrianProperty
+import it.unibo.alchemist.model.cognitive.capabilities.OrientingCapability
+import it.unibo.alchemist.model.cognitive.capabilities.PedestrianCapability
 import it.unibo.alchemist.model.environments.EnvironmentWithGraph
 import it.unibo.alchemist.model.geometry.ConvexShape
 import it.unibo.alchemist.model.geometry.Transformation
@@ -44,7 +44,7 @@ import it.unibo.alchemist.model.physics.properties.OccupiesSpaceProperty
 abstract class AbstractNavigationAction<T, P, A, L, R, N, E>(
     override val environment: EnvironmentWithGraph<*, T, P, A, N, E>,
     reaction: NodeReaction<T>,
-    pedestrian: PedestrianProperty<T>,
+    pedestrian: PedestrianCapability<T>,
 ) : AbstractSteeringAction<T, P, A>(environment, reaction, pedestrian),
     NavigationAction<T, P, A, L, R, N, E>
     where P : Position<P>, P : Vector<P>,
@@ -76,7 +76,7 @@ abstract class AbstractNavigationAction<T, P, A, L, R, N, E>(
      * at present. This workaround allows to specify a minimum distance which is dependent on the node
      * shape. In the future, something better could be done.
      */
-    protected val minDistance: Double = targetNode.asProperty<T, OccupiesSpaceProperty<T, P, A>>().shape.diameter
+    protected val minDistance: Double = targetNode.capability<T, OccupiesSpaceProperty<T, P, A>>().shape.diameter
 
     /**
      * @returns true if the distance to [pedestrianPosition] is smaller than or equal to [minDistance].
@@ -236,7 +236,7 @@ abstract class AbstractNavigationAction<T, P, A, L, R, N, E>(
             NEW_ROOM ->
                 currentRoom.orFail().let {
                     navigatingNode
-                        .asProperty<T, OrientingProperty<T, P, A, L, N, E>>()
+                        .capability<T, OrientingCapability<T, P, A, L, N, E>>()
                         .registerVisit(it)
                     strategy.inNewRoom(it)
                 }

@@ -15,7 +15,7 @@ import it.unibo.alchemist.boundary.ui.api.Wormhole2D;
 import it.unibo.alchemist.model.Environment;
 import it.unibo.alchemist.model.Node;
 import it.unibo.alchemist.model.Position2D;
-import it.unibo.alchemist.model.cognitive.properties.OrientingProperty;
+import it.unibo.alchemist.model.cognitive.capabilities.OrientingCapability;
 import it.unibo.alchemist.model.environments.Environment2DWithObstacles;
 import it.unibo.alchemist.model.geometry.Ellipse;
 import it.unibo.alchemist.model.geometry.navigationgraph.NavigationGraph;
@@ -89,10 +89,10 @@ public class DrawCognitiveMap extends AbstractDrawOnce {
         final Integer markerNodeID = getMarkerNodeID();
         if (cognitiveMap == null
                 && markerNodeID != null
-                && environment.nodeWithId(markerNodeID).asPropertyOrNull(OrientingProperty.class) != null
+                && environment.nodeWithId(markerNodeID).capabilityOrNull(OrientingCapability.class) != null
                 && environment instanceof Environment2DWithObstacles
                 && environment.makePosition(0.0, 0.0) instanceof Euclidean2DPosition) {
-            cognitiveMap = environment.nodeWithId(markerNodeID).asProperty(OrientingProperty.class).getCognitiveMap();
+            cognitiveMap = environment.nodeWithId(markerNodeID).capability(OrientingCapability.class).getCognitiveMap();
         }
     }
 

@@ -7,7 +7,7 @@
  * as described in the file LICENSE in the Alchemist distribution's top directory.
  */
 
-package it.unibo.alchemist.model.cognitive.properties
+package it.unibo.alchemist.model.cognitive.capabilities
 
 import it.unibo.alchemist.model.Capability
 import it.unibo.alchemist.model.cognitive.HeterogeneousPedestrianModel
@@ -25,7 +25,7 @@ import it.unibo.alchemist.model.geometry.Vector
  * @param S the concrete Vector type used for geometry operations.
  * @param A the concrete Transformation type compatible with [S].
  */
-interface HumanProperty<T, S : Vector<S>, A : Transformation<S>> : Capability<T> {
+interface HumanCapability<T, S : Vector<S>, A : Transformation<S>> : Capability<T> {
     /** The age of this pedestrian. */
     val age: Age
 

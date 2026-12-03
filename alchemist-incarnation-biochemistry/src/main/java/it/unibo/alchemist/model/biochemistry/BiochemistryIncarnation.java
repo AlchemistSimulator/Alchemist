@@ -62,9 +62,9 @@ public final class BiochemistryIncarnation implements Incarnation<Double, Euclid
         }
         final Node<Double> node = new GenericNode<>(environment);
         if (diameter == 0) {
-            node.addProperty(new CircularCell(environment, node));
+            node.addCapability(new CircularCell(environment, node));
         } else {
-            node.addProperty(new CircularCell(environment, node, diameter));
+            node.addCapability(new CircularCell(environment, node, diameter));
         }
         return node;
     }

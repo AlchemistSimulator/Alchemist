@@ -16,7 +16,6 @@ import it.unibo.alchemist.model.Molecule
 import it.unibo.alchemist.model.Node
 import it.unibo.alchemist.model.NodeReaction
 import it.unibo.alchemist.model.Reaction
-import it.unibo.alchemist.model.Time
 import it.unibo.alchemist.model.observables.ObservableMutableList
 import it.unibo.alchemist.model.observables.ObservableMutableMap
 import it.unibo.alchemist.model.observation.Disposable
@@ -50,7 +49,7 @@ open class GenericNode<T> @JvmOverloads constructor(
 
     override val moleculeCount: Observable<Int> = contents.map { it.size }
 
-    final override val properties: List<Capability<T>>
+    final override val capabilities: List<Capability<T>>
         field: MutableList<Capability<T>> = properties
 
     // Out of order: reactions is initialized from it.
@@ -58,15 +57,15 @@ open class GenericNode<T> @JvmOverloads constructor(
 
     final override val reactions: ObservableList<Reaction<T>> = observableReactions
 
-    final override fun addProperty(capability: Capability<T>) {
+    final override fun addCapability(capability: Capability<T>) {
         check(this !in environment) {
-            "Properties are part of the node setup: $capability cannot be added to node $id, already in $environment"
+            "Capabilities are part of the node setup: $capability cannot be added to node $id, already in $environment"
         }
-        check(properties.none { it::class == capability::class }) {
-            "Node with id ${this.id} already contains a property of type ${capability::class}, " +
+        check(capabilities.none { it::class == capability::class }) {
+            "Node with id ${this.id} already contains a capability of type ${capability::class}, " +
                 "this may lead to an inconsistent state"
         }
-        properties.add(capability)
+        capabilities.add(capability)
     }
 
     final override fun addReaction(reaction: Reaction<T>) {
@@ -78,7 +77,7 @@ open class GenericNode<T> @JvmOverloads constructor(
     }
 
     override fun cloneNode(): Node<T> = GenericNode(environment).also {
-        this.properties.forEach { property -> it.addProperty(property.cloneOnNewNode(it)) }
+        this.capabilities.forEach { property -> it.addCapability(property.cloneOnNewNode(it)) }
         this.contents.current.forEach(it::set)
         this.reactions.current.filterIsInstance<NodeReaction<T>>().forEach { reaction ->
             it.addReaction(reaction.cloneOnNewNode(it))
@@ -127,7 +126,7 @@ open class GenericNode<T> @JvmOverloads constructor(
         contents[molecule] = concentration
     }
 
-    override fun toString(): String = "Node$id{ properties: $properties, molecules: ${contents.current}}"
+    override fun toString(): String = "Node$id{ capabilities: $capabilities, molecules: ${contents.current}}"
 
     private fun ifRegisteredInEnvironment(action: (it.unibo.alchemist.core.Simulation<T, *>) -> Unit) {
         if (this in environment) {

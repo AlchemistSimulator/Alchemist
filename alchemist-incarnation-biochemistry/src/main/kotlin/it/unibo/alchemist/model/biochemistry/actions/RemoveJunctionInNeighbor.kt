@@ -11,10 +11,10 @@ package it.unibo.alchemist.model.biochemistry.actions
 
 import it.unibo.alchemist.model.Environment
 import it.unibo.alchemist.model.Node
-import it.unibo.alchemist.model.Node.Companion.asProperty
-import it.unibo.alchemist.model.Node.Companion.asPropertyOrNull
+import it.unibo.alchemist.model.Node.Companion.capability
+import it.unibo.alchemist.model.Node.Companion.capabilityOrNull
 import it.unibo.alchemist.model.NodeReaction
-import it.unibo.alchemist.model.biochemistry.CellProperty
+import it.unibo.alchemist.model.biochemistry.Cell
 import it.unibo.alchemist.model.biochemistry.molecules.Junction
 import org.apache.commons.math3.random.RandomGenerator
 
@@ -29,9 +29,9 @@ class RemoveJunctionInNeighbor(
     randomGenerator: RandomGenerator,
 ) : AbstractNeighborAction<Double>(reaction, environment, randomGenerator) {
     init {
-        if (targetNode.asPropertyOrNull<Double, CellProperty<*>>() == null) {
+        if (targetNode.capabilityOrNull<Double, Cell<*>>() == null) {
             throw UnsupportedOperationException(
-                "This Action can be set only in nodes with ${CellProperty::class.simpleName}",
+                "This Action can be set only in nodes with ${Cell::class.simpleName}",
             )
         }
     }
@@ -48,12 +48,12 @@ class RemoveJunctionInNeighbor(
      * Removes the junction from [neighbor] to the node.
      */
     override fun execute(neighbor: Node<Double>) {
-        if (neighbor.asPropertyOrNull<Double, CellProperty<*>>() == null) {
+        if (neighbor.capabilityOrNull<Double, Cell<*>>() == null) {
             throw UnsupportedOperationException(
-                "Can't remove Junction in a node with no ${CellProperty::class.simpleName}",
+                "Can't remove Junction in a node with no ${Cell::class.simpleName}",
             )
         }
-        neighbor.asProperty<Double, CellProperty<*>>().removeJunction(
+        neighbor.capability<Double, Cell<*>>().removeJunction(
             junction,
             targetNode,
         )

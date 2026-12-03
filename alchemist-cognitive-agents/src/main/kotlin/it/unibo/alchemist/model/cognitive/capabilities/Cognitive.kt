@@ -7,11 +7,11 @@
  * as described in the file LICENSE in the Alchemist distribution's top directory.
  */
 
-package it.unibo.alchemist.model.cognitive.properties
+package it.unibo.alchemist.model.cognitive.capabilities
 
 import it.unibo.alchemist.model.Molecule
 import it.unibo.alchemist.model.Node
-import it.unibo.alchemist.model.Node.Companion.asProperty
+import it.unibo.alchemist.model.Node.Companion.capability
 import it.unibo.alchemist.model.Position
 import it.unibo.alchemist.model.cognitive.CognitiveModel
 import it.unibo.alchemist.model.cognitive.impact.ImpactModel
@@ -31,14 +31,14 @@ constructor(
     override val node: Node<T>,
     override val danger: Molecule? = null,
 ) : AbstractCapability<T>(node),
-    CognitiveProperty<T>
+    CognitiveCapability<T>
     where P : Position<P>,
           P : Vector<P>,
           A : Transformation<P>,
           F : GeometricShapeFactory<P, A> {
     override val cognitiveModel: CognitiveModel by lazy {
         ImpactModel(
-            node.asProperty<T, HumanProperty<T, P, A>>().compliance,
+            node.capability<T, HumanCapability<T, P, A>>().compliance,
             ::influentialPeople,
         ) {
             when (danger) {

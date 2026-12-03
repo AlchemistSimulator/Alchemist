@@ -16,7 +16,7 @@ import it.unibo.alchemist.model.Condition
 import it.unibo.alchemist.model.SupportedIncarnations
 import it.unibo.alchemist.model.Time
 import it.unibo.alchemist.model.cognitive.CognitiveModel
-import it.unibo.alchemist.model.cognitive.properties.CognitiveProperty
+import it.unibo.alchemist.model.cognitive.capabilities.CognitiveCapability
 import it.unibo.alchemist.model.environments.Continuous2DEnvironment
 import it.unibo.alchemist.model.geometry.Euclidean2DTransformation
 import it.unibo.alchemist.model.nodes.GenericNode
@@ -61,7 +61,7 @@ class CognitiveBehaviorTest {
         CognitiveBehavior<Any, Euclidean2DPosition, Euclidean2DTransformation>(cognitiveNode(model), DiracComb(rate))
 
     private fun cognitiveNode(model: CognitiveModel) = GenericNode(environment).also { node ->
-        node.addProperty(mockk<CognitiveProperty<Any>> { every { cognitiveModel } returns model })
+        node.addCapability(mockk<CognitiveCapability<Any>> { every { cognitiveModel } returns model })
         environment.addNode(node, environment.makePosition(0, 0))
     }
 

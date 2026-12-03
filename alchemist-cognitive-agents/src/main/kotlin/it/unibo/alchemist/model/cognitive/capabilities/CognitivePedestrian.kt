@@ -6,10 +6,10 @@
  * GNU General Public License, with a linking exception,
  * as described in the file LICENSE in the Alchemist distribution's top directory.
  */
-package it.unibo.alchemist.model.cognitive.properties
+package it.unibo.alchemist.model.cognitive.capabilities
 
 import it.unibo.alchemist.model.Node
-import it.unibo.alchemist.model.Node.Companion.asProperty
+import it.unibo.alchemist.model.Node.Companion.capability
 import it.unibo.alchemist.model.geometry.Transformation
 import it.unibo.alchemist.model.geometry.Vector
 import org.apache.commons.math3.random.RandomGenerator
@@ -20,7 +20,7 @@ import org.apache.commons.math3.random.RandomGenerator
 class CognitivePedestrian<T, S, A>(randomGenerator: RandomGenerator, node: Node<T>) :
     HeterogeneousPedestrian<T, S, A>(randomGenerator, node)
     where S : Vector<S>, A : Transformation<S> {
-    private val cognitiveModel by lazy { node.asProperty<T, CognitiveProperty<T>>().cognitiveModel }
+    private val cognitiveModel by lazy { node.capability<T, CognitiveCapability<T>>().cognitiveModel }
 
     override fun speed(): Double = if (cognitiveModel.wantsToEscape()) {
         runningSpeed * minOf(cognitiveModel.escapeIntention(), 1.0)

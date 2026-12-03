@@ -9,12 +9,12 @@
 
 package it.unibo.alchemist.model.cognitive.actions
 
-import it.unibo.alchemist.model.Node.Companion.asProperty
+import it.unibo.alchemist.model.Node.Companion.capability
 import it.unibo.alchemist.model.NodeReaction
 import it.unibo.alchemist.model.cognitive.NavigationStrategy2D
+import it.unibo.alchemist.model.cognitive.capabilities.OrientingCapability
+import it.unibo.alchemist.model.cognitive.capabilities.PedestrianCapability
 import it.unibo.alchemist.model.cognitive.navigation.ReachDestination
-import it.unibo.alchemist.model.cognitive.properties.OrientingProperty
-import it.unibo.alchemist.model.cognitive.properties.PedestrianProperty
 import it.unibo.alchemist.model.environments.Euclidean2DEnvironmentWithGraph
 import it.unibo.alchemist.model.geometry.ConvexPolygon
 import it.unibo.alchemist.model.geometry.Euclidean2DConvexShape
@@ -40,7 +40,7 @@ import org.jgrapht.Graphs
 class CognitiveAgentReachDestination<T, L : Euclidean2DConvexShape, R>(
     environment: Euclidean2DEnvironmentWithGraph<*, T, ConvexPolygon, Euclidean2DPassage>,
     reaction: NodeReaction<T>,
-    pedestrian: PedestrianProperty<T>,
+    pedestrian: PedestrianCapability<T>,
     vararg destinations: Number,
 ) : CognitiveAgentNavigationAction2D<T, L, R>(environment, reaction, pedestrian) {
     /**
@@ -54,7 +54,7 @@ class CognitiveAgentReachDestination<T, L : Euclidean2DConvexShape, R>(
         environment.graph.nodeContaining(destination)?.let { room ->
             val neighborhood = Graphs.neighborListOf(environment.graph, room) + room
             navigatingNode
-                .asProperty<T, OrientingProperty<T, *, *, L, *, R>>()
+                .capability<T, OrientingCapability<T, *, *, L, *, R>>()
                 .cognitiveMap
                 .vertexSet()
                 .any { landmark -> neighborhood.any { it.contains(landmark.centroid) } }

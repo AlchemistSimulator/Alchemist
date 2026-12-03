@@ -12,14 +12,14 @@ Different kinds of pedestrians are obtainable by attaching capabilities
 ({{% api class=Capability %}})
 to nodes (e.g {{%api package=model.nodes class=GenericNode %}}).
 Common properties concern abilities such as perceiving other nodes
-({{% api package=model.cognitive.properties class=PerceptiveProperty %}})
+({{% api package=model.cognitive.capabilities class=PerceptiveCapability %}})
 and occuping space in an environment 
 ({{% api package=model.physics.properties class=OccupiesSpaceProperty %}}).
 
 ## Homogeneous Pedestrian
 
 As shown in the example below, this kind of pedestrian is obtained by attaching the
-{{% api package=model.cognitive.properties class=Pedestrian %}}
+{{% api package=model.cognitive.capabilities class=Pedestrian %}}
 property.
 
 {{< code path="src/test/resources/website-snippets/homogeneous-pedestrian.yml" >}}
@@ -31,21 +31,21 @@ alternatively, if the exact age is specified,
 they are assigned to one of the aforementioned groups automatically.
 The genders available are: *male* and *female*. 
 This informations is included in the 
-{{%api package=model.cognitive.properties class=Human %}}
+{{%api package=model.cognitive.capabilities class=Human %}}
 property and it is used by the 
-{{%api package=model.cognitive.properties class=HeterogeneousPedestrian %}} 
+{{%api package=model.cognitive.capabilities class=HeterogeneousPedestrian %}} 
 property, along with the age.
 
 {{< code path="src/test/resources/website-snippets/heterogeneous-pedestrian.yml" >}}
 
 ## Cognitive Pedestrian
 Cognitive pedestrians are heterogeneous pedestrians with cognitive capabilities given by a
-{{% api package=model.cognitive.properties class=CognitiveProperty %}}.
+{{% api package=model.cognitive.capabilities class=CognitiveCapability %}}.
 They have an emotional state and are able to influence and be influenced by others with the same capabilities.
 As an example, cognitive pedestrians can perceive fear via social contagion 
 (e.g. seeing other people fleeing may cause them flee as well despite they haven't directly seen the danger).
 To express how a cognitive pedestrians move, based on their emotional state, attach the
-{{% api package=model.cognitive.properties class=CognitivePedestrian %}}
+{{% api package=model.cognitive.capabilities class=CognitivePedestrian %}}
 property.
 
 {{< code path="src/test/resources/website-snippets/cognitive-pedestrian.yml" >}}
@@ -64,7 +64,7 @@ Be also aware that orienting pedestrians can only be placed in an
 {{% api package="model.environments" class="EnvironmentWithGraph" %}}
 which is a type of environment providing a navigation graph.
 In order to give a node orienting capabilities enhance a node with an
-{{% api package=model.cognitive.properties class=OrientingProperty %}}.
+{{% api package=model.cognitive.capabilities class=OrientingCapability %}}.
 
 {{< code path="src/test/resources/website-snippets/homogeneous-orienting-pedestrian.yml" >}}
 

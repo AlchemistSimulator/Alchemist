@@ -7,11 +7,11 @@
  * as described in the file LICENSE in the Alchemist distribution's top directory.
  */
 
-package it.unibo.alchemist.model.cognitive.properties
+package it.unibo.alchemist.model.cognitive.capabilities
 
 import it.unibo.alchemist.model.Node
-import it.unibo.alchemist.model.Node.Companion.asProperty
-import it.unibo.alchemist.model.Node.Companion.asPropertyOrNull
+import it.unibo.alchemist.model.Node.Companion.capability
+import it.unibo.alchemist.model.Node.Companion.capabilityOrNull
 import it.unibo.alchemist.model.geometry.Euclidean2DShape
 import it.unibo.alchemist.model.geometry.Euclidean2DShapeFactory
 import it.unibo.alchemist.model.geometry.Euclidean2DTransformation
@@ -39,12 +39,12 @@ class PhysicalPedestrian2D<T>(
     override val node: Node<T>,
 ) : AbstractCapability<T>(node),
     PhysicalPedestrian2D<T> {
-    private val pedestrian by lazy { node.asProperty<T, PedestrianProperty<T>>() }
+    private val pedestrian by lazy { node.capability<T, PedestrianCapability<T>>() }
 
     override var isFallen: Boolean = false
         private set
 
-    private val nodeShape by lazy { node.asProperty<T, AreaProperty<T>>().shape }
+    private val nodeShape by lazy { node.capability<T, AreaProperty<T>>().shape }
 
     private val desiredSpaceTreshold: Double =
         randomGenerator.nextDouble(
@@ -52,7 +52,7 @@ class PhysicalPedestrian2D<T>(
             MAXIMUM_SPACE_THRESHOLD,
         )
 
-    private val cognitiveModel = node.asPropertyOrNull<T, CognitiveProperty<T>>()?.cognitiveModel
+    private val cognitiveModel = node.capabilityOrNull<T, CognitiveCapability<T>>()?.cognitiveModel
 
     override val comfortRay: Double get() {
         return if (cognitiveModel?.wantsToEscape() == true) {
@@ -95,7 +95,7 @@ class PhysicalPedestrian2D<T>(
         pushingForces.fold(Euclidean2DPosition.zero) { acc, f -> acc + f }.magnitude > pedestrian.runningSpeed
 
     override fun repulsionForces(): List<Euclidean2DPosition> = collectForces(::repulse, comfortArea) {
-        !it.asProperty<T, PhysicalPedestrian2D<T>>().isFallen
+        !it.capability<T, PhysicalPedestrian2D<T>>().isFallen
     }
 
     override fun repulse(other: Node<T>): Euclidean2DPosition {
@@ -149,7 +149,7 @@ class PhysicalPedestrian2D<T>(
     }
 
     override fun fallenAgentAvoidanceForces() = collectForces(::avoid, fallenAgentPerceptionArea) {
-        it.asProperty<T, PhysicalPedestrian2D<T>>().isFallen
+        it.capability<T, PhysicalPedestrian2D<T>>().isFallen
     }
 
     override fun onFall(listener: (Node<T>) -> Unit) {

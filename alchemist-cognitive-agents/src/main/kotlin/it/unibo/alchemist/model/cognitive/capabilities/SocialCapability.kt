@@ -7,16 +7,17 @@
  * as described in the file LICENSE in the Alchemist distribution's top directory.
  */
 
-package it.unibo.alchemist.model.cognitive.properties
+package it.unibo.alchemist.model.cognitive.capabilities
 
 import it.unibo.alchemist.model.Capability
+import it.unibo.alchemist.model.cognitive.Group
 
 /**
- * Capability that allows a node to run.
+ * A pedestrian that belongs to a group.
  *
  * @param T the concentration type.
  */
-interface RunningPedestrianProperty<T> : Capability<T> {
-    /** The node's running speed. */
-    val runningSpeed: Double
+interface SocialCapability<T> : Capability<T> {
+    /** The group of the pedestrian. */
+    val group: Group<T>
 }

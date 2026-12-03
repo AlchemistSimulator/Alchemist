@@ -18,9 +18,9 @@ import io.kotest.matchers.shouldNot
 import io.kotest.matchers.shouldNotBe
 import it.unibo.alchemist.model.Environment
 import it.unibo.alchemist.model.Node
-import it.unibo.alchemist.model.Node.Companion.asPropertyOrNull
+import it.unibo.alchemist.model.Node.Companion.capabilityOrNull
 import it.unibo.alchemist.model.Position
-import it.unibo.alchemist.model.cognitive.properties.OrientingProperty
+import it.unibo.alchemist.model.cognitive.capabilities.OrientingCapability
 import it.unibo.alchemist.model.environments.Euclidean2DEnvironmentWithGraph
 import it.unibo.alchemist.model.geometry.Vector
 import it.unibo.alchemist.test.loadYamlSimulation
@@ -35,7 +35,7 @@ class TestOrientingBehavior<T, P> :
     StringSpec({
 
         fun Iterable<Node<T>>.orienting() = filter {
-            it.asPropertyOrNull<T, OrientingProperty<T, P, *, *, *, *>>() !=
+            it.capabilityOrNull<T, OrientingCapability<T, P, *, *, *, *>>() !=
                 null
         }
 

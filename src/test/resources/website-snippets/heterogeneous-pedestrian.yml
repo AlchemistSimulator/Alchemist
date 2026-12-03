@@ -10,7 +10,7 @@ deployments:
       - type: Human
         parameters: ["elderly", "female"]
       - type: HeterogeneousPedestrian
-      - type: Perceptive2D
+      - type: Perceptive2DPedestrian
       - type: CircularArea
   - type: Circle
     parameters: [50, 0, 0, 20]
@@ -18,5 +18,5 @@ deployments:
       - type: Human
         parameters: ["child", "male"]
       - type: HeterogeneousPedestrian
-      - type: Perceptive2D
+      - type: Perceptive2DPedestrian
       - type: CircularArea

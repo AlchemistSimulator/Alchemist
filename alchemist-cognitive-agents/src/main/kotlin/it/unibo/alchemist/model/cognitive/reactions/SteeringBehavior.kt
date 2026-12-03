@@ -11,13 +11,12 @@ package it.unibo.alchemist.model.cognitive.reactions
 
 import it.unibo.alchemist.model.Environment
 import it.unibo.alchemist.model.Node
-import it.unibo.alchemist.model.Node.Companion.asProperty
-import it.unibo.alchemist.model.Time
+import it.unibo.alchemist.model.Node.Companion.capability
 import it.unibo.alchemist.model.TimeDistribution
 import it.unibo.alchemist.model.cognitive.SteeringAction
 import it.unibo.alchemist.model.cognitive.SteeringStrategy
 import it.unibo.alchemist.model.cognitive.actions.CognitiveAgentCombineSteering
-import it.unibo.alchemist.model.cognitive.properties.PedestrianProperty
+import it.unibo.alchemist.model.cognitive.capabilities.PedestrianCapability
 import it.unibo.alchemist.model.positions.Euclidean2DPosition
 import it.unibo.alchemist.model.reactions.AbstractNodeReaction
 
@@ -33,7 +32,7 @@ import it.unibo.alchemist.model.reactions.AbstractNodeReaction
 open class SteeringBehavior<T>(
     private val environment: Environment<T, Euclidean2DPosition>,
     /** The pedestrian property of the owner of this reaction. */
-    protected val pedestrian: PedestrianProperty<T>,
+    protected val pedestrian: PedestrianCapability<T>,
     timeDistribution: TimeDistribution<T>,
     open val steerStrategy: SteeringStrategy<T, Euclidean2DPosition>,
 ) : AbstractNodeReaction<T>(pedestrian.node, timeDistribution) {
@@ -50,5 +49,5 @@ open class SteeringBehavior<T>(
         CognitiveAgentCombineSteering(environment, this, pedestrian, steerActions(), steerStrategy).execute()
     }
 
-    protected val Node<T>.pedestrianProperty get() = asProperty<T, PedestrianProperty<T>>()
+    protected val Node<T>.pedestrianProperty get() = capability<T, PedestrianCapability<T>>()
 }

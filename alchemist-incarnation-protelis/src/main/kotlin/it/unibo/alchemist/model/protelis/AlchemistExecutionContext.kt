@@ -16,7 +16,7 @@ import it.unibo.alchemist.model.Environment
 import it.unibo.alchemist.model.GeoPosition
 import it.unibo.alchemist.model.Molecule
 import it.unibo.alchemist.model.Node
-import it.unibo.alchemist.model.Node.Companion.asProperty
+import it.unibo.alchemist.model.Node.Companion.capability
 import it.unibo.alchemist.model.NodeReaction
 import it.unibo.alchemist.model.Position
 import it.unibo.alchemist.model.Position2D
@@ -117,7 +117,7 @@ class AlchemistExecutionContext<P : Position<P>>(
     ) : this(
         environment,
         localNode,
-        localNode.asProperty(),
+        localNode.capability(),
         reaction,
         random,
         networkManager,

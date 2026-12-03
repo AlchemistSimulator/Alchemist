@@ -7,7 +7,7 @@
  * as described in the file LICENSE in the Alchemist distribution's top directory.
  */
 
-package it.unibo.alchemist.model.cognitive.properties
+package it.unibo.alchemist.model.cognitive.capabilities
 
 import it.unibo.alchemist.model.Molecule
 import it.unibo.alchemist.model.Node
@@ -29,4 +29,4 @@ constructor(
      * The molecule associated with danger in the environment.
      */
     danger: Molecule? = null,
-) : CognitiveProperty<T> by Cognitive(environment, node, danger)
+) : CognitiveCapability<T> by Cognitive(environment, node, danger)

@@ -10,7 +10,7 @@ package it.unibo.alchemist.model.protelis.actions
 
 import it.unibo.alchemist.model.Environment
 import it.unibo.alchemist.model.Molecule
-import it.unibo.alchemist.model.Node.Companion.asProperty
+import it.unibo.alchemist.model.Node.Companion.capability
 import it.unibo.alchemist.model.NodeReaction
 import it.unibo.alchemist.model.Position
 import it.unibo.alchemist.model.actions.AbstractLocalAction
@@ -176,7 +176,7 @@ class RunProtelisProgram<P : Position<P>> private constructor(
     override fun cloneOnNodeReaction(newReaction: NodeReaction<Any>): RunProtelisProgram<P> = RunProtelisProgram(
         randomGenerator,
         environment,
-        newReaction.host.asProperty(),
+        newReaction.host.capability(),
         newReaction,
         originalProgram = originalProgram,
         program = program,

@@ -7,7 +7,7 @@
  * as described in the file LICENSE in the Alchemist distribution's top directory.
  */
 
-package it.unibo.alchemist.model.cognitive.properties
+package it.unibo.alchemist.model.cognitive.capabilities
 
 import it.unibo.alchemist.model.Node
 import it.unibo.alchemist.model.cognitive.Group
@@ -16,16 +16,16 @@ import it.unibo.alchemist.model.cognitive.groups.GenericGroup
 import it.unibo.alchemist.model.properties.AbstractCapability
 
 /**
- * Base implementation of a [SocialProperty].
+ * A pedestrian belonging to a [group], [Alone] by default.
  */
-data class Social<T>
+data class SocialGroupMember<T>
 @JvmOverloads
 constructor(
     override val node: Node<T>,
     override val group: Group<T> = Alone(node),
 ) : AbstractCapability<T>(node),
-    SocialProperty<T> {
-    override fun cloneOnNewNode(node: Node<T>) = Social(node, GenericGroup(listOf(node)))
+    SocialCapability<T> {
+    override fun cloneOnNewNode(node: Node<T>) = SocialGroupMember(node, GenericGroup(listOf(node)))
 
     override fun toString(): String = "${super.toString()}$group"
 }

@@ -7,14 +7,14 @@
  * as described in the file LICENSE in the Alchemist distribution's top directory.
  */
 
-package it.unibo.alchemist.model.cognitive.properties
+package it.unibo.alchemist.model.cognitive.capabilities
 
 import it.unibo.alchemist.model.Node
 import it.unibo.alchemist.model.cognitive.impact.individual.Speed
 import it.unibo.alchemist.model.properties.AbstractCapability
 
 /**
- * Implementation of a basic [RunningPedestrianProperty].
+ * A basic [RunningPedestrianCapability].
  */
 data class RunningPedestrian<T>
 @JvmOverloads
@@ -22,6 +22,6 @@ constructor(
     override val node: Node<T>,
     override val runningSpeed: Double = Speed.default * 3,
 ) : AbstractCapability<T>(node),
-    RunningPedestrianProperty<T> {
+    RunningPedestrianCapability<T> {
     override fun cloneOnNewNode(node: Node<T>) = RunningPedestrian(node, runningSpeed)
 }

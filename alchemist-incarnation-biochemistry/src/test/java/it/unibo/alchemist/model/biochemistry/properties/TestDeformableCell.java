@@ -14,7 +14,7 @@ import it.unibo.alchemist.model.Node;
 import it.unibo.alchemist.model.Time;
 import it.unibo.alchemist.model.TimeDistribution;
 import it.unibo.alchemist.model.biochemistry.BiochemistryIncarnation;
-import it.unibo.alchemist.model.biochemistry.CircularDeformableCellProperty;
+import it.unibo.alchemist.model.biochemistry.CircularDeformableCell;
 import it.unibo.alchemist.model.biochemistry.EnvironmentSupportingDeformableCells;
 import it.unibo.alchemist.model.biochemistry.actions.CellTensionPolarization;
 import it.unibo.alchemist.model.biochemistry.conditions.TensionPresent;
@@ -79,7 +79,7 @@ class TestDeformableCell {
 
     private Node<Double> createDeformableCell(final double maxDiameter, final double rigidity) {
         final Node<Double> node = new GenericNode<>(environment);
-        node.addProperty(
+        node.addCapability(
             new CircularDeformableCell(environment, node, maxDiameter, rigidity)
         );
         return node;
@@ -254,24 +254,24 @@ class TestDeformableCell {
         .findFirst()
         .orElseThrow().execute();
         assertEquals(new Euclidean2DPosition(0, -1), cellNode1
-                .asProperty(CircularDeformableCellProperty.class).getPolarizationVersor());
+                .capability(CircularDeformableCell.class).getPolarizationVersor());
         environment.moveNodeTo(cellNode3, MOVE_TO_POS_TENSPOL1_1);
-        cellNode1.asProperty(CircularDeformableCellProperty.class)
+        cellNode1.capability(CircularDeformableCell.class)
                 .setPolarizationVersor(new Euclidean2DPosition(0, 0));
         cellNode1.getReactions().getCurrent().stream()
         .findFirst()
         .orElseThrow().execute();
         assertEquals(new Euclidean2DPosition(0, -1), cellNode1
-                .asProperty(CircularDeformableCellProperty.class)
+                .capability(CircularDeformableCell.class)
                 .getPolarizationVersor());
         environment.moveNodeTo(cellNode3, MOVE_TO_POS_TENSPOL1_2);
-        cellNode1.asProperty(CircularDeformableCellProperty.class)
+        cellNode1.capability(CircularDeformableCell.class)
                 .setPolarizationVersor(new Euclidean2DPosition(0, 0));
         cellNode1.getReactions().getCurrent().stream()
         .findFirst()
         .orElseThrow().execute();
         assertEquals(new Euclidean2DPosition(0, 0), cellNode1
-                .asProperty(CircularDeformableCellProperty.class)
+                .capability(CircularDeformableCell.class)
                 .getPolarizationVersor());
     }
 
@@ -289,21 +289,21 @@ class TestDeformableCell {
         .findFirst()
         .orElseThrow().execute();
         assertEquals(new Euclidean2DPosition(0, 0), cellNode1
-                .asProperty(CircularDeformableCellProperty.class)
+                .capability(CircularDeformableCell.class)
                 .getPolarizationVersor());
         environment.moveNodeTo(cellNode3, MOVE_TO_POS_TENSPOL2_1);
         cellNode1.getReactions().getCurrent().stream()
         .findFirst()
         .orElseThrow().execute();
         assertEquals(new Euclidean2DPosition(0, 1), cellNode1
-                .asProperty(CircularDeformableCellProperty.class)
+                .capability(CircularDeformableCell.class)
                 .getPolarizationVersor());
         environment.moveNodeTo(cellNode3, MOVE_TO_POS_TENSPOL2_2);
         cellNode1.getReactions().getCurrent().stream()
         .findFirst()
         .orElseThrow().execute();
         assertEquals(new Euclidean2DPosition(0, 1), cellNode1
-                .asProperty(CircularDeformableCellProperty.class)
+                .capability(CircularDeformableCell.class)
                 .getPolarizationVersor());
     }
 
@@ -321,32 +321,32 @@ class TestDeformableCell {
         .findFirst()
         .orElseThrow().execute();
         assertEquals(new Euclidean2DPosition(1, 0), cellNode1
-                .asProperty(CircularDeformableCellProperty.class)
+                .capability(CircularDeformableCell.class)
                 .getPolarizationVersor());
         environment.moveNodeTo(cellNode3, MOVE_TO_POS_TENSPOL3_1);
-        cellNode1.asProperty(CircularDeformableCellProperty.class)
+        cellNode1.capability(CircularDeformableCell.class)
                 .setPolarizationVersor(new Euclidean2DPosition(0, 0));
         cellNode1.getReactions().getCurrent().stream()
         .findFirst()
         .orElseThrow().execute();
         assertEquals(
-                cellNode1.asProperty(CircularDeformableCellProperty.class)
+                cellNode1.capability(CircularDeformableCell.class)
                         .getPolarizationVersor().get(0),
-                cellNode1.asProperty(CircularDeformableCellProperty.class)
+                cellNode1.capability(CircularDeformableCell.class)
                         .getPolarizationVersor().get(0),
                 PRECISION
         );
         environment.moveNodeTo(cellNode3, new Euclidean2DPosition(-1, 1));
         environment.moveNodeTo(cellNode5, MOVE_TO_POS_TENSPOL3_3);
-        cellNode1.asProperty(CircularDeformableCellProperty.class)
+        cellNode1.capability(CircularDeformableCell.class)
                 .setPolarizationVersor(new Euclidean2DPosition(0, 0));
         cellNode1.getReactions().getCurrent().stream()
         .findFirst()
         .orElseThrow().execute();
         assertEquals(
-                cellNode1.asProperty(CircularDeformableCellProperty.class)
+                cellNode1.capability(CircularDeformableCell.class)
                         .getPolarizationVersor().get(0),
-                -cellNode1.asProperty(CircularDeformableCellProperty.class)
+                -cellNode1.capability(CircularDeformableCell.class)
                         .getPolarizationVersor().get(1),
                 PRECISION
         );
@@ -366,7 +366,7 @@ class TestDeformableCell {
         .findFirst()
         .orElseThrow().execute();
         assertEquals(new Euclidean2DPosition(1, 0), cellNode3
-                .asProperty(CircularDeformableCellProperty.class)
+                .capability(CircularDeformableCell.class)
                 .getPolarizationVersor());
     }
 
@@ -384,7 +384,7 @@ class TestDeformableCell {
         .findFirst()
         .orElseThrow().execute();
         assertEquals(new Euclidean2DPosition(1, 0), cellNode3
-                .asProperty(CircularDeformableCellProperty.class)
+                .capability(CircularDeformableCell.class)
                 .getPolarizationVersor());
     }
 
@@ -403,7 +403,7 @@ class TestDeformableCell {
         .orElseThrow().execute();
         assertEquals(
             new Euclidean2DPosition(0, 0),
-            cellNode3.asProperty(CircularDeformableCellProperty.class).getPolarizationVersor()
+            cellNode3.capability(CircularDeformableCell.class).getPolarizationVersor()
         );
     }
 

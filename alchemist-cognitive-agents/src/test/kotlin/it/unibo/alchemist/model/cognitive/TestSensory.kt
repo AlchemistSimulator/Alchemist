@@ -12,9 +12,9 @@ package it.unibo.alchemist.model.cognitive
 import io.kotest.core.spec.style.StringSpec
 import io.kotest.matchers.shouldBe
 import it.unibo.alchemist.model.SupportedIncarnations
-import it.unibo.alchemist.model.cognitive.properties.Pedestrian
-import it.unibo.alchemist.model.cognitive.properties.Perceptive2D
-import it.unibo.alchemist.model.cognitive.properties.Social
+import it.unibo.alchemist.model.cognitive.capabilities.Pedestrian
+import it.unibo.alchemist.model.cognitive.capabilities.Perceptive2DPedestrian
+import it.unibo.alchemist.model.cognitive.capabilities.SocialGroupMember
 import it.unibo.alchemist.model.networks.NoLinks
 import it.unibo.alchemist.model.nodes.GenericNode
 import it.unibo.alchemist.model.physics.FieldOfView2D
@@ -36,10 +36,10 @@ class TestSensory<T> : StringSpec({
         GenericNode(environment).apply {
             listOf(
                 Pedestrian(randomGenerator, this),
-                Social(this),
-                Perceptive2D(environment, this),
+                SocialGroupMember(this),
+                Perceptive2DPedestrian(environment, this),
                 CircularArea(environment, this),
-            ).forEach(this::addProperty)
+            ).forEach(this::addCapability)
         }
 
     "field of view" {

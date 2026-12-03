@@ -11,7 +11,7 @@ package it.unibo.alchemist.model.biochemistry.properties
 
 import it.unibo.alchemist.model.Environment
 import it.unibo.alchemist.model.Node
-import it.unibo.alchemist.model.biochemistry.CellProperty
+import it.unibo.alchemist.model.biochemistry.Cell
 import it.unibo.alchemist.model.biochemistry.molecules.Junction
 import it.unibo.alchemist.model.observables.ObservableMutableMap
 import it.unibo.alchemist.model.positions.Euclidean2DPosition
@@ -21,7 +21,7 @@ import kotlin.math.nextUp
 import org.apache.commons.math3.util.FastMath
 
 /**
- * Base implementation of a [CellProperty].
+ * Base implementation of a [Cell].
  */
 class Cell
 @JvmOverloads
@@ -34,7 +34,7 @@ constructor(
     override val junctions: ObservableMutableMap<Junction, ObservableMutableMap<Node<Double>, Int>> =
         ObservableMutableMap(),
 ) : AbstractCapability<Double>(node),
-    CellProperty<Euclidean2DPosition> {
+    Cell<Euclidean2DPosition> {
     override var polarizationVersor: Euclidean2DPosition = Euclidean2DPosition.zero
 
     override fun addPolarizationVersor(versor: Euclidean2DPosition) {

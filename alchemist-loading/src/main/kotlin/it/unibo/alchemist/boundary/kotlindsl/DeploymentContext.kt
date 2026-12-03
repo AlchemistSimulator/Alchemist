@@ -132,7 +132,7 @@ interface DeploymentContext<T, P : Position<P>> {
      */
     context(node: Node<T>)
     fun capability(capability: Capability<T>) {
-        node.addProperty(capability)
+        node.addCapability(capability)
     }
 
     private companion object {

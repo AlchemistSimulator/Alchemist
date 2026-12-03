@@ -7,10 +7,10 @@
  * as described in the file LICENSE in the Alchemist distribution's top directory.
  */
 
-package it.unibo.alchemist.model.cognitive.properties
+package it.unibo.alchemist.model.cognitive.capabilities
 
 import it.unibo.alchemist.model.Node
-import it.unibo.alchemist.model.Node.Companion.asProperty
+import it.unibo.alchemist.model.Node.Companion.capability
 import it.unibo.alchemist.model.Position
 import it.unibo.alchemist.model.environments.EnvironmentWithGraph
 import it.unibo.alchemist.model.geometry.ConvexShape
@@ -30,7 +30,7 @@ import org.jgrapht.graph.AsWeightedGraph
 import org.jgrapht.graph.DefaultEdge
 
 /**
- * Base implementation of a node's [OrientingProperty].
+ * Base implementation of a node's [OrientingCapability].
  */
 abstract class Orienting<T, P, A, N, L>
 @JvmOverloads
@@ -49,7 +49,7 @@ constructor(
      */
     private val minArea: Double = 10.0,
 ) : AbstractCapability<T>(node),
-    OrientingProperty<T, P, A, L, N, DefaultEdge>
+    OrientingCapability<T, P, A, L, N, DefaultEdge>
     where P : Position<P>,
           P : Vector<P>,
           A : Transformation<P>,
@@ -65,7 +65,7 @@ constructor(
         val rooms =
             environmentGraph
                 .vertexSet()
-                .filter { it.diameter > node.asProperty<T, OccupiesSpaceProperty<T, P, A>>().shape.diameter * minArea }
+                .filter { it.diameter > node.capability<T, OccupiesSpaceProperty<T, P, A>>().shape.diameter * minArea }
                 .shuffled(randomGenerator)
                 .toList()
                 .takeFraction(knowledgeDegree)

@@ -12,10 +12,10 @@ package it.unibo.alchemist.model.cognitive.actions
 import it.unibo.alchemist.model.EnvironmentWithObstacles
 import it.unibo.alchemist.model.Molecule
 import it.unibo.alchemist.model.Node
-import it.unibo.alchemist.model.Node.Companion.asPropertyOrNull
+import it.unibo.alchemist.model.Node.Companion.capabilityOrNull
 import it.unibo.alchemist.model.NodeReaction
-import it.unibo.alchemist.model.cognitive.properties.CognitiveProperty
-import it.unibo.alchemist.model.cognitive.properties.PedestrianProperty
+import it.unibo.alchemist.model.cognitive.capabilities.CognitiveCapability
+import it.unibo.alchemist.model.cognitive.capabilities.PedestrianCapability
 import it.unibo.alchemist.model.environments.Euclidean2DEnvironment
 import it.unibo.alchemist.model.positions.Euclidean2DPosition
 
@@ -38,7 +38,7 @@ class CognitiveAgentAvoidLayer
 constructor(
     environment: Euclidean2DEnvironment<Number>,
     reaction: NodeReaction<Number>,
-    pedestrian: PedestrianProperty<Number>,
+    pedestrian: PedestrianCapability<Number>,
     targetMolecule: Molecule,
     private val viewDepth: Double = Double.POSITIVE_INFINITY,
 ) : AbstractLayerAction(environment, reaction, pedestrian, targetMolecule) {
@@ -90,7 +90,7 @@ constructor(
     } ?: true
 
     private fun <T : Number> Node<T>.wantsToEscape(): Boolean {
-        val cognitiveProperty = asPropertyOrNull<T, CognitiveProperty<T>>()
+        val cognitiveProperty = capabilityOrNull<T, CognitiveCapability<T>>()
         return cognitiveProperty != null &&
             cognitiveProperty.danger == targetMolecule &&
             cognitiveProperty.cognitiveModel.wantsToEscape()

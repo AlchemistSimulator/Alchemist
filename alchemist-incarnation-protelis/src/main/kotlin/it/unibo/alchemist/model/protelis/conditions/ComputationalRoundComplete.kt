@@ -9,7 +9,7 @@
 
 package it.unibo.alchemist.model.protelis.conditions
 
-import it.unibo.alchemist.model.Node.Companion.asPropertyOrNull
+import it.unibo.alchemist.model.Node.Companion.capabilityOrNull
 import it.unibo.alchemist.model.NodeReaction
 import it.unibo.alchemist.model.conditions.AbstractLocalCondition
 import it.unibo.alchemist.model.protelis.actions.RunProtelisProgram
@@ -25,7 +25,7 @@ class ComputationalRoundComplete(reaction: NodeReaction<Any>, val program: RunPr
     }
 
     override fun cloneOnNodeReaction(newReaction: NodeReaction<Any>): ComputationalRoundComplete {
-        val device = checkNotNull(newReaction.host.asPropertyOrNull<Any, ProtelisDevice<*>>()) {
+        val device = checkNotNull(newReaction.host.capabilityOrNull<Any, ProtelisDevice<*>>()) {
             "${this::class.simpleName} cannot get cloned on a node with a missing ${ProtelisDevice::class.simpleName}"
         }
         val programs = device.allProtelisPrograms()

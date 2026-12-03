@@ -24,7 +24,7 @@ It's also possibile to specify an image path for including obstacles in the envi
 ## Adding nodes to the environment
 
 Nodes added to the {{%api package=model.cognitive.environments class=EnvironmentWithDynamics %}} 
-are required to have at least a {{%api package=model.cognitive.properties class=PedestrianProperty %}},
+are required to have at least a {{%api package=model.cognitive.capabilities class=PedestrianCapability %}},
 a {{%api package=model.physics.properties class=PhysicalPedestrian %}} and a 
 {{%api package=model.physics.properties class=OccupiesSpaceProperty %}}.
 

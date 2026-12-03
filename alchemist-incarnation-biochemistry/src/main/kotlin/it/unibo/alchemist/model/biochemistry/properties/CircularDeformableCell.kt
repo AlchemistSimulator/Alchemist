@@ -11,15 +11,15 @@ package it.unibo.alchemist.model.biochemistry.properties
 
 import it.unibo.alchemist.model.Environment
 import it.unibo.alchemist.model.Node
-import it.unibo.alchemist.model.biochemistry.CircularCellProperty
-import it.unibo.alchemist.model.biochemistry.CircularDeformableCellProperty
+import it.unibo.alchemist.model.biochemistry.CircularCell
+import it.unibo.alchemist.model.biochemistry.CircularDeformableCell
 import it.unibo.alchemist.model.biochemistry.molecules.Junction
 import it.unibo.alchemist.model.observables.ObservableMutableMap
 import it.unibo.alchemist.model.positions.Euclidean2DPosition
 import it.unibo.alchemist.model.properties.AbstractCapability
 
 /**
- * Base implementation of a [CircularCellProperty].
+ * Base implementation of a [CircularCell].
  */
 class CircularDeformableCell
 @JvmOverloads
@@ -31,8 +31,8 @@ constructor(
     override val junctions: ObservableMutableMap<Junction, ObservableMutableMap<Node<Double>, Int>> =
         ObservableMutableMap(),
 ) : AbstractCapability<Double>(node),
-    CircularDeformableCellProperty,
-    CircularCellProperty by CircularCell(
+    CircularDeformableCell,
+    CircularCell by CircularCell(
         environment,
         node,
         maximumDiameter * rigidity,

@@ -11,9 +11,9 @@ package it.unibo.alchemist.model.biochemistry.actions
 
 import it.unibo.alchemist.model.Environment
 import it.unibo.alchemist.model.Node
-import it.unibo.alchemist.model.Node.Companion.asPropertyOrNull
+import it.unibo.alchemist.model.Node.Companion.capabilityOrNull
 import it.unibo.alchemist.model.NodeReaction
-import it.unibo.alchemist.model.biochemistry.CellProperty
+import it.unibo.alchemist.model.biochemistry.Cell
 import it.unibo.alchemist.model.biochemistry.molecules.Biomolecule
 import it.unibo.alchemist.model.biochemistry.util.Nodes.getOrZeroConcentration
 import it.unibo.alchemist.model.positions.Euclidean2DPosition
@@ -37,7 +37,7 @@ class ChangeBiomolConcentrationInNeighbor(
 
     override fun execute() {
         val validNeighbors = environment.neighborhoodOf(targetNode).current.neighbors.filter {
-            it.asPropertyOrNull<Double, CellProperty<Euclidean2DPosition>>() != null &&
+            it.capabilityOrNull<Double, Cell<Euclidean2DPosition>>() != null &&
                 (deltaConcentration > 0 || it.getOrZeroConcentration(molecule) >= deltaConcentration)
         }
         if (validNeighbors.isNotEmpty()) {

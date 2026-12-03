@@ -70,8 +70,8 @@ infix fun Node<*>.shouldEqual(other: Node<*>) {
     assertEquals(other.id, id)
     assertEquals(other.currentMoleculeCount, currentMoleculeCount)
     assertEquals(other.contents.current, contents.current)
-    assertEquals(other.properties.size, properties.size)
-    properties.ebeEquals(other.properties) { expected, actual -> actual shouldEqual expected }
+    assertEquals(other.capabilities.size, capabilities.size)
+    capabilities.ebeEquals(other.capabilities) { expected, actual -> actual shouldEqual expected }
     reactions.current.ebeEquals(other.reactions.current) { expected, actual -> actual shouldEqual expected }
 }
 

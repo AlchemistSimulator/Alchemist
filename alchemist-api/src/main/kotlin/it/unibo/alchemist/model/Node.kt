@@ -48,9 +48,9 @@ interface Node<T> :
     val moleculeCount: Observable<Int>
 
     /**
-     * @return a list of the node's properties/capabilities
+     * The capabilities of this node.
      */
-    val properties: List<Capability<T>>
+    val capabilities: List<Capability<T>>
 
     /**
      * This method allows to access all the reaction of the node.
@@ -61,12 +61,12 @@ interface Node<T> :
 
     /**
      * Adds a capability to the node.
-     * Properties are part of the node setup: adding one fails once the node is in an environment,
-     * so properties can be read without being observed.
+     * Capabilities are part of the node setup: adding one fails once the node is in an environment,
+     * so capabilities can be read without being observed.
      *
      * @param capability the capability you want to add to the node
      */
-    fun addProperty(capability: Capability<T>)
+    fun addCapability(capability: Capability<T>)
 
     /**
      * returns a [Capability] of the provided [superType] [C].
@@ -74,7 +74,7 @@ interface Node<T> :
      * @param superType the type of capability to retrieve
      * @return a capability of the provided type [C]
      */
-    fun <C : Capability<T>> asProperty(superType: KClass<C>): C = requireNotNull(asPropertyOrNull(superType)) {
+    fun <C : Capability<T>> capability(superType: KClass<C>): C = requireNotNull(capabilityOrNull(superType)) {
         "A ${superType.simpleName} is required for node ${this.id} but is missing"
     }
 
@@ -84,7 +84,7 @@ interface Node<T> :
      * @param superType the type of capability to retrieve
      * @return a capability of the provided type [C]
      */
-    fun <C : Capability<T>> asProperty(superType: Class<C>): C = asProperty(superType.kotlin)
+    fun <C : Capability<T>> capability(superType: Class<C>): C = capability(superType.kotlin)
 
     /**
      * returns a [Capability] of the provided [superType] [C].
@@ -92,7 +92,7 @@ interface Node<T> :
      * @param superType the type of capability to retrieve
      * @return a capability of the provided type [C]
      */
-    fun <C : Capability<T>> asPropertyOrNull(superType: Class<in C>): C? = asPropertyOrNull(superType.kotlin)
+    fun <C : Capability<T>> capabilityOrNull(superType: Class<in C>): C? = capabilityOrNull(superType.kotlin)
 
     /**
      * returns a [Capability] of the provided [superType] [C].
@@ -101,10 +101,10 @@ interface Node<T> :
      * @return a capability of the provided type [C]
      */
     @Suppress("UNCHECKED_CAST")
-    fun <C : Capability<T>> asPropertyOrNull(superType: KClass<in C>): C? = when {
-        properties.size <= 1 -> properties.firstOrNull()?.takeIfInstance(superType)
+    fun <C : Capability<T>> capabilityOrNull(superType: KClass<in C>): C? = when {
+        capabilities.size <= 1 -> capabilities.firstOrNull()?.takeIfInstance(superType)
         else -> {
-            val validProperties: List<C> = properties.mapNotNull { it.takeIfInstance(superType) }
+            val validProperties: List<C> = capabilities.mapNotNull { it.takeIfInstance(superType) }
             when {
                 validProperties.size <= 1 -> validProperties.firstOrNull()
                 else -> {
@@ -197,7 +197,7 @@ interface Node<T> :
          * @return the property of type [C].
          * @throws IllegalArgumentException if no compatible property is present.
          */
-        inline fun <T, reified C : Capability<T>> Node<T>.asProperty(): C = asProperty(C::class)
+        inline fun <T, reified C : Capability<T>> Node<T>.capability(): C = capability(C::class)
 
         /**
          * Returns the node property of the reified type [C], or null if the node does not have a compatible property.
@@ -205,10 +205,10 @@ interface Node<T> :
          * @receiver the node from which to retrieve the property.
          * @return the property of type [C] if present, or null otherwise.
          */
-        inline fun <T, reified C : Capability<T>> Node<T>.asPropertyOrNull(): C? = when {
-            properties.size <= 1 -> properties.firstOrNull() as? C
+        inline fun <T, reified C : Capability<T>> Node<T>.capabilityOrNull(): C? = when {
+            capabilities.size <= 1 -> capabilities.firstOrNull() as? C
             else -> {
-                val validProperties: List<C> = properties.filterIsInstance<C>()
+                val validProperties: List<C> = capabilities.filterIsInstance<C>()
                 when {
                     validProperties.size <= 1 ->
                         validProperties.firstOrNull()

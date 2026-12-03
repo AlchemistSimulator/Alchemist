@@ -31,8 +31,8 @@ _reactions: &behavior
 _homogeous_pedestrian: &homogeneous_pedestrian
   capabilities:
     - type: Pedestrian
-    - type: Social
-    - type: Perceptive2D
+    - type: SocialGroupMember
+    - type: Perceptive2DPedestrian
     - type: CircularArea
 
 deployments:

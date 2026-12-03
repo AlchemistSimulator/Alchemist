@@ -10,11 +10,11 @@
 package it.unibo.alchemist.model.cognitive.navigation
 
 import it.unibo.alchemist.model.Node
-import it.unibo.alchemist.model.Node.Companion.asProperty
+import it.unibo.alchemist.model.Node.Companion.capability
 import it.unibo.alchemist.model.cognitive.NavigationStrategy
 import it.unibo.alchemist.model.cognitive.NavigationStrategy2D
 import it.unibo.alchemist.model.cognitive.actions.NavigationAction2D
-import it.unibo.alchemist.model.cognitive.properties.OrientingProperty
+import it.unibo.alchemist.model.cognitive.capabilities.OrientingCapability
 import it.unibo.alchemist.model.geometry.ConvexPolygon
 import it.unibo.alchemist.model.geometry.Euclidean2DConvexShape
 import it.unibo.alchemist.model.geometry.navigationgraph.Euclidean2DPassage
@@ -136,16 +136,16 @@ open class Explore<T, L : Euclidean2DConvexShape, R>(
     protected open val ConvexPolygon.area: Double get() = with(asAwtShape().bounds2D) { abs(width * height) }
 
     /**
-     * A rough estimation of the area of a [it.unibo.alchemist.model.cognitive.properties.Pedestrian].
+     * A rough estimation of the area of a [it.unibo.alchemist.model.cognitive.capabilities.Pedestrian].
      */
     protected open val Node<T>.area: Double get() =
-        Math.PI * asProperty<T, AreaProperty<T>>().shape.radius.pow(2)
+        Math.PI * capability<T, AreaProperty<T>>().shape.radius.pow(2)
 
     /**
      * Checks if the pedestrian knows that the area is an impasse (= an area with a single door).
      */
     protected open fun ConvexPolygon.isKnownImpasse(): Boolean =
-        node.asProperty<T, OrientingProperty<T, *, *, *, *, *>>().volatileMemory.contains(this) &&
+        node.capability<T, OrientingCapability<T, *, *, *, *, *>>().volatileMemory.contains(this) &&
             environment.graph
                 .outgoingEdgesOf(this)
                 .distinct()

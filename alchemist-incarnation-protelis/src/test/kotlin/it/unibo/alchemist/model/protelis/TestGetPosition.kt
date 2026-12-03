@@ -13,7 +13,7 @@ import it.unibo.alchemist.boundary.OutputMonitor
 import it.unibo.alchemist.core.Engine
 import it.unibo.alchemist.core.Simulation
 import it.unibo.alchemist.model.Environment
-import it.unibo.alchemist.model.Node.Companion.asProperty
+import it.unibo.alchemist.model.Node.Companion.capability
 import it.unibo.alchemist.model.Reaction
 import it.unibo.alchemist.model.Time
 import it.unibo.alchemist.model.environments.Continuous2DEnvironment
@@ -46,7 +46,7 @@ class TestGetPosition {
         RunProtelisProgram(
             randomGenerator,
             environment,
-            node.asProperty(),
+            node.capability(),
             reaction,
             "self.getCoordinates()",
         )

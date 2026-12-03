@@ -12,9 +12,9 @@ deployments:
     capabilities:
       - type: Pedestrian
       - type: PhysicalPedestrian2D
-      - type: Perceptive2D
+      - type: Perceptive2DPedestrian
       - type: CircularArea
-      - type: Social
+      - type: SocialGroupMember
     programs:
       - time-distribution:
           type: DiracComb

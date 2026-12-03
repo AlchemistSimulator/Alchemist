@@ -7,7 +7,7 @@
  * as described in the file LICENSE in the Alchemist distribution's top directory.
  */
 
-package it.unibo.alchemist.model.cognitive.properties
+package it.unibo.alchemist.model.cognitive.capabilities
 
 import it.unibo.alchemist.model.Capability
 import it.unibo.alchemist.model.Position
@@ -27,7 +27,7 @@ import it.unibo.alchemist.model.geometry.navigationgraph.NavigationGraph
  * @param N the type of navigation-area shapes used to derive landmarks.
  * @param E the type of edges in the navigation graph.
  */
-interface OrientingProperty<T, P, A, L, N, E> :
+interface OrientingCapability<T, P, A, L, N, E> :
     Capability<T>
     where P : Position<P>,
           P : Vector<P>,

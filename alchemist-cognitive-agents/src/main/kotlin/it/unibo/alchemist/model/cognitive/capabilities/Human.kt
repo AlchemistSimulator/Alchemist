@@ -7,7 +7,7 @@
  * as described in the file LICENSE in the Alchemist distribution's top directory.
  */
 
-package it.unibo.alchemist.model.cognitive.properties
+package it.unibo.alchemist.model.cognitive.capabilities
 
 import it.unibo.alchemist.model.Node
 import it.unibo.alchemist.model.cognitive.impact.individual.Age
@@ -32,7 +32,7 @@ constructor(
     override val compliance: Double = Compliance(age, gender).level,
     override val helpAttitude: HelpAttitude = HelpAttitude(age, gender),
 ) : AbstractCapability<T>(node),
-    Human2DProperty<T> {
+    Human2DCapability<T> {
     @JvmOverloads
     constructor(
         randomGenerator: RandomGenerator,

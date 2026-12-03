@@ -12,8 +12,8 @@ package it.unibo.alchemist.model.cognitive
 import it.unibo.alchemist.core.Simulation
 import it.unibo.alchemist.model.Environment
 import it.unibo.alchemist.model.Node
-import it.unibo.alchemist.model.Node.Companion.asPropertyOrNull
-import it.unibo.alchemist.model.cognitive.properties.CognitiveProperty
+import it.unibo.alchemist.model.Node.Companion.capabilityOrNull
+import it.unibo.alchemist.model.cognitive.capabilities.CognitiveCapability
 import it.unibo.alchemist.model.physics.environments.Physics2DEnvironment
 import it.unibo.alchemist.model.positions.Euclidean2DPosition
 import it.unibo.alchemist.test.loadYamlSimulation
@@ -26,12 +26,12 @@ import org.junit.jupiter.api.Test
 
 class TestFeelsTransmission<T> {
     private fun Environment<T, Euclidean2DPosition>.perceivedDanger(): Double = nodes.current
-        .mapNotNull { it.asPropertyOrNull<T, CognitiveProperty<T>>()?.cognitiveModel }
+        .mapNotNull { it.capabilityOrNull<T, CognitiveCapability<T>>()?.cognitiveModel }
         .sumOf { it.dangerBelief() }
 
     private fun Simulation<T, Euclidean2DPosition>.dangerIsLoaded(): Simulation<T, Euclidean2DPosition> = apply {
         environment.nodes.current
-            .mapNotNull { it.asPropertyOrNull<T, CognitiveProperty<T>>()?.danger }
+            .mapNotNull { it.capabilityOrNull<T, CognitiveCapability<T>>()?.danger }
             .forEach { assertNotNull(it, "Danger property should be loaded") }
     }
 
@@ -79,9 +79,9 @@ class TestFeelsTransmission<T> {
                     indirectlyExposed,
                     environment.currentPositionOf(source) - environment.currentPositionOf(indirectlyExposed),
                 )
-                val sourceModel = requireNotNull(source.asPropertyOrNull<T, CognitiveProperty<T>>()).cognitiveModel
+                val sourceModel = requireNotNull(source.capabilityOrNull<T, CognitiveCapability<T>>()).cognitiveModel
                 val indirectCognition = requireNotNull(
-                    indirectlyExposed.asPropertyOrNull<T, CognitiveProperty<T>>(),
+                    indirectlyExposed.capabilityOrNull<T, CognitiveCapability<T>>(),
                 )
                 assertFalse(
                     indirectCognition.cognitiveModel.wantsToEscape(),
@@ -102,7 +102,7 @@ class TestFeelsTransmission<T> {
                     "The indirectly exposed pedestrian should never enter the danger region",
                 )
                 val cognitiveModel = requireNotNull(
-                    indirectlyExposed.asPropertyOrNull<T, CognitiveProperty<T>>()?.cognitiveModel,
+                    indirectlyExposed.capabilityOrNull<T, CognitiveCapability<T>>()?.cognitiveModel,
                 )
                 socialContagionObserved = socialContagionObserved || cognitiveModel.dangerBelief() > 0
                 if (

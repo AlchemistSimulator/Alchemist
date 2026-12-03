@@ -9,10 +9,10 @@
 
 package it.unibo.alchemist.model.cognitive.reactions
 
-import it.unibo.alchemist.model.Node.Companion.asProperty
+import it.unibo.alchemist.model.Node.Companion.capability
 import it.unibo.alchemist.model.TimeDistribution
 import it.unibo.alchemist.model.cognitive.SteeringStrategy
-import it.unibo.alchemist.model.cognitive.properties.PedestrianProperty
+import it.unibo.alchemist.model.cognitive.capabilities.PedestrianCapability
 import it.unibo.alchemist.model.cognitive.steering.Sum
 import it.unibo.alchemist.model.physics.environments.Dynamics2DEnvironment
 import it.unibo.alchemist.model.physics.properties.PhysicalPedestrian2D
@@ -26,12 +26,12 @@ class PhysicalBlendedSteering<T>(
      * The environment in which the node is moving.
      */
     val environment: Dynamics2DEnvironment<T>,
-    pedestrian: PedestrianProperty<T>,
+    pedestrian: PedestrianCapability<T>,
     timeDistribution: TimeDistribution<T>,
 ) : BlendedSteering<T>(environment, pedestrian, timeDistribution) {
     private var previouslyAppliedForce = Euclidean2DPosition.zero
 
-    private val physics = host.asProperty<T, PhysicalPedestrian2D<T>>()
+    private val physics = host.capability<T, PhysicalPedestrian2D<T>>()
 
     override val steerStrategy: SteeringStrategy<T, Euclidean2DPosition> =
         Sum(environment, host, super.steerStrategy)

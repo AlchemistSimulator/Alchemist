@@ -10,10 +10,10 @@
 package it.unibo.alchemist.model.cognitive.actions
 
 import it.unibo.alchemist.model.Node
-import it.unibo.alchemist.model.Node.Companion.asProperty
+import it.unibo.alchemist.model.Node.Companion.capability
 import it.unibo.alchemist.model.NodeReaction
-import it.unibo.alchemist.model.cognitive.properties.PedestrianProperty
-import it.unibo.alchemist.model.cognitive.properties.PerceptiveProperty
+import it.unibo.alchemist.model.cognitive.capabilities.PedestrianCapability
+import it.unibo.alchemist.model.cognitive.capabilities.PerceptiveCapability
 import it.unibo.alchemist.model.geometry.Euclidean2DTransformation
 import it.unibo.alchemist.model.physics.environments.Physics2DEnvironment
 import it.unibo.alchemist.model.positions.Euclidean2DPosition
@@ -29,7 +29,7 @@ import it.unibo.alchemist.model.positions.Euclidean2DPosition
 class CognitiveAgentSeparation<T>(
     override val environment: Physics2DEnvironment<T>,
     reaction: NodeReaction<T>,
-    pedestrian: PedestrianProperty<T>,
+    pedestrian: PedestrianCapability<T>,
 ) : AbstractGroupSteeringAction<T, Euclidean2DPosition, Euclidean2DTransformation>(environment, reaction, pedestrian) {
     override fun cloneOnNodeReaction(newReaction: NodeReaction<T>): CognitiveAgentSeparation<T> =
         CognitiveAgentSeparation(environment, newReaction, newReaction.host.pedestrianProperty)
@@ -37,7 +37,7 @@ class CognitiveAgentSeparation<T>(
     override fun nextPosition(): Euclidean2DPosition = (currentPosition - centroid()).coerceAtMost(maxWalk)
 
     override fun group(): List<Node<T>> = targetNode
-        .asProperty<T, PerceptiveProperty<T>>()
+        .capability<T, PerceptiveCapability<T>>()
         .fieldOfView
         .influentialNodes()
         .plusElement(targetNode)

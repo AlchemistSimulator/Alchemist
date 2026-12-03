@@ -14,10 +14,10 @@ import io.kotest.matchers.collections.shouldBeSortedWith
 import io.kotest.matchers.comparables.shouldBeGreaterThan
 import io.kotest.matchers.comparables.shouldBeLessThan
 import it.unibo.alchemist.model.Node
-import it.unibo.alchemist.model.Node.Companion.asProperty
-import it.unibo.alchemist.model.Node.Companion.asPropertyOrNull
+import it.unibo.alchemist.model.Node.Companion.capability
+import it.unibo.alchemist.model.Node.Companion.capabilityOrNull
 import it.unibo.alchemist.model.Position2D
-import it.unibo.alchemist.model.cognitive.properties.SocialProperty
+import it.unibo.alchemist.model.cognitive.capabilities.SocialCapability
 import it.unibo.alchemist.model.geometry.Vector2D
 import it.unibo.alchemist.test.loadYamlSimulation
 import it.unibo.alchemist.test.startSimulation
@@ -28,7 +28,7 @@ private const val EPSILON = 0.001
 class TestSteeringBehaviors<T, P> :
     StringSpec({
 
-        val filterSocialNode: (Node<T>) -> Boolean = { it.asPropertyOrNull<T, SocialProperty<T>>() != null }
+        val filterSocialNode: (Node<T>) -> Boolean = { it.capabilityOrNull<T, SocialCapability<T>>() != null }
 
         "nodes seeking a target must approach it" {
             val startDistances = mutableMapOf<Node<T>, Double>()
@@ -105,7 +105,7 @@ class TestSteeringBehaviors<T, P> :
                     e.nodes.current
                         .asSequence()
                         .filter(filterSocialNode)
-                        .groupBy { it.asProperty<T, SocialProperty<T>>().group }
+                        .groupBy { it.capability<T, SocialCapability<T>>().group }
                         .values
                         .forEach {
                             for (nodePos in it.map { node -> e.currentPositionOf(node) }) {

@@ -7,12 +7,12 @@
  * as described in the file LICENSE in the Alchemist distribution's top directory.
  */
 
-package it.unibo.alchemist.model.cognitive.properties
+package it.unibo.alchemist.model.cognitive.capabilities
 
 import it.unibo.alchemist.model.Capability
 import it.unibo.alchemist.model.Molecule
-import it.unibo.alchemist.model.Node.Companion.asProperty
-import it.unibo.alchemist.model.Node.Companion.asPropertyOrNull
+import it.unibo.alchemist.model.Node.Companion.capability
+import it.unibo.alchemist.model.Node.Companion.capabilityOrNull
 import it.unibo.alchemist.model.cognitive.CognitiveModel
 
 /**
@@ -20,7 +20,7 @@ import it.unibo.alchemist.model.cognitive.CognitiveModel
  *
  * @param T the concentration type of the environment.
  */
-interface CognitiveProperty<T> : Capability<T> {
+interface CognitiveCapability<T> : Capability<T> {
     /**
      * The molecule used to signal danger in the environment, if any.
      */
@@ -37,9 +37,9 @@ interface CognitiveProperty<T> : Capability<T> {
      * @return a list of [CognitiveModel] instances representing influential people.
      */
     fun influentialPeople(): List<CognitiveModel> = node
-        .asProperty<T, PerceptiveProperty<T>>()
+        .capability<T, PerceptiveCapability<T>>()
         .senses
         .flatMap { it.value.influentialNodes() }
-        .mapNotNull { it.asPropertyOrNull<T, CognitiveProperty<T>>() }
+        .mapNotNull { it.capabilityOrNull<T, CognitiveCapability<T>>() }
         .map { it.cognitiveModel }
 }

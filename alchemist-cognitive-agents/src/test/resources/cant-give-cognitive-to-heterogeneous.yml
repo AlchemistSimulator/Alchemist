@@ -20,7 +20,7 @@ _deployment_hetero: &male-deployment
     - type: Human
       parameters: [ "adult", "male" ]
     - type: HeterogeneousPedestrian
-    - type: Perceptive2D
+    - type: Perceptive2DPedestrian
     - type: CircularArea
   programs: *behavior
 
@@ -31,5 +31,5 @@ deployments:
       - type: Human
         parameters: [ "adult", "female" ]
       - type: HeterogeneousPedestrian
-      - type: Perceptive2D
+      - type: Perceptive2DPedestrian
       - type: CircularArea

@@ -57,7 +57,7 @@ class Continuous2DObstaclesTest {
     }
 
     private fun circleAt(x: Number, y: Number) = GenericNode(environment).also {
-        it.addProperty(CircularArea(environment, it, RADIUS))
+        it.addCapability(CircularArea(environment, it, RADIUS))
         environment.addNode(it, environment.makePosition(x, y))
     }
 

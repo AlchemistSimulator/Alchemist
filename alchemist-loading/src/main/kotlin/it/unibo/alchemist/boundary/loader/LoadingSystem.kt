@@ -211,7 +211,7 @@ internal abstract class LoadingSystem(private val originalContext: Context, priv
             SimulationModel
                 .visitCapabilities<T, P>(context, descriptor)
                 .filter { (filters, _) -> filters.isEmpty() || filters.any { nodePosition in it } }
-                .forEach { (_, property) -> node.addProperty(property) }
+                .forEach { (_, property) -> node.addCapability(property) }
         }
 
         private fun <T, P : Position<P>> loadProgramsOnNode(
@@ -276,12 +276,12 @@ internal abstract class LoadingSystem(private val originalContext: Context, priv
                 contextualizeReactionHost(node)
                 // PROPERTIES
                 loadPropertiesOnNode(node, position, descriptor)
-                node.properties.forEach { contextualize(it) }
+                node.capabilities.forEach { contextualize(it) }
                 // NODE CONTENTS
                 loadContentsOnNode(incarnation, node, position, descriptor)
                 // PROGRAMS
                 loadProgramsOnNode(simulationRNG, incarnation, environment, node, position, descriptor)
-                node.properties.forEach { decontextualize(it) }
+                node.capabilities.forEach { decontextualize(it) }
                 environment.addNode(node, position)
                 logger.debug("Added node {} at {}", node.id, position)
                 decontextualize(node)

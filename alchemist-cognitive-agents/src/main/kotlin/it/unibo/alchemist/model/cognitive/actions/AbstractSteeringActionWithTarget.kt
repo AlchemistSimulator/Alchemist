@@ -13,7 +13,7 @@ import it.unibo.alchemist.model.Environment
 import it.unibo.alchemist.model.NodeReaction
 import it.unibo.alchemist.model.Position
 import it.unibo.alchemist.model.cognitive.SteeringActionWithTarget
-import it.unibo.alchemist.model.cognitive.properties.PedestrianProperty
+import it.unibo.alchemist.model.cognitive.capabilities.PedestrianCapability
 import it.unibo.alchemist.model.geometry.Transformation
 import it.unibo.alchemist.model.geometry.Vector
 import it.unibo.alchemist.model.movestrategies.TargetSelectionStrategy
@@ -32,7 +32,7 @@ import it.unibo.alchemist.model.movestrategies.target.GoTo
 abstract class AbstractSteeringActionWithTarget<T, P, A>(
     environment: Environment<T, P>,
     reaction: NodeReaction<T>,
-    pedestrian: PedestrianProperty<T>,
+    pedestrian: PedestrianCapability<T>,
     private val targetSelectionStrategy: TargetSelectionStrategy<T, P>,
 ) : AbstractSteeringAction<T, P, A>(environment, reaction, pedestrian),
     SteeringActionWithTarget<T, P>
@@ -41,7 +41,7 @@ abstract class AbstractSteeringActionWithTarget<T, P, A>(
     constructor(
         environment: Environment<T, P>,
         reaction: NodeReaction<T>,
-        pedestrian: PedestrianProperty<T>,
+        pedestrian: PedestrianCapability<T>,
         target: P,
     ) : this(
         environment,

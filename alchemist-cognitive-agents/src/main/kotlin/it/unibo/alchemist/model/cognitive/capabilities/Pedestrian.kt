@@ -7,7 +7,7 @@
  * as described in the file LICENSE in the Alchemist distribution's top directory.
  */
 
-package it.unibo.alchemist.model.cognitive.properties
+package it.unibo.alchemist.model.cognitive.capabilities
 
 import it.unibo.alchemist.model.Node
 import it.unibo.alchemist.model.cognitive.impact.individual.Speed
@@ -16,7 +16,7 @@ import it.unibo.alchemist.util.RandomGenerators.nextDouble
 import org.apache.commons.math3.random.RandomGenerator
 
 /**
- * Implementation of a basic [PedestrianProperty].
+ * A basic [PedestrianCapability], whose speed is a random one between walking and running.
  */
 open class Pedestrian<T>
 @JvmOverloads
@@ -29,9 +29,9 @@ constructor(
     override val walkingSpeed: Double = Speed.default,
     override val runningSpeed: Double = Speed.default * 3,
 ) : AbstractCapability<T>(node),
-    PedestrianProperty<T>,
-    WalkingPedestrianProperty<T> by WalkingPedestrian(node, walkingSpeed),
-    RunningPedestrianProperty<T> by RunningPedestrian(node, runningSpeed) {
+    PedestrianCapability<T>,
+    WalkingPedestrianCapability<T> by WalkingPedestrian(node, walkingSpeed),
+    RunningPedestrianCapability<T> by RunningPedestrian(node, runningSpeed) {
     override fun speed(): Double = randomGenerator.nextDouble(walkingSpeed, runningSpeed)
 
     override fun cloneOnNewNode(node: Node<T>) = Pedestrian(randomGenerator, node, walkingSpeed, runningSpeed)

@@ -10,7 +10,7 @@
 package it.unibo.alchemist.model.physics.environments
 
 import it.unibo.alchemist.model.Node
-import it.unibo.alchemist.model.Node.Companion.asProperty
+import it.unibo.alchemist.model.Node.Companion.capability
 import it.unibo.alchemist.model.SupportedIncarnations
 import it.unibo.alchemist.model.networks.NoLinks
 import it.unibo.alchemist.model.nodes.GenericNode
@@ -33,10 +33,10 @@ class TestEuclideanPhysics2DEnvironment {
 
     private fun createCircleNode(environment: Physics2DEnvironment<Any>, radius: Double) =
         GenericNode(environment).apply {
-            addProperty(CircularArea(environment, this, radius))
+            addCapability(CircularArea(environment, this, radius))
         }
 
-    private fun getNodeRadius(node: Node<Any>): Double = node.asProperty<Any, AreaProperty<Any>>().shape.radius
+    private fun getNodeRadius(node: Node<Any>): Double = node.capability<Any, AreaProperty<Any>>().shape.radius
 
     @BeforeEach
     fun setUp() {

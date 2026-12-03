@@ -7,16 +7,16 @@
  * as described in the file LICENSE in the Alchemist distribution's top directory.
  */
 
-package it.unibo.alchemist.model.cognitive.properties
+package it.unibo.alchemist.model.cognitive.capabilities
 
 import it.unibo.alchemist.model.Capability
 
 /**
- * Capability that enables a node to walk.
+ * A node that can walk.
  *
  * @param T the concentration type.
  */
-interface WalkingPedestrianProperty<T> : Capability<T> {
-    /** The node's walking speed. */
+interface WalkingPedestrianCapability<T> : Capability<T> {
+    /** The walking speed. */
     val walkingSpeed: Double
 }

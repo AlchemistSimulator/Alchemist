@@ -12,7 +12,7 @@ package it.unibo.alchemist.model.cognitive.actions
 import it.unibo.alchemist.model.Environment
 import it.unibo.alchemist.model.NodeReaction
 import it.unibo.alchemist.model.Position
-import it.unibo.alchemist.model.cognitive.properties.PedestrianProperty
+import it.unibo.alchemist.model.cognitive.capabilities.PedestrianCapability
 import it.unibo.alchemist.model.geometry.Transformation
 import it.unibo.alchemist.model.geometry.Vector
 
@@ -27,7 +27,7 @@ import it.unibo.alchemist.model.geometry.Vector
 open class CognitiveAgentFlee<T, P, A>(
     environment: Environment<T, P>,
     reaction: NodeReaction<T>,
-    pedestrian: PedestrianProperty<T>,
+    pedestrian: PedestrianCapability<T>,
     vararg coords: Double,
 ) : AbstractSteeringAction<T, P, A>(environment, reaction, pedestrian)
     where P : Position<P>, P : Vector<P>,

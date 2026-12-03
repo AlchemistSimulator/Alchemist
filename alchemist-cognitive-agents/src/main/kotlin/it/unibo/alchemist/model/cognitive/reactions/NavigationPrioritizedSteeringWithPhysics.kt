@@ -11,7 +11,7 @@ package it.unibo.alchemist.model.cognitive.reactions
 
 import it.unibo.alchemist.model.TimeDistribution
 import it.unibo.alchemist.model.cognitive.SteeringStrategy
-import it.unibo.alchemist.model.cognitive.properties.PedestrianProperty
+import it.unibo.alchemist.model.cognitive.capabilities.PedestrianCapability
 import it.unibo.alchemist.model.cognitive.steering.SinglePrevalent
 import it.unibo.alchemist.model.cognitive.steering.Sum
 import it.unibo.alchemist.model.geometry.ConvexPolygon
@@ -26,7 +26,7 @@ class NavigationPrioritizedSteeringWithPhysics<T, N : ConvexPolygon>
 @JvmOverloads
 constructor(
     environment: EuclideanPhysics2DEnvironmentWithGraph<*, T, N, *>,
-    pedestrian: PedestrianProperty<T>,
+    pedestrian: PedestrianCapability<T>,
     timeDistribution: TimeDistribution<T>,
     /**
      * Tolerance angle in degrees (see [SinglePrevalent]).

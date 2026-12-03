@@ -16,15 +16,15 @@ deployments:
     parameters: [10, 0, 0, 20]
     capabilities:
       - type: Pedestrian
-      - type: Perceptive2D
+      - type: Perceptive2DPedestrian
       - type: CircularArea
-      - type: Social
+      - type: SocialGroupMember
         parameters: [*group1]
   - type: Circle
     parameters: [15, 0, 0, 20]
     capabilities:
       - type: Pedestrian
-      - type: Perceptive2D
+      - type: Perceptive2DPedestrian
       - type: CircularArea
-      - type: Social
+      - type: SocialGroupMember
         parameters: [*group2]

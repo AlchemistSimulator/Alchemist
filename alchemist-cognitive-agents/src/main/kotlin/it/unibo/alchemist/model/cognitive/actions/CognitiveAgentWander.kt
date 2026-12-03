@@ -12,7 +12,7 @@ package it.unibo.alchemist.model.cognitive.actions
 import it.unibo.alchemist.model.Environment
 import it.unibo.alchemist.model.NodeReaction
 import it.unibo.alchemist.model.Position2D
-import it.unibo.alchemist.model.cognitive.properties.PedestrianProperty
+import it.unibo.alchemist.model.cognitive.capabilities.PedestrianCapability
 import it.unibo.alchemist.model.geometry.Euclidean2DTransformation
 import it.unibo.alchemist.model.geometry.Vector2D
 import it.unibo.alchemist.model.movestrategies.TargetSelectionStrategy
@@ -41,7 +41,7 @@ import org.apache.commons.math3.random.RandomGenerator
 open class CognitiveAgentWander<T>(
     override val environment: Physics2DEnvironment<T>,
     reaction: NodeReaction<T>,
-    pedestrian: PedestrianProperty<T>,
+    pedestrian: PedestrianCapability<T>,
     protected val randomGenerator: RandomGenerator,
     protected val offset: Double,
     protected val radius: Double,

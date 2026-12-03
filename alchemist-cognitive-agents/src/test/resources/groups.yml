@@ -21,7 +21,7 @@ _homogeneous_properties: &homogeneous_properties
   pedestrian:
     type: Pedestrian
   perceptive:
-    type: Perceptive2D
+    type: Perceptive2DPedestrian
   solid:
     type: CircularArea
 
@@ -31,12 +31,12 @@ deployments:
     capabilities:
       <<: *homogeneous_properties
       social:
-        type: Social
+        type: SocialGroupMember
         parameters: [*group1]
   - type: Circle
     parameters: [5, 10, 10, 10]
     capabilities:
       <<: *homogeneous_properties
       social:
-        type: Social
+        type: SocialGroupMember
         parameters: [*group2]

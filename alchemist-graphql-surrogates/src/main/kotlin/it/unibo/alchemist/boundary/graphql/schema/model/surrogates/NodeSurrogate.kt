@@ -34,7 +34,7 @@ data class NodeSurrogate<T>(@param:GraphQLIgnore override val origin: Node<T>, v
      * @return the list of properties/capabilities of this node as a string.
      */
     @GraphQLDescription("The list of properties/capabilities of this node as a string")
-    fun properties() = origin.properties.map { it.toString() }
+    fun properties() = origin.capabilities.map { it.toString() }
 
     /**
      * Returns all reactions of the node.

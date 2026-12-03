@@ -25,7 +25,7 @@ deployments:
         parameters: [ "adult", "male" ]
       - type: CognitivePedestrian
       - type: Cognitive2D
-      - type: Perceptive2D
+      - type: Perceptive2DPedestrian
       - type: CircularArea
     programs: *behavior
   - type: Circle
@@ -35,6 +35,6 @@ deployments:
         parameters: [ "adult", "female" ]
       - type: CognitivePedestrian
       - type: Cognitive2D
-      - type: Perceptive2D
+      - type: Perceptive2DPedestrian
       - type: CircularArea
     programs: *behavior

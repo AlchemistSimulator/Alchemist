@@ -7,24 +7,24 @@
  * as described in the file LICENSE in the Alchemist distribution's top directory.
  */
 
-package it.unibo.alchemist.model.cognitive.properties
+package it.unibo.alchemist.model.cognitive.capabilities
 
 import it.unibo.alchemist.model.Node
-import it.unibo.alchemist.model.Node.Companion.asProperty
+import it.unibo.alchemist.model.Node.Companion.capability
 import it.unibo.alchemist.model.geometry.Transformation
 import it.unibo.alchemist.model.geometry.Vector
 import org.apache.commons.math3.random.RandomGenerator
 
 /**
  * A heterogeneous pedestrian's movement capability.
- * Note: to use this capability the node must already have a [HumanProperty].
+ * Note: to use this capability the node must already have a [HumanCapability].
  */
 open class HeterogeneousPedestrian<T, S, A>(randomGenerator: RandomGenerator, node: Node<T>) :
     Pedestrian<T>(
         randomGenerator,
         node,
     ) where S : Vector<S>, A : Transformation<S> {
-    private val human by lazy { node.asProperty<T, HumanProperty<T, S, A>>() }
+    private val human by lazy { node.capability<T, HumanCapability<T, S, A>>() }
 
     override val walkingSpeed: Double get() = human.speed.walking
 

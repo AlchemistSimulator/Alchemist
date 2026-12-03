@@ -26,6 +26,6 @@ deployments:
       - type: Orienting2D
         parameters: [0.4]
       - type: Pedestrian
-      - type: Social
+      - type: SocialGroupMember
     programs:
       - *behavior

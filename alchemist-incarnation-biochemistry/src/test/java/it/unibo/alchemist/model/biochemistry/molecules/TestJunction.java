@@ -13,7 +13,7 @@ import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import it.unibo.alchemist.model.Environment;
 import it.unibo.alchemist.model.Node;
 import it.unibo.alchemist.model.biochemistry.BiochemistryIncarnation;
-import it.unibo.alchemist.model.biochemistry.CellProperty;
+import it.unibo.alchemist.model.biochemistry.Cell;
 import it.unibo.alchemist.model.biochemistry.environments.BioRect2DEnvironment;
 import it.unibo.alchemist.model.positions.Euclidean2DPosition;
 import org.apache.commons.math3.random.MersenneTwister;
@@ -35,8 +35,8 @@ class TestJunction {
     private Node<Double> node3;
 
     @SuppressWarnings("unchecked")
-    private CellProperty<Euclidean2DPosition> getCell(final Node<Double> node) {
-        return node.asProperty(CellProperty.class);
+    private Cell<Euclidean2DPosition> getCell(final Node<Double> node) {
+        return node.capability(Cell.class);
     }
 
     /**
@@ -81,7 +81,7 @@ class TestJunction {
 
         assertEquals(2, getCell(node1).getJunctionsCount());
         assertEquals(0, getCell(node2).getJunctionsCount());
-        final CellProperty<Euclidean2DPosition> b = getCell(node3);
+        final Cell<Euclidean2DPosition> b = getCell(node3);
         assertEquals(0, b.getJunctionsCount());
         //CHECKSTYLE:OFF MagicNumber
         final int totJ = 123;

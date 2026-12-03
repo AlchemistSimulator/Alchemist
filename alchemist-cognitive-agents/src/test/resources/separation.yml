@@ -21,8 +21,8 @@ deployments:
     parameters: [30, 0, 0, 20]
     capabilities:
       - type: Pedestrian
-      - type: Social
-      - type: Perceptive2D
+      - type: SocialGroupMember
+      - type: Perceptive2DPedestrian
       - type: CircularArea
     programs:
       - *behavior

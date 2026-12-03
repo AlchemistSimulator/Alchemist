@@ -33,7 +33,7 @@ _pedestrian: &pedestrian
     - type: CognitivePedestrian
     - type: Cognitive2D
       parameters: [ *danger ]
-    - type: Perceptive2D
+    - type: Perceptive2DPedestrian
     - type: CircularArea
 
 deployments:

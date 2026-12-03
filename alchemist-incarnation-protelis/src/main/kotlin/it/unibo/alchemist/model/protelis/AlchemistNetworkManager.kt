@@ -10,8 +10,8 @@ package it.unibo.alchemist.model.protelis
 
 import com.google.common.collect.ImmutableMap
 import it.unibo.alchemist.model.Environment
-import it.unibo.alchemist.model.Node.Companion.asProperty
-import it.unibo.alchemist.model.Node.Companion.asPropertyOrNull
+import it.unibo.alchemist.model.Node.Companion.capability
+import it.unibo.alchemist.model.Node.Companion.capabilityOrNull
 import it.unibo.alchemist.model.NodeReaction
 import it.unibo.alchemist.model.protelis.actions.RunProtelisProgram
 import it.unibo.alchemist.model.protelis.properties.ProtelisDevice
@@ -36,7 +36,7 @@ class AlchemistNetworkManager @JvmOverloads constructor(
     /**
      * The [ProtelisDevice] required to run Protelis.
      */
-    val device: ProtelisDevice<*> = event.host.asProperty(),
+    val device: ProtelisDevice<*> = event.host.capability(),
     /**
      * The action this network manager is associated with.
      */
@@ -58,7 +58,7 @@ class AlchemistNetworkManager @JvmOverloads constructor(
     private var timeAtLastValidityCheck = Double.NEGATIVE_INFINITY
     private val neighborDevices: Set<ProtelisDevice<*>>
         get() = environment.neighborhoodOf(device.node).current.neighbors
-            .mapNotNull { it.asPropertyOrNull<Any, ProtelisDevice<*>>() }
+            .mapNotNull { it.capabilityOrNull<Any, ProtelisDevice<*>>() }
             .toSet()
 
     init {

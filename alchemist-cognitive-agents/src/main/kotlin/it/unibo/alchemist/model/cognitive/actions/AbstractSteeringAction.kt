@@ -12,13 +12,13 @@ package it.unibo.alchemist.model.cognitive.actions
 import it.unibo.alchemist.model.Action
 import it.unibo.alchemist.model.Environment
 import it.unibo.alchemist.model.Node
-import it.unibo.alchemist.model.Node.Companion.asProperty
+import it.unibo.alchemist.model.Node.Companion.capability
 import it.unibo.alchemist.model.NodeReaction
 import it.unibo.alchemist.model.Position
 import it.unibo.alchemist.model.TimeDistributedReaction
 import it.unibo.alchemist.model.actions.AbstractMoveNode
 import it.unibo.alchemist.model.cognitive.SteeringAction
-import it.unibo.alchemist.model.cognitive.properties.PedestrianProperty
+import it.unibo.alchemist.model.cognitive.capabilities.PedestrianCapability
 import it.unibo.alchemist.model.geometry.Transformation
 import it.unibo.alchemist.model.geometry.Vector
 
@@ -34,7 +34,7 @@ abstract class AbstractSteeringAction<T, P, A>(
     /**
      * The pedestrian property of the owner of this action.
      */
-    protected val pedestrian: PedestrianProperty<T>,
+    protected val pedestrian: PedestrianCapability<T>,
 ) : AbstractMoveNode<T, P>(environment, reaction),
     SteeringAction<T, P>
     where P : Position<P>,
@@ -51,7 +51,7 @@ abstract class AbstractSteeringAction<T, P, A>(
     /**
      * Get the pedestrian property. This can be useful when cloning actions this actions.
      */
-    protected val Node<T>.pedestrianProperty get() = this.asProperty<T, PedestrianProperty<T>>()
+    protected val Node<T>.pedestrianProperty get() = this.capability<T, PedestrianCapability<T>>()
 
     private val timeDistributedReaction: TimeDistributedReaction<*> =
         requireNotNull(reaction as? TimeDistributedReaction<*>) {

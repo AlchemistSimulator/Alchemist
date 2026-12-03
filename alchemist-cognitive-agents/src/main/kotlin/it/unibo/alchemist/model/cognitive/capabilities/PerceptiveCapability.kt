@@ -7,22 +7,20 @@
  * as described in the file LICENSE in the Alchemist distribution's top directory.
  */
 
-package it.unibo.alchemist.model.cognitive.properties
+package it.unibo.alchemist.model.cognitive.capabilities
 
 import it.unibo.alchemist.model.Capability
 import it.unibo.alchemist.model.physics.InfluenceSphere
 
 /**
- * The pedestrian's capability to perceive and influence other pedestrians.
+ * A pedestrian that perceives, and is perceived by, other pedestrians.
  *
  * @param T the concentration type.
  */
-interface PerceptiveProperty<T> : Capability<T> {
-    /** The agent's primary field of view. */
+interface PerceptiveCapability<T> : Capability<T> {
+    /** The main field of view. */
     val fieldOfView: InfluenceSphere<T>
 
-    /**
-     * The set of influence spheres associated with this pedestrian. By default only [fieldOfView] is present.
-     */
+    /** The senses of the pedestrian, by name: by default, only [fieldOfView], as "view". */
     val senses: Map<String, InfluenceSphere<T>> get() = mapOf("view" to fieldOfView)
 }

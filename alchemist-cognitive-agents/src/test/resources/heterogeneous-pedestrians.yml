@@ -14,15 +14,15 @@ deployments:
       - type: Human
         parameters: ["elderly", "female"]
       - type: HeterogeneousPedestrian
-      - type: Perceptive2D
+      - type: Perceptive2DPedestrian
       - type: CircularArea
-      - type: Social
+      - type: SocialGroupMember
   - type: Circle
     parameters: [50, 0, 0, 20]
     capabilities:
       - type: Human
         parameters: ["child", "male"]
       - type: HeterogeneousPedestrian
-      - type: Perceptive2D
+      - type: Perceptive2DPedestrian
       - type: CircularArea
-      - type: Social
+      - type: SocialGroupMember

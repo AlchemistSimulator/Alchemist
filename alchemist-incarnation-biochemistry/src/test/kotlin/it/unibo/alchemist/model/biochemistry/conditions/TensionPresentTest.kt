@@ -30,7 +30,7 @@ class TensionPresentTest {
         .apply { networkModel = connectWithinDistance(1.0) }
 
     private fun deformableCell(maximumDiameter: Double, rigidity: Double): Node<Double> = GenericNode(environment)
-        .also { node -> node.addProperty(CircularDeformableCell(environment, node, maximumDiameter, rigidity)) }
+        .also { node -> node.addCapability(CircularDeformableCell(environment, node, maximumDiameter, rigidity)) }
 
     private fun deformableCellAt(x: Double, maximumDiameter: Double, rigidity: Double): Node<Double> =
         deformableCell(maximumDiameter, rigidity).also {

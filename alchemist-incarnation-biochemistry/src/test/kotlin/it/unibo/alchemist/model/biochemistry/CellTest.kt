@@ -9,7 +9,7 @@
 
 package it.unibo.alchemist.model.biochemistry
 
-import it.unibo.alchemist.model.Node.Companion.asProperty
+import it.unibo.alchemist.model.Node.Companion.capability
 import it.unibo.alchemist.model.biochemistry.environments.BioRect2DEnvironment
 import it.unibo.alchemist.model.biochemistry.molecules.Biomolecule
 import it.unibo.alchemist.model.biochemistry.molecules.Junction
@@ -18,11 +18,11 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import org.apache.commons.math3.random.MersenneTwister
 
-class CellPropertyTest {
+class CellTest {
     private val randomGenerator = MersenneTwister(0)
     private val incarnation = BiochemistryIncarnation()
     private val environment = BioRect2DEnvironment(incarnation)
-    private val cell = incarnation.createNode(randomGenerator, environment, null).asProperty<Double, CellProperty<*>>()
+    private val cell = incarnation.createNode(randomGenerator, environment, null).capability<Double, Cell<*>>()
     private val neighbors = List(2) { incarnation.createNode(randomGenerator, environment, null) }
     private val junction = Junction("A-B", emptyMap(), emptyMap())
 

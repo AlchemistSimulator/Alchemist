@@ -7,10 +7,10 @@
  * as described in the file LICENSE in the Alchemist distribution's top directory.
  */
 
-package it.unibo.alchemist.model.cognitive.properties
+package it.unibo.alchemist.model.cognitive.capabilities
 
 import it.unibo.alchemist.model.Node
-import it.unibo.alchemist.model.Node.Companion.asProperty
+import it.unibo.alchemist.model.Node.Companion.capability
 import it.unibo.alchemist.model.environments.Euclidean2DEnvironmentWithGraph
 import it.unibo.alchemist.model.geometry.ConvexPolygon
 import it.unibo.alchemist.model.geometry.Ellipse
@@ -24,7 +24,7 @@ import org.apache.commons.math3.random.RandomGenerator
 import org.jgrapht.graph.DefaultEdge
 
 /**
- * Basic implementation of a node's [OrientingProperty] in a 2D space.
+ * Basic implementation of a node's [OrientingCapability] in a 2D space.
  */
 class Orienting2D<T, N : ConvexPolygon>
 @JvmOverloads
@@ -57,7 +57,7 @@ constructor(
     }
 
     private fun randomEllipseSide(): Double = randomGenerator.nextDouble(minSide, maxSide) *
-        node.asProperty<T, AreaProperty<T>>().shape.diameter
+        node.capability<T, AreaProperty<T>>().shape.diameter
 
     override fun cloneOnNewNode(node: Node<T>) = Orienting2D(
         environment,

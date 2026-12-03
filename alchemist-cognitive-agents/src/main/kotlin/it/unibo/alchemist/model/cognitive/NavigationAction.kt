@@ -10,9 +10,9 @@
 package it.unibo.alchemist.model.cognitive
 
 import it.unibo.alchemist.model.Node
-import it.unibo.alchemist.model.Node.Companion.asProperty
+import it.unibo.alchemist.model.Node.Companion.capability
 import it.unibo.alchemist.model.Position
-import it.unibo.alchemist.model.cognitive.properties.OrientingProperty
+import it.unibo.alchemist.model.cognitive.capabilities.OrientingCapability
 import it.unibo.alchemist.model.environments.EnvironmentWithGraph
 import it.unibo.alchemist.model.geometry.ConvexShape
 import it.unibo.alchemist.model.geometry.Transformation
@@ -41,7 +41,7 @@ interface NavigationAction<T, P, A, L, R, N, E> :
     val navigatingNode: Node<T>
 
     /** The [navigatingNode]'s orienting property. */
-    val orientingProperty get() = navigatingNode.asProperty<T, OrientingProperty<T, P, A, L, N, E>>()
+    val orientingProperty get() = navigatingNode.capability<T, OrientingCapability<T, P, A, L, N, E>>()
 
     /** The environment the [navigatingNode] is in. */
     val environment: EnvironmentWithGraph<*, T, P, A, N, E>

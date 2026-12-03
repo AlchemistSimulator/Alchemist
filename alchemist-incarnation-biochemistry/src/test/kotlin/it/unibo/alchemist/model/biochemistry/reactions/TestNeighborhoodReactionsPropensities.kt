@@ -10,9 +10,9 @@ package it.unibo.alchemist.model.biochemistry.reactions
 
 import it.unibo.alchemist.model.Environment
 import it.unibo.alchemist.model.Node
-import it.unibo.alchemist.model.Node.Companion.asProperty
+import it.unibo.alchemist.model.Node.Companion.capability
 import it.unibo.alchemist.model.biochemistry.BiochemistryIncarnation
-import it.unibo.alchemist.model.biochemistry.CellProperty
+import it.unibo.alchemist.model.biochemistry.Cell
 import it.unibo.alchemist.model.biochemistry.conditions.AbstractNeighborCondition
 import it.unibo.alchemist.model.biochemistry.conditions.BiomolPresentInNeighbor
 import it.unibo.alchemist.model.biochemistry.conditions.JunctionPresentInCell
@@ -80,7 +80,7 @@ class TestNeighborhoodReactionsPropensities {
         for (i in 0..9) {
             repeat(i + 1) {
                 centralNode
-                    .asProperty<Double, CellProperty<Euclidean2DPosition>>()
+                    .capability<Double, Cell<Euclidean2DPosition>>()
                     .addJunction(JUNCTION, neighbors[i])
             }
         }
@@ -146,7 +146,7 @@ private val Node<Double>.junctionPresentPropensity: Double
         checkCellNodeAndGetPropensity {
             (
                 centralNode
-                    .asProperty<Double, CellProperty<Euclidean2DPosition>>()
+                    .capability<Double, Cell<Euclidean2DPosition>>()
                     .junctions
                     .current[JUNCTION]
                     ?.current
@@ -162,7 +162,7 @@ private val Node<Double>.biomoleculeInNeighborPropensity: Double
         }
 
 private fun Node<Double>.checkCellNodeAndGetPropensity(propensityFunction: (Node<Double>) -> Double) =
-    if (this.asPropertyOrNull(CellProperty::class) != null) {
+    if (this.capabilityOrNull(Cell::class) != null) {
         propensityFunction(this)
     } else {
         0.0

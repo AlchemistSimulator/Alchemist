@@ -9,9 +9,9 @@
 
 package it.unibo.alchemist.model.cognitive.navigation
 
-import it.unibo.alchemist.model.Node.Companion.asProperty
+import it.unibo.alchemist.model.Node.Companion.capability
 import it.unibo.alchemist.model.cognitive.actions.NavigationAction2D
-import it.unibo.alchemist.model.cognitive.properties.OrientingProperty
+import it.unibo.alchemist.model.cognitive.capabilities.OrientingCapability
 import it.unibo.alchemist.model.geometry.ConvexPolygon
 import it.unibo.alchemist.model.geometry.Euclidean2DConvexShape
 import it.unibo.alchemist.model.geometry.navigationgraph.Euclidean2DPassage
@@ -52,7 +52,7 @@ open class DynamicallyPursue<T, L : Euclidean2DConvexShape, R>(
              * forget known impasses as well (an impasse is known when volatileMemory[area] != null). Setting
              * volatileMemory[anyArea] to zero allows remembering known impasses while resetting visit penalties.
              */
-            node.asProperty<T, OrientingProperty<T, *, *, *, *, *>>().volatileMemory.replaceAll { _, _ -> 0 }
+            node.capability<T, OrientingCapability<T, *, *, *, *, *>>().volatileMemory.replaceAll { _, _ -> 0 }
         }
     }
 }

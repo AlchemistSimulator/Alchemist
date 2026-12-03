@@ -10,10 +10,10 @@
 package it.unibo.alchemist.model.biochemistry.environments
 
 import it.unibo.alchemist.model.Node
-import it.unibo.alchemist.model.Node.Companion.asProperty
-import it.unibo.alchemist.model.Node.Companion.asPropertyOrNull
+import it.unibo.alchemist.model.Node.Companion.capability
+import it.unibo.alchemist.model.Node.Companion.capabilityOrNull
 import it.unibo.alchemist.model.biochemistry.BiochemistryIncarnation
-import it.unibo.alchemist.model.biochemistry.CellProperty
+import it.unibo.alchemist.model.biochemistry.Cell
 import it.unibo.alchemist.model.physics.environments.AbstractLimitedContinuous2D
 import it.unibo.alchemist.model.positions.Euclidean2DPosition
 import org.slf4j.LoggerFactory
@@ -70,7 +70,7 @@ open class BioRect2DEnvironment(
      * Only cells move. After a cell moves, its junctions with nodes that are no longer neighbors are removed.
      */
     override fun moveNodeTo(node: Node<Double>, position: Euclidean2DPosition) {
-        val cell = node.asPropertyOrNull<Double, CellProperty<*>>() ?: return
+        val cell = node.capabilityOrNull<Double, Cell<*>>() ?: return
         super.moveNodeTo(node, position)
         val neighborhood = neighborhoodOf(node).current
         // Iterate over copies, since removing junctions changes the junction maps.
@@ -80,7 +80,7 @@ open class BioRect2DEnvironment(
                 .forEach { (linkedNode, count) ->
                     repeat(count) {
                         cell.removeJunction(junction, linkedNode)
-                        linkedNode.asProperty<Double, CellProperty<*>>().removeJunction(junction.reverse(), node)
+                        linkedNode.capability<Double, Cell<*>>().removeJunction(junction.reverse(), node)
                     }
                 }
         }

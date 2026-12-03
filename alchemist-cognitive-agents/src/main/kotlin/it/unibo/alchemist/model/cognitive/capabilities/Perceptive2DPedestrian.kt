@@ -7,7 +7,7 @@
  * as described in the file LICENSE in the Alchemist distribution's top directory.
  */
 
-package it.unibo.alchemist.model.cognitive.properties
+package it.unibo.alchemist.model.cognitive.capabilities
 
 import it.unibo.alchemist.model.Node
 import it.unibo.alchemist.model.physics.FieldOfView2D
@@ -15,9 +15,9 @@ import it.unibo.alchemist.model.physics.InfluenceSphere2D
 import it.unibo.alchemist.model.physics.environments.Physics2DEnvironment
 
 /**
- * Base implementation of a pedestrian's capability to influence each other in a 2D space.
+ * A [PerceptiveCapability] in a 2D space, perceiving through a [fieldOfView] in front of the pedestrian.
  */
-class Perceptive2D<T>
+class Perceptive2DPedestrian<T>
 @JvmOverloads
 constructor(
     /**
@@ -27,11 +27,8 @@ constructor(
     override val node: Node<T>,
     override val fieldOfView: InfluenceSphere2D<T> =
         FieldOfView2D(environment, node, DEFAULT_FIELD_OF_VIEW_DEPTH, DEFAULT_FIELD_OF_VIEW_APERTURE),
-) : PerceptiveProperty<T> by Perceptive(
-    node,
-    fieldOfView,
-) {
-    override fun cloneOnNewNode(node: Node<T>) = Perceptive2D(
+) : PerceptiveCapability<T> by Perceptive(node, fieldOfView) {
+    override fun cloneOnNewNode(node: Node<T>) = Perceptive2DPedestrian(
         environment,
         node,
         FieldOfView2D(environment, node, DEFAULT_FIELD_OF_VIEW_DEPTH, DEFAULT_FIELD_OF_VIEW_APERTURE),

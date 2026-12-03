@@ -13,7 +13,7 @@ import it.unibo.alchemist.model.Layer
 import it.unibo.alchemist.model.Molecule
 import it.unibo.alchemist.model.NodeReaction
 import it.unibo.alchemist.model.Position
-import it.unibo.alchemist.model.cognitive.properties.PedestrianProperty
+import it.unibo.alchemist.model.cognitive.capabilities.PedestrianCapability
 import it.unibo.alchemist.model.environments.Euclidean2DEnvironment
 import it.unibo.alchemist.model.geometry.Euclidean2DTransformation
 import it.unibo.alchemist.model.layers.BidimensionalGaussianLayer
@@ -34,7 +34,7 @@ import it.unibo.alchemist.model.positions.Euclidean2DPosition
 abstract class AbstractLayerAction(
     override val environment: Euclidean2DEnvironment<Number>,
     reaction: NodeReaction<Number>,
-    pedestrian: PedestrianProperty<Number>,
+    pedestrian: PedestrianCapability<Number>,
     protected val targetMolecule: Molecule,
 ) : AbstractSteeringAction<Number, Euclidean2DPosition, Euclidean2DTransformation>(environment, reaction, pedestrian) {
     abstract override fun cloneOnNodeReaction(newReaction: NodeReaction<Number>): AbstractLayerAction

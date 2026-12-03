@@ -88,6 +88,7 @@ Direction: a simulation-first sandbox, in the style of Universe Sandbox: a full-
 - [x] Material 3 (Compose 1.13), with a look closer to the heads-up display of a game than to an office application: dark translucent panels with a thin glowing border, cyan accent and amber highlights, glowing transport buttons, numbers in fixed-width digits. The panels read their colors from the theme (`Hud.colors`, provided by `AlchemistTheme`); the canvas keeps its own light colors (`Background`, `GridLine`, `CanvasAccent`).
 - [ ] Color the canvas through the effect system: a background scene effect (flat color or gradient), light by default, so that screenshots and image sequences choose it.
 - [ ] Panels that follow the canvas: `AlchemistTheme` gets `HudColors` derived from the color of the canvas, for example lighter glass over a dark canvas, and the canvas accent follows too.
+- [ ] Show the capabilities of the nodes in the inspector, as a "Capabilities" section: each by its type, with its description when it says more; for a group, each type with how many of the nodes have it. In the model view, `CapabilitySnapshot(type, text)` and `NodeSnapshot.capabilities` replace the `properties` text, and `NodeRequest.properties` becomes `capabilities`: nothing on our side is called "properties". Later, give the main capabilities a `toString` with their parameters, as for time distributions: most print only their class name.
 
 ### Pacing
 
@@ -293,7 +294,7 @@ One step per effect: extractor (JVM), renderer (common), descriptor, snapshot sc
 - [ ] **Animated links:** bidirectional arrows moving along each link. `ScreenScene` needs the frame time, and the viewport must keep redrawing while an animated effect is shown, even when paused.
 - [ ] **Obstacles** (`Environment2DWithObstacles`): actual shapes rather than Swing's bounding boxes; refreshed only when obstacles move.
 - [ ] **Navigation graph** (`ImageEnvironmentWithGraph`): rooms, passages, centroid links.
-- [ ] **Cognitive map** of the selected node (`OrientingProperty`).
+- [ ] **Cognitive map** of the selected node (`OrientingCapability`).
 - [ ] **Trails** (`DrawPedestrianPath` / trajectory part of `DrawDirectedNode`): per-node trail with length and sampling frequency; fading.
 - [ ] **Directed node:** heading from a molecule or from physics, hue from a molecule.
 - [ ] **Smartcam:** physical shape with heading, and camera field-of-view arc.

@@ -11,11 +11,11 @@ package it.unibo.alchemist.model.biochemistry.actions
 
 import it.unibo.alchemist.model.Environment
 import it.unibo.alchemist.model.Node
-import it.unibo.alchemist.model.Node.Companion.asProperty
-import it.unibo.alchemist.model.Node.Companion.asPropertyOrNull
+import it.unibo.alchemist.model.Node.Companion.capability
+import it.unibo.alchemist.model.Node.Companion.capabilityOrNull
 import it.unibo.alchemist.model.NodeReaction
 import it.unibo.alchemist.model.Position
-import it.unibo.alchemist.model.biochemistry.CellProperty
+import it.unibo.alchemist.model.biochemistry.Cell
 import it.unibo.alchemist.model.biochemistry.molecules.Junction
 import org.apache.commons.math3.random.RandomGenerator
 
@@ -33,8 +33,8 @@ class AddJunctionInNeighbor<P : Position<out P>>(
 ) : AbstractNeighborAction<Double>(reaction, environment, randomGenerator) {
     @Suppress("UNCHECKED_CAST") // The environment was provided with position type P at construction.
     override fun cloneOnNodeReaction(newReaction: NodeReaction<Double>): AddJunctionInNeighbor<P> {
-        requireNotNull(newReaction.host.asPropertyOrNull<Double, CellProperty<*>>()) {
-            "Node must have a ${CellProperty::class.simpleName}"
+        requireNotNull(newReaction.host.capabilityOrNull<Double, Cell<*>>()) {
+            "Node must have a ${Cell::class.simpleName}"
         }
         return AddJunctionInNeighbor(environment as Environment<Double, P>, newReaction, junction, randomGenerator)
     }
@@ -50,12 +50,12 @@ class AddJunctionInNeighbor<P : Position<out P>>(
      * Creates the junction from [neighbor] to the node.
      */
     override fun execute(neighbor: Node<Double>) {
-        if (neighbor.asPropertyOrNull<Double, CellProperty<*>>() == null) {
+        if (neighbor.capabilityOrNull<Double, Cell<*>>() == null) {
             throw UnsupportedOperationException(
-                "Can't add Junction in a node with no ${CellProperty::class.simpleName}",
+                "Can't add Junction in a node with no ${Cell::class.simpleName}",
             )
         }
-        neighbor.asProperty<Double, CellProperty<*>>().addJunction(junction, targetNode)
+        neighbor.capability<Double, Cell<*>>().addJunction(junction, targetNode)
     }
 
     override fun toString(): String = "add junction $junction in neighbor"

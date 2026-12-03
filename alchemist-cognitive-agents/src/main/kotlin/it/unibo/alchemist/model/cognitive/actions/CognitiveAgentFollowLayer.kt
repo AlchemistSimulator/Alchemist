@@ -11,7 +11,7 @@ package it.unibo.alchemist.model.cognitive.actions
 
 import it.unibo.alchemist.model.Molecule
 import it.unibo.alchemist.model.NodeReaction
-import it.unibo.alchemist.model.cognitive.properties.PedestrianProperty
+import it.unibo.alchemist.model.cognitive.capabilities.PedestrianCapability
 import it.unibo.alchemist.model.environments.Euclidean2DEnvironment
 import it.unibo.alchemist.model.positions.Euclidean2DPosition
 
@@ -26,7 +26,7 @@ import it.unibo.alchemist.model.positions.Euclidean2DPosition
 open class CognitiveAgentFollowLayer(
     euclidean: Euclidean2DEnvironment<Number>,
     reaction: NodeReaction<Number>,
-    pedestrian: PedestrianProperty<Number>,
+    pedestrian: PedestrianCapability<Number>,
     targetMolecule: Molecule,
 ) : AbstractLayerAction(euclidean, reaction, pedestrian, targetMolecule) {
     private val followScalarField =

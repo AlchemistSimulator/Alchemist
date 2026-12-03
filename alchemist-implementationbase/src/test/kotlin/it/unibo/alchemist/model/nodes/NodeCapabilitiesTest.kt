@@ -22,38 +22,38 @@ import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
-class NodePropertiesTest {
+class NodeCapabilitiesTest {
     private val environment =
         Continuous2DEnvironment(SupportedIncarnations.get<Any, Euclidean2DPosition>("protelis").orElseThrow())
 
-    private fun propertyOf(node: Node<Any>): Capability<Any> = mockk {
+    private fun capabilityOf(node: Node<Any>): Capability<Any> = mockk {
         every { this@mockk.node } returns node
-        every { cloneOnNewNode(any()) } answers { propertyOf(firstArg()) }
+        every { cloneOnNewNode(any()) } answers { capabilityOf(firstArg()) }
     }
 
     @Test
-    fun `properties are added during the node setup`() {
+    fun `capabilities are added during the node setup`() {
         val node = GenericNode(environment)
-        val property = propertyOf(node)
-        node.addProperty(property)
+        val capability = capabilityOf(node)
+        node.addCapability(capability)
         environment.addNode(node, environment.makePosition(0, 0))
-        assertEquals(listOf<Capability<Any>>(property), node.properties)
+        assertEquals(listOf<Capability<Any>>(capability), node.capabilities)
     }
 
     @Test
-    fun `properties cannot be added once the node is in the environment`() {
+    fun `capabilities cannot be added once the node is in the environment`() {
         val node = GenericNode(environment)
         environment.addNode(node, environment.makePosition(0, 0))
-        assertFailsWith<IllegalStateException> { node.addProperty(propertyOf(node)) }
-        assertTrue(node.properties.isEmpty())
+        assertFailsWith<IllegalStateException> { node.addCapability(capabilityOf(node)) }
+        assertTrue(node.capabilities.isEmpty())
     }
 
     @Test
-    fun `cloned nodes receive the properties of the original`() {
-        val node = GenericNode(environment).apply { addProperty(propertyOf(this)) }
+    fun `cloned nodes receive the capabilities of the original`() {
+        val node = GenericNode(environment).apply { addCapability(capabilityOf(this)) }
         environment.addNode(node, environment.makePosition(0, 0))
         val clone = node.cloneNode()
         assertFalse(clone in environment)
-        assertEquals(clone, clone.properties.single().node)
+        assertEquals(clone, clone.capabilities.single().node)
     }
 }

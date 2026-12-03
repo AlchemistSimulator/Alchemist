@@ -10,10 +10,9 @@
 package it.unibo.alchemist.model.cognitive.reactions
 
 import it.unibo.alchemist.model.Node
-import it.unibo.alchemist.model.Node.Companion.asProperty
-import it.unibo.alchemist.model.Time
+import it.unibo.alchemist.model.Node.Companion.capability
 import it.unibo.alchemist.model.TimeDistribution
-import it.unibo.alchemist.model.cognitive.properties.CognitiveProperty
+import it.unibo.alchemist.model.cognitive.capabilities.CognitiveCapability
 import it.unibo.alchemist.model.geometry.Transformation
 import it.unibo.alchemist.model.geometry.Vector
 import it.unibo.alchemist.model.reactions.AbstractNodeReaction
@@ -38,6 +37,6 @@ class CognitiveBehavior<T, V, A>(node: Node<T>, timeDistribution: TimeDistributi
      */
     override fun performModelMutation() {
         super.performModelMutation()
-        host.asProperty<T, CognitiveProperty<T>>().cognitiveModel.update(finitePositiveMeanDelayOrError)
+        host.capability<T, CognitiveCapability<T>>().cognitiveModel.update(finitePositiveMeanDelayOrError)
     }
 }

@@ -8,7 +8,7 @@
  */
 package it.unibo.alchemist.model.protelis.actions
 
-import it.unibo.alchemist.model.Node.Companion.asProperty
+import it.unibo.alchemist.model.Node.Companion.capability
 import it.unibo.alchemist.model.NodeReaction
 import it.unibo.alchemist.model.actions.AbstractLocalAction
 import it.unibo.alchemist.model.protelis.properties.ProtelisDevice
@@ -22,7 +22,7 @@ import it.unibo.alchemist.model.protelis.properties.ProtelisDevice
 class SendToNeighbor(reaction: NodeReaction<Any>, val protelisProgram: RunProtelisProgram<*>) :
     AbstractLocalAction<Any>(reaction) {
     override fun cloneOnNodeReaction(newReaction: NodeReaction<Any>): SendToNeighbor {
-        val device: ProtelisDevice<*> = newReaction.host.asProperty()
+        val device: ProtelisDevice<*> = newReaction.host.capability()
         val possibleRefs: List<RunProtelisProgram<*>> = device.allProtelisPrograms()
         check(possibleRefs.size == 1) {
             "There must be one and one only unconfigured " + RunProtelisProgram::class.simpleName
@@ -31,7 +31,7 @@ class SendToNeighbor(reaction: NodeReaction<Any>, val protelisProgram: RunProtel
     }
 
     override fun execute() {
-        val protelisDevice = targetNode.asProperty<ProtelisDevice<*>>(ProtelisDevice::class.java)
+        val protelisDevice = targetNode.capability<ProtelisDevice<*>>(ProtelisDevice::class.java)
         val mgr = protelisDevice.getNetworkManager(this.protelisProgram)
         mgr.simulateMessageArrival(reaction.nextOccurrence.current.toDouble())
         protelisProgram.prepareForComputationalCycle()

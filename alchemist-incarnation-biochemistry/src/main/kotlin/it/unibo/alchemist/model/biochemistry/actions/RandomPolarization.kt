@@ -10,24 +10,24 @@
 package it.unibo.alchemist.model.biochemistry.actions
 
 import it.unibo.alchemist.model.Environment
-import it.unibo.alchemist.model.Node.Companion.asPropertyOrNull
+import it.unibo.alchemist.model.Node.Companion.capabilityOrNull
 import it.unibo.alchemist.model.NodeReaction
-import it.unibo.alchemist.model.biochemistry.CellProperty
+import it.unibo.alchemist.model.biochemistry.Cell
 import it.unibo.alchemist.model.positions.Euclidean2DPosition
 import kotlin.math.hypot
 import org.apache.commons.math3.random.RandomGenerator
 
 /**
- * Polarizes a cell with a [CellProperty] in a random direction.
+ * Polarizes a cell with a [Cell] in a random direction.
  */
 class RandomPolarization(
     private val environment: Environment<Double, Euclidean2DPosition>,
     reaction: NodeReaction<Double>,
     randomGenerator: RandomGenerator,
 ) : AbstractRandomizableAction<Double>(reaction, randomGenerator) {
-    private val cell: CellProperty<Euclidean2DPosition> =
-        requireNotNull(targetNode.asPropertyOrNull<Double, CellProperty<Euclidean2DPosition>>()) {
-            "Polarization can happen only in nodes with ${CellProperty::class.simpleName}"
+    private val cell: Cell<Euclidean2DPosition> =
+        requireNotNull(targetNode.capabilityOrNull<Double, Cell<Euclidean2DPosition>>()) {
+            "Polarization can happen only in nodes with ${Cell::class.simpleName}"
         }
 
     override fun cloneOnNodeReaction(newReaction: NodeReaction<Double>): RandomPolarization =

@@ -15,7 +15,7 @@ deployments:
     capabilities:
       - type: Human
         parameters: ["adult", "male"]
-      - type: Perceptive2D
+      - type: Perceptive2DPedestrian
       - type: CognitivePedestrian
       - type: Cognitive2D
       - type: CircularArea
@@ -26,7 +26,7 @@ deployments:
     capabilities:
       - type: Human
         parameters: ["adult", "female"]
-      - type: Perceptive2D
+      - type: Perceptive2DPedestrian
       - type: CognitivePedestrian
       - type: Cognitive2D
       - type: CircularArea

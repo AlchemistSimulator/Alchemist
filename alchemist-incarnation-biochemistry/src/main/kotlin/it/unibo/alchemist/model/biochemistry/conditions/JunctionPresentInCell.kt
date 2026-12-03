@@ -11,9 +11,9 @@ package it.unibo.alchemist.model.biochemistry.conditions
 
 import it.unibo.alchemist.model.Environment
 import it.unibo.alchemist.model.Node
-import it.unibo.alchemist.model.Node.Companion.asPropertyOrNull
+import it.unibo.alchemist.model.Node.Companion.capabilityOrNull
 import it.unibo.alchemist.model.NodeReaction
-import it.unibo.alchemist.model.biochemistry.CellProperty
+import it.unibo.alchemist.model.biochemistry.Cell
 import it.unibo.alchemist.model.biochemistry.molecules.Junction
 import it.unibo.alchemist.model.observables.util.MutableObservables.observe
 import it.unibo.alchemist.model.observables.util.Observables.switchMap
@@ -27,8 +27,8 @@ class JunctionPresentInCell(
     reaction: NodeReaction<Double>,
     private val junction: Junction,
 ) : AbstractNeighborCondition<Double>(environment, reaction) {
-    private val cell: CellProperty<*> = requireNotNull(targetNode.asPropertyOrNull<Double, CellProperty<*>>()) {
-        "This Condition can be set only in node with ${CellProperty::class.simpleName}"
+    private val cell: Cell<*> = requireNotNull(targetNode.capabilityOrNull<Double, Cell<*>>()) {
+        "This Condition can be set only in node with ${Cell::class.simpleName}"
     }
 
     init {

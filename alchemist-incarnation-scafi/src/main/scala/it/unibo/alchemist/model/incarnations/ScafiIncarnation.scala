@@ -133,7 +133,7 @@ sealed class ScafiIncarnation[T, P <: Position[P]] extends Incarnation[T, P]:
       parameters: Any
   ): GenericNode[T] =
     val scafiNode = new GenericNode[T](environment)
-    scafiNode.addProperty(new ScafiDevice(scafiNode))
+    scafiNode.addCapability(new ScafiDevice(scafiNode))
     scafiNode
 
   override def createReaction(
@@ -184,10 +184,10 @@ sealed class ScafiIncarnation[T, P <: Position[P]] extends Incarnation[T, P]:
 object ScafiIncarnationUtils:
   def runInScafiDeviceContext[T, A](node: Node[T], message: String, body: ScafiDevice[T] => A): A =
     if !isScafiNode(node) then throw new IllegalArgumentException(message)
-    body(node.asProperty(classOf[ScafiDevice[T]]))
+    body(node.capability(classOf[ScafiDevice[T]]))
 
   private def isScafiNode[T](node: Node[T]): Boolean =
-    node.asPropertyOrNull[ScafiDevice[T]](classOf[ScafiDevice[T]]) != null
+    node.capabilityOrNull[ScafiDevice[T]](classOf[ScafiDevice[T]]) != null
 
   def allActions[T, P <: Position[P], C](node: Node[T], klass: Class[C]): mutable.Buffer[C] =
     node.getReactions.getCurrent.asScala

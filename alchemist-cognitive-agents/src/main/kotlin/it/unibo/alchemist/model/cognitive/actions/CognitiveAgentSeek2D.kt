@@ -13,7 +13,7 @@ import it.unibo.alchemist.model.EuclideanEnvironment
 import it.unibo.alchemist.model.NodeReaction
 import it.unibo.alchemist.model.Position2D
 import it.unibo.alchemist.model.cognitive.SteeringActionWithTarget
-import it.unibo.alchemist.model.cognitive.properties.PedestrianProperty
+import it.unibo.alchemist.model.cognitive.capabilities.PedestrianCapability
 import it.unibo.alchemist.model.geometry.Transformation
 import it.unibo.alchemist.model.geometry.Vector2D
 
@@ -28,7 +28,7 @@ open class CognitiveAgentSeek2D<T, P, A>(
      */
     override val environment: EuclideanEnvironment<T, P>,
     reaction: NodeReaction<T>,
-    pedestrian: PedestrianProperty<T>,
+    pedestrian: PedestrianCapability<T>,
     /**
      * The position the node wants to reach.
      */
@@ -40,7 +40,7 @@ open class CognitiveAgentSeek2D<T, P, A>(
     constructor(
         environment: EuclideanEnvironment<T, P>,
         reaction: NodeReaction<T>,
-        pedestrian: PedestrianProperty<T>,
+        pedestrian: PedestrianCapability<T>,
         x: Number,
         y: Number,
     ) : this(environment, reaction, pedestrian, environment.makePosition(x, y))

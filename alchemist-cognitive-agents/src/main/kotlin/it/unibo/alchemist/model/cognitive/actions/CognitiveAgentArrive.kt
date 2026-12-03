@@ -10,11 +10,11 @@
 package it.unibo.alchemist.model.cognitive.actions
 
 import it.unibo.alchemist.model.Environment
-import it.unibo.alchemist.model.Node.Companion.asProperty
+import it.unibo.alchemist.model.Node.Companion.capability
 import it.unibo.alchemist.model.NodeReaction
 import it.unibo.alchemist.model.Position
+import it.unibo.alchemist.model.cognitive.capabilities.PedestrianCapability
 import it.unibo.alchemist.model.cognitive.impact.individual.Speed
-import it.unibo.alchemist.model.cognitive.properties.PedestrianProperty
 import it.unibo.alchemist.model.geometry.Transformation
 import it.unibo.alchemist.model.geometry.Vector
 
@@ -38,7 +38,7 @@ import it.unibo.alchemist.model.geometry.Vector
 open class CognitiveAgentArrive<T, P, A>(
     environment: Environment<T, P>,
     reaction: NodeReaction<T>,
-    pedestrian: PedestrianProperty<T>,
+    pedestrian: PedestrianCapability<T>,
     protected val decelerationRadius: Double,
     protected val arrivalTolerance: Double,
     protected val target: P,
@@ -49,7 +49,7 @@ open class CognitiveAgentArrive<T, P, A>(
     constructor(
         environment: Environment<T, P>,
         reaction: NodeReaction<T>,
-        pedestrian: PedestrianProperty<T>,
+        pedestrian: PedestrianCapability<T>,
         decelerationRadius: Double,
         arrivalTolerance: Double,
         vararg coordinates: Number,
@@ -67,7 +67,7 @@ open class CognitiveAgentArrive<T, P, A>(
             when {
                 this < arrivalTolerance -> 0.0
                 this < decelerationRadius -> Speed.default * this / decelerationRadius * meanDelay
-                else -> targetNode.asProperty<T, PedestrianProperty<T>>().speed() * meanDelay
+                else -> targetNode.capability<T, PedestrianCapability<T>>().speed() * meanDelay
             }
         }
 

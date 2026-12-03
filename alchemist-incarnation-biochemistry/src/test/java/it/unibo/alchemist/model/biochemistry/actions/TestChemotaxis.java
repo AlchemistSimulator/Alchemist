@@ -15,7 +15,7 @@ import it.unibo.alchemist.model.Node;
 import it.unibo.alchemist.model.NodeReaction;
 import it.unibo.alchemist.model.TimeDistribution;
 import it.unibo.alchemist.model.biochemistry.BiochemistryIncarnation;
-import it.unibo.alchemist.model.biochemistry.CircularCellProperty;
+import it.unibo.alchemist.model.biochemistry.CircularCell;
 import it.unibo.alchemist.model.biochemistry.EnvironmentNode;
 import it.unibo.alchemist.model.biochemistry.environments.BioRect2DEnvironmentNoOverlap;
 import it.unibo.alchemist.model.biochemistry.molecules.Biomolecule;
@@ -92,11 +92,11 @@ class TestChemotaxis {
                 rand, environment, cellNode1, time, CHEMIOTACTIC_POLARIZATION_REACTION
         );
         r.execute();
-        assertEquals(cellNode1.asProperty(CircularCellProperty.class).getPolarizationVersor().get(0),
+        assertEquals(cellNode1.capability(CircularCell.class).getPolarizationVersor().get(0),
                 FastMath.sqrt(0.5),
                 PRECISION
                 );
-        assertEquals(cellNode1.asProperty(CircularCellProperty.class).getPolarizationVersor().get(1),
+        assertEquals(cellNode1.capability(CircularCell.class).getPolarizationVersor().get(1),
                 FastMath.sqrt(0.5),
                 PRECISION
                 );
@@ -125,11 +125,11 @@ class TestChemotaxis {
         );
         r.execute();
         assertEquals(0,
-            cellNode1.asProperty(CircularCellProperty.class).getPolarizationVersor().get(0),
+            cellNode1.capability(CircularCell.class).getPolarizationVersor().get(0),
                 PRECISION
                 );
         assertEquals(0,
-            cellNode1.asProperty(CircularCellProperty.class).getPolarizationVersor().get(1),
+            cellNode1.capability(CircularCell.class).getPolarizationVersor().get(1),
                 PRECISION
                 );
     }
@@ -154,11 +154,11 @@ class TestChemotaxis {
         );
         r.execute();
         assertEquals(0,
-            cellNode1.asProperty(CircularCellProperty.class).getPolarizationVersor().get(0),
+            cellNode1.capability(CircularCell.class).getPolarizationVersor().get(0),
             PRECISION
         );
         assertEquals(0,
-            cellNode1.asProperty(CircularCellProperty.class).getPolarizationVersor().get(1),
+            cellNode1.capability(CircularCell.class).getPolarizationVersor().get(1),
             PRECISION
         );
     }
@@ -175,11 +175,11 @@ class TestChemotaxis {
         );
         r.execute();
         assertEquals(0,
-            cellNode1.asProperty(CircularCellProperty.class).getPolarizationVersor().get(0),
+            cellNode1.capability(CircularCell.class).getPolarizationVersor().get(0),
                 PRECISION
                 );
         assertEquals(0,
-            cellNode1.asProperty(CircularCellProperty.class).getPolarizationVersor().get(1),
+            cellNode1.capability(CircularCell.class).getPolarizationVersor().get(1),
                 PRECISION
                 );
     }
@@ -208,11 +208,11 @@ class TestChemotaxis {
         r1.execute();
         r2.execute();
         assertEquals(0,
-            cellNode1.asProperty(CircularCellProperty.class).getPolarizationVersor().get(0),
+            cellNode1.capability(CircularCell.class).getPolarizationVersor().get(0),
                 PRECISION
                 );
         assertEquals(0,
-            cellNode1.asProperty(CircularCellProperty.class).getPolarizationVersor().get(1),
+            cellNode1.capability(CircularCell.class).getPolarizationVersor().get(1),
                 PRECISION
                 );
     }

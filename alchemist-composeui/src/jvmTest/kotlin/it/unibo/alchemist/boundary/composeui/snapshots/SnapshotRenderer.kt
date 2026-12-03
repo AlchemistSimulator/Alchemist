@@ -80,7 +80,7 @@ private fun File.runToSnapshot(): AlchemistUiState {
         default.withGroupToggled(default.groups.indexOfFirst { it.name == "Links" })
     }
     val state = AlchemistUiState(effects = effects)
-    val everything = NodeRequest(molecules = MoleculeRequest.All, reactions = true, properties = true)
+    val everything = NodeRequest(molecules = MoleculeRequest.All, reactions = true, capabilities = true)
     val request = state.snapshotRequest + SnapshotRequest(region = RegionRequest(node = everything))
     return state.withSnapshot(environment.snapshot(request).copy(status = SimulationStatus.PAUSED))
 }

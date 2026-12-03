@@ -34,7 +34,7 @@ class EnvironmentSnapshotsTest {
         val all = environment.snapshot(SnapshotRequest(region = RegionRequest()))
         val positions = listOf(listOf(0.0, 0.0), listOf(1.0, 0.0), listOf(5.0, 5.0))
         assertEquals(positions, all.nodes.map { it.coordinates })
-        assertTrue(all.nodes.all { it.molecules == null && it.reactions == null && it.properties == null })
+        assertTrue(all.nodes.all { it.molecules == null && it.reactions == null && it.capabilities == null })
         val bounded = environment.snapshot(SnapshotRequest(region = RegionRequest(box(4.0, 6.0))))
         assertEquals(listOf(ids[2]), bounded.nodes.map { it.id })
         assertEquals(3, bounded.nodeCount)
@@ -64,8 +64,18 @@ class EnvironmentSnapshotsTest {
         val reaction = checkNotNull(first.reactions).single()
         assertEquals(1.0, reaction.meanDelay)
         assertTrue(reaction.timeDistribution.orEmpty().startsWith("DiracComb"))
-        assertNull(first.properties)
+        assertNull(first.capabilities)
         assertNull(snapshot.nodes[1].reactions)
+    }
+
+    @Test
+    fun `capabilities are sent by type, with their description`() {
+        val asked = NodeRequest(capabilities = true)
+        val snapshot = environment.snapshot(SnapshotRequest(region = RegionRequest(node = asked)))
+        assertEquals(
+            ids.map { listOf(CapabilitySnapshot("ProtelisDevice", "PtDevice$it")) },
+            snapshot.nodes.map { it.capabilities },
+        )
     }
 
     @Test

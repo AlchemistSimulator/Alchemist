@@ -87,7 +87,9 @@ object EnvironmentSnapshots {
             }
         },
         reactions = reactions.current.takeIf { request.reactions }?.map { it.toSnapshot() },
-        properties = capabilities.takeIf { request.properties }?.map(Any::toString),
+        capabilities = capabilities.takeIf { request.capabilities }?.map {
+            CapabilitySnapshot(type = it::class.simpleName ?: "Capability", text = it.toString())
+        },
     )
 
     private fun moleculeSnapshot(name: String, concentration: Any?) = MoleculeSnapshot(

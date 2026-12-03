@@ -129,6 +129,6 @@ internal data class AlchemistUiState(
 
     private companion object {
         /** What the inspector shows of a node. */
-        val INSPECTED = NodeRequest(molecules = MoleculeRequest.All, reactions = true, properties = true)
+        val INSPECTED = NodeRequest(molecules = MoleculeRequest.All, reactions = true, capabilities = true)
     }
 }

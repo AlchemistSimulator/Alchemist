@@ -96,7 +96,7 @@ class DemoSessionTest {
         fun inspecting(vararg ids: Int) = SnapshotRequest(
             nodes = NodeIdsRequest(
                 ids.toSet(),
-                NodeRequest(molecules = MoleculeRequest.All, reactions = true, properties = true),
+                NodeRequest(molecules = MoleculeRequest.All, reactions = true, capabilities = true),
             ),
         )
     }

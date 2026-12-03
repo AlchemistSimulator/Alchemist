@@ -130,9 +130,9 @@ private fun SingleNodeInspector(inspector: SingleNode, actions: InspectorActions
         reactionsByNode = mapOf(inspector.nodeId to inspector.reactions),
     )
     InspectorSection(
-        title = "Properties",
-        description = "What the node is made of, as the simulation describes it.",
-        fields = inspector.metadata.ifEmpty { listOf(Labeled("None", "The node has no properties")) },
+        title = "Capabilities",
+        description = "What the node can do, by type, as the simulation describes it.",
+        fields = inspector.capabilities.ifEmpty { listOf(Labeled("None", "")) },
     )
     InspectorSection(
         title = "Position",
@@ -161,6 +161,11 @@ private fun GroupNodeInspector(inspector: NodeGroup, actions: InspectorActions) 
         title = "Reactions",
         description = "What each node runs, as the simulation describes it; ▸ shows the reactions of a node.",
         reactionsByNode = inspector.reactionsByNode,
+    )
+    InspectorSection(
+        title = "Capabilities",
+        description = "What the selected nodes can do, by type, with how many of them have it.",
+        fields = inspector.capabilities.ifEmpty { listOf(Labeled("None", "")) },
     )
     InspectorSection(
         title = "Position",

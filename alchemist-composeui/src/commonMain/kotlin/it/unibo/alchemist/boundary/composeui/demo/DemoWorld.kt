@@ -76,7 +76,7 @@ internal class DemoWorld(initial: Snapshot) {
                 ?.filter { it.name in request.molecules }
                 ?.takeIf { request.molecules != MoleculeRequest.NONE },
             reactions = reactions.takeIf { request.reactions },
-            properties = properties.takeIf { request.properties },
+            capabilities = capabilities.takeIf { request.capabilities },
         )
     }
 }

@@ -73,7 +73,7 @@ class SnapshotRequestTest {
             NodeIdsRequest(setOf(1), NodeRequest(reactions = true)) +
                 NodeIdsRequest(setOf(2), NodeRequest(links = true))
         assertEquals(NodeIdsRequest(setOf(1, 2), NodeRequest(reactions = true, links = true)), merged)
-        assertEquals(merged, merged + NodeIdsRequest(node = NodeRequest(properties = true)))
+        assertEquals(merged, merged + NodeIdsRequest(node = NodeRequest(capabilities = true)))
     }
 
     @Test

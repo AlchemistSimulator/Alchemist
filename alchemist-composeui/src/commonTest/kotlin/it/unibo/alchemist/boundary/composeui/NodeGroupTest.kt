@@ -14,9 +14,11 @@ import it.unibo.alchemist.boundary.composeui.model.AlchemistUiState
 import it.unibo.alchemist.boundary.composeui.model.InspectorState.NodeGroup
 import it.unibo.alchemist.boundary.composeui.model.InspectorState.NodeGroup.Companion.MIXED_CONCENTRATION_PLACEHOLDER
 import it.unibo.alchemist.boundary.composeui.model.InspectorState.SingleNode
+import it.unibo.alchemist.boundary.composeui.model.Labeled
 import it.unibo.alchemist.boundary.composeui.model.NodeValue
 import it.unibo.alchemist.boundary.composeui.util.TestSnapshots.node
 import it.unibo.alchemist.boundary.composeui.util.TestSnapshots.stateOf
+import it.unibo.alchemist.boundary.modelview.CapabilitySnapshot
 import it.unibo.alchemist.boundary.modelview.ConcentrationSnapshot
 import it.unibo.alchemist.boundary.modelview.Snapshot
 import kotlin.test.Test
@@ -62,6 +64,30 @@ class NodeGroupTest {
     }
 
     @Test
+    fun `a node shows its capabilities by type, described only when the description says more`() {
+        val capabilities = listOf(CapabilitySnapshot("Device", "Device"), CapabilitySnapshot("Walker", "Walker(1.4)"))
+        val state = stateOf(node(1, 0.0, 0.0, capabilities = capabilities))
+
+        val inspector = assertIs<SingleNode>(state.withSelection(listOf(1)).inspector)
+
+        assertEquals(listOf(Labeled("Device", ""), Labeled("Walker", "Walker(1.4)")), inspector.capabilities)
+    }
+
+    @Test
+    fun `a group shows each capability type with how many of its nodes have it`() {
+        val device = CapabilitySnapshot("Device", "Device")
+        val state = stateOf(
+            node(1, 0.0, 0.0, capabilities = listOf(device, CapabilitySnapshot("Walker", "Walker(1.4)"))),
+            node(2, 1.0, 0.0, capabilities = listOf(device, CapabilitySnapshot("Walker", "Walker(2.0)"))),
+            node(3, 2.0, 0.0, capabilities = listOf(device)),
+        )
+
+        val inspector = assertIs<NodeGroup>(state.withSelection(listOf(1, 2, 3)).inspector)
+
+        assertEquals(listOf(Labeled("Device", "3 of 3"), Labeled("Walker", "2 of 3")), inspector.capabilities)
+    }
+
+    @Test
     fun `selection is cleared when all selected nodes disappear from the snapshot`() {
         val state = AlchemistUiState(
             snapshot = Snapshot(nodes = listOf(node(1, 0.0, 0.0))),
@@ -71,7 +97,7 @@ class NodeGroupTest {
                 subtitle = "Live node snapshot",
                 position = persistentListOf(),
                 concentrations = persistentListOf(),
-                metadata = persistentListOf(),
+                capabilities = persistentListOf(),
             ),
         )
 

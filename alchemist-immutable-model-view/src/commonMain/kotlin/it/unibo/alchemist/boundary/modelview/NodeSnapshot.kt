@@ -18,7 +18,7 @@ import kotlinx.serialization.Serializable
  * @property coordinates the node position.
  * @property molecules the molecules asked for that the node holds; `null` if none was asked for.
  * @property reactions the reactions, or `null` if not asked for.
- * @property properties the properties, as text, or `null` if not asked for.
+ * @property capabilities the capabilities, or `null` if not asked for.
  */
 @Serializable
 data class NodeSnapshot(
@@ -26,5 +26,5 @@ data class NodeSnapshot(
     val coordinates: List<Double>,
     val molecules: List<MoleculeSnapshot>? = null,
     val reactions: List<ReactionSnapshot>? = null,
-    val properties: List<String>? = null,
+    val capabilities: List<CapabilitySnapshot>? = null,
 )

@@ -16,21 +16,21 @@ import kotlinx.serialization.Serializable
  *
  * @property molecules the molecules sent, with their concentrations.
  * @property reactions whether its reactions are sent.
- * @property properties whether its properties are sent, as text.
+ * @property capabilities whether its capabilities are sent.
  * @property links whether its links are sent.
  */
 @Serializable
 data class NodeRequest(
     val molecules: MoleculeRequest = MoleculeRequest.NONE,
     val reactions: Boolean = false,
-    val properties: Boolean = false,
+    val capabilities: Boolean = false,
     val links: Boolean = false,
 ) {
     /** What either this or [other] asks a node to carry. */
     operator fun plus(other: NodeRequest): NodeRequest = NodeRequest(
         molecules = molecules + other.molecules,
         reactions = reactions || other.reactions,
-        properties = properties || other.properties,
+        capabilities = capabilities || other.capabilities,
         links = links || other.links,
     )
 }

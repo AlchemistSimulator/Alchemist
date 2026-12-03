@@ -13,6 +13,7 @@ import androidx.compose.runtime.Immutable
 import it.unibo.alchemist.boundary.composeui.util.Snapshots.texts
 import it.unibo.alchemist.boundary.composeui.util.Snapshots.x
 import it.unibo.alchemist.boundary.composeui.util.Snapshots.y
+import it.unibo.alchemist.boundary.modelview.CapabilitySnapshot
 import it.unibo.alchemist.boundary.modelview.MoleculeSnapshot
 import it.unibo.alchemist.boundary.modelview.NodeSnapshot
 import kotlinx.collections.immutable.ImmutableList
@@ -36,7 +37,7 @@ internal sealed interface InspectorState {
      * @property subtitle the subtitle.
      * @property position the node position.
      * @property concentrations the node contents, by molecule.
-     * @property metadata extra details about the node.
+     * @property capabilities each capability by type, with its description when it says more than the type.
      * @property reactions the reactions as text; `null` until the simulation sends them,
      * while an empty list means that the node has none.
      */
@@ -47,7 +48,7 @@ internal sealed interface InspectorState {
         val subtitle: String,
         val position: ImmutableList<Labeled<Double>>,
         val concentrations: ImmutableList<Labeled<Any?>>,
-        val metadata: ImmutableList<Labeled<Any?>>,
+        val capabilities: ImmutableList<Labeled<String>>,
         val reactions: ImmutableList<String>? = null,
     ) : InspectorState {
         internal companion object {
@@ -59,8 +60,8 @@ internal sealed interface InspectorState {
                 concentrations = node.molecules.orEmpty()
                     .map { Labeled<Any?>(it.name, it.concentration) }
                     .toImmutableList(),
-                metadata = node.properties.orEmpty()
-                    .map { Labeled<Any?>("Property", it) }
+                capabilities = node.capabilities.orEmpty()
+                    .map { Labeled(it.type, it.text.takeIf { text -> text != it.type }.orEmpty()) }
                     .toImmutableList(),
                 reactions = node.reactions?.texts(),
             )
@@ -76,6 +77,7 @@ internal sealed interface InspectorState {
      * @property position the box containing the nodes.
      * @property concentrations each molecule, with its value if all nodes share it.
      * @property valuesByNode for each molecule, its value in every node of the group.
+     * @property capabilities each capability type, with how many of the nodes have it.
      * @property reactionsByNode the reactions of each node as text; `null` until the simulation sends them,
      * while an empty list means that the node has none.
      */
@@ -87,6 +89,7 @@ internal sealed interface InspectorState {
         val position: ImmutableList<Labeled<Double>>,
         val concentrations: ImmutableList<Labeled<Any?>>,
         val valuesByNode: ImmutableMap<String, ImmutableList<NodeValue>> = persistentMapOf(),
+        val capabilities: ImmutableList<Labeled<String>> = persistentListOf(),
         val reactionsByNode: ImmutableMap<Int, ImmutableList<String>?> = persistentMapOf(),
     ) : InspectorState {
         internal companion object {
@@ -118,6 +121,14 @@ internal sealed interface InspectorState {
                     ),
                     concentrations = concentrations.toImmutableList(),
                     valuesByNode = valuesByNode.toImmutableMap(),
+                    capabilities = nodes
+                        .flatMap { node -> node.capabilities.orEmpty().map(CapabilitySnapshot::type).distinct() }
+                        .groupingBy { it }
+                        .eachCount()
+                        .entries
+                        .sortedBy { it.key }
+                        .map { (type, count) -> Labeled(type, "$count of ${nodes.size}") }
+                        .toImmutableList(),
                     reactionsByNode = nodes.associate { it.id to it.reactions?.texts() }.toImmutableMap(),
                 )
             }

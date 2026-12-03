@@ -49,12 +49,12 @@ internal object DemoSnapshots {
     /** The time at [step]. */
     fun time(step: Long): Double = step / TIME_SCALE
 
-    /** Demo nodes run no reactions and have no properties. */
+    /** Demo nodes run no reactions and have no capabilities. */
     private fun node(id: Int, x: Double, y: Double, vararg molecules: Pair<String, Any>) = NodeSnapshot(
         id = id,
         coordinates = listOf(x, y),
         molecules = molecules.map { (name, concentration) -> molecule(name, concentration) },
         reactions = emptyList(),
-        properties = emptyList(),
+        capabilities = emptyList(),
     )
 }

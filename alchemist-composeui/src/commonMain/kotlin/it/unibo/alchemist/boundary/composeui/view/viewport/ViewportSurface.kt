@@ -12,10 +12,8 @@ package it.unibo.alchemist.boundary.composeui.view.viewport
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Surface
@@ -32,6 +30,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.input.pointer.PointerEventType
@@ -41,6 +40,7 @@ import androidx.compose.ui.input.pointer.isShiftPressed
 import androidx.compose.ui.input.pointer.onPointerEvent
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
@@ -69,7 +69,8 @@ private val cloneShift = 24.dp
 /**
  * The simulation viewport: draws [snapshot] through [effects],
  * and handles camera, selection and node dragging.
- * The scale legend and the environment button sit in the bottom-right corner, moved inwards by [cornerPadding].
+ * The environment button sits in the bottom-right corner, moved inwards by [cornerPadding].
+ * The other controls cover the edges of the viewport by [covered]: the effects fixed on screen keep clear of them.
  */
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
@@ -83,6 +84,7 @@ internal fun ViewportSurface(
     onToggleControls: () -> Unit,
     modifier: Modifier = Modifier,
     cornerPadding: PaddingValues = PaddingValues(0.dp),
+    covered: PaddingValues = PaddingValues(0.dp),
 ) {
     var viewportSize by remember { mutableStateOf(IntSize.Zero) }
     var camera by remember { mutableStateOf(ViewportCameraState()) }
@@ -112,6 +114,15 @@ internal fun ViewportSurface(
     val density = LocalDensity.current
     // Effects draw outside composition, so they cannot create their own.
     val textMeasurer = rememberTextMeasurer()
+    val layoutDirection = LocalLayoutDirection.current
+    val free = with(density) {
+        Rect(
+            left = covered.calculateLeftPadding(layoutDirection).toPx(),
+            top = covered.calculateTopPadding().toPx(),
+            right = viewportSize.width - covered.calculateRightPadding(layoutDirection).toPx(),
+            bottom = viewportSize.height - covered.calculateBottomPadding().toPx(),
+        )
+    }
     val dragThresholdPx = with(density) { dragThreshold.toPx() }
     val selectionActions = remember(nodes, viewportFrame, selectedNodeIdSet, density) {
         with(density) {
@@ -244,6 +255,7 @@ internal fun ViewportSurface(
                     viewportSize = viewportSize,
                     projection = projection,
                     textMeasurer = textMeasurer,
+                    free = free,
                 )
                 selectionRect?.let { drawSelection(it) }
             }
@@ -253,14 +265,10 @@ internal fun ViewportSurface(
                 summary = summary,
                 modifier = Modifier.align(Alignment.TopStart).padding(OverlayMargin),
             )
-            Row(
+            InspectEnvironmentButton(
+                onClick = controller.edits.selection::toggleEnvironment,
                 modifier = Modifier.align(Alignment.BottomEnd).padding(cornerPadding).padding(OverlayMargin),
-                horizontalArrangement = Arrangement.spacedBy(actionGap),
-                verticalAlignment = Alignment.Bottom,
-            ) {
-                ViewportGridLegend(viewportSize = viewportSize, camera = camera, projection = projection)
-                InspectEnvironmentButton(onClick = controller.edits.selection::toggleEnvironment)
-            }
+            )
         }
     }
 }

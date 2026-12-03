@@ -10,12 +10,16 @@
 package it.unibo.alchemist.boundary.composeui.effect
 
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.text.TextMeasurer
 
 /**
  * The scene as it is on screen, for the scene effects.
  */
 internal interface ScreenScene {
+    /** The part of the viewport that the other controls leave free, where effects fixed on screen go. */
+    val free: Rect
+
     /** The links between nodes on screen. */
     val links: List<ScreenLink>
 

@@ -83,6 +83,7 @@ internal fun DrawScope.drawScene(
     viewportSize: IntSize,
     projection: WorldProjection?,
     textMeasurer: TextMeasurer,
+    free: Rect,
 ) {
     val moving = drag as? ViewportDrag.MoveNodes
     val movingDelta = moving?.screenDelta(camera, viewportSize) ?: Offset.Zero
@@ -95,7 +96,7 @@ internal fun DrawScope.drawScene(
         .filter { nodes[it].id in selectedNodeIds }
         .forEach { nodeIndex -> centerOf(nodeIndex)?.let { center -> drawSelectionHalo(center, camera.zoom) } }
     val centers = frame.visibleNodeIndices.mapNotNull { index -> centerOf(index)?.let { nodes[index] to it } }
-    val scene = DrawnScene(camera, projection, viewportSize, textMeasurer) {
+    val scene = DrawnScene(camera, projection, viewportSize, textMeasurer, free) {
         frame.visibleEdges.mapNotNull { edge ->
             centerOf(edge.fromIndex)?.let { start -> centerOf(edge.toIndex)?.let { end -> ScreenLink(start, end) } }
         }

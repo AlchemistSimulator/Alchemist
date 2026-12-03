@@ -24,6 +24,7 @@ internal object EffectFormats {
             polymorphic(Effect::class) {
                 subclass(PlainLinks::class)
                 subclass(PlainNodes::class)
+                subclass(ScaleBar::class)
             }
             polymorphic(EffectGroup::class) {
                 subclass(SimpleEffectGroup::class)

@@ -9,8 +9,6 @@
 
 package it.unibo.alchemist.boundary.composeui.view.viewport
 
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.unit.IntSize
 import it.unibo.alchemist.boundary.composeui.view.theme.GRID_HORIZONTAL_DIVISIONS
 import it.unibo.alchemist.boundary.composeui.view.theme.GRID_VERTICAL_DIVISIONS
 import kotlin.math.min
@@ -27,10 +25,6 @@ private const val MAX_GRID_STEP_PX = 100f
  * @property multiplier how many base steps one line step spans.
  */
 internal data class GridSpacing(val basePixels: Float, val pixels: Float, val multiplier: Double) {
-    /** The world distance between two lines, measured rightwards from the base position [from]. */
-    fun worldStep(projection: WorldProjection, from: Offset, viewportSize: IntSize): Double =
-        projection.distance(from, from + Offset((basePixels * multiplier).toFloat(), 0f), viewportSize)
-
     companion object {
         /** The spacing for a [width] by [height] viewport at [zoom]. */
         fun of(width: Float, height: Float, zoom: Float): GridSpacing {

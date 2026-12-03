@@ -10,6 +10,7 @@
 package it.unibo.alchemist.boundary.composeui.view.viewport
 
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Canvas
 import androidx.compose.ui.graphics.ImageBitmap
@@ -63,7 +64,9 @@ class EffectsDrawingTest {
     fun `the distance between screen points is measured in the world, through the camera and the projection`() {
         val camera = ViewportCameraState(pan = Offset(5f, 5f), zoom = 2f)
         val projection = EuclideanProjection(worldCenterX = 0.0, worldCenterY = 0.0, pixelsPerUnit = 10f)
-        val scene = DrawnScene(camera, projection, IntSize(100, 100), textMeasurer) { emptyList() }
+        val scene = DrawnScene(camera, projection, IntSize(100, 100), textMeasurer, Rect(0f, 0f, 100f, 100f)) {
+            emptyList()
+        }
         assertEquals(2.0, scene.distance(Offset(10f, 10f), Offset(50f, 10f)))
     }
 
@@ -108,6 +111,6 @@ class EffectsDrawingTest {
 
         /** A scene with no projection, whose links are [findLinks]. */
         fun sceneOf(findLinks: () -> List<ScreenLink>) =
-            DrawnScene(ViewportCameraState(), null, IntSize(4, 4), textMeasurer, findLinks)
+            DrawnScene(ViewportCameraState(), null, IntSize(4, 4), textMeasurer, Rect(0f, 0f, 4f, 4f), findLinks)
     }
 }

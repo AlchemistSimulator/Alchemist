@@ -55,12 +55,6 @@ class EuclideanProjectionTest {
     }
 
     @Test
-    fun `the legend step is a grid step in world units`() {
-        val spacing = GridSpacing(basePixels = 20f, pixels = 40f, multiplier = 2.0)
-        assertEquals(4.0, spacing.worldStep(projection, Offset(100f, 100f), viewportSize))
-    }
-
-    @Test
     fun `a base position goes back to the world position it came from`() {
         val base = projection.toBase(listOf(3.0, -4.0), viewportSize)
         val world = projection.toWorld(base, viewportSize)

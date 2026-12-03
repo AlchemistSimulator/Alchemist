@@ -10,20 +10,22 @@
 package it.unibo.alchemist.boundary.composeui.view.viewport
 
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.unit.IntSize
 import it.unibo.alchemist.boundary.composeui.effect.ScreenLink
 import it.unibo.alchemist.boundary.composeui.effect.ScreenScene
 
 /**
- * The scene of one frame, seen through [camera] and [projection] in a viewport of [viewportSize]:
- * the links are worked out only if an effect draws them.
+ * The scene of one frame, seen through [camera] and [projection] in a viewport of [viewportSize],
+ * of which the other controls leave [free] a part: the links are worked out only if an effect draws them.
  */
 internal class DrawnScene(
     private val camera: ViewportCameraState,
     private val projection: WorldProjection?,
     private val viewportSize: IntSize,
     override val textMeasurer: TextMeasurer,
+    override val free: Rect,
     findLinks: () -> List<ScreenLink>,
 ) : ScreenScene {
     override val links: List<ScreenLink> by lazy(LazyThreadSafetyMode.NONE, findLinks)

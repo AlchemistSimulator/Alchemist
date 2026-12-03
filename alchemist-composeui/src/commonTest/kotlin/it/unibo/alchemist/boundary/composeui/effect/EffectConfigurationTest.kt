@@ -66,7 +66,11 @@ class EffectConfigurationTest {
                 ),
                 SimpleEffectGroup(
                     name = "Hidden",
-                    effects = listOf(PlainNodes(enabled = false), PlainLinks(width = 2f)),
+                    effects = listOf(
+                        PlainNodes(enabled = false),
+                        PlainLinks(width = 2f),
+                        ScaleBar(corner = ScreenCorner.TOP_RIGHT, width = 80f),
+                    ),
                     enabled = false,
                 ),
             ),

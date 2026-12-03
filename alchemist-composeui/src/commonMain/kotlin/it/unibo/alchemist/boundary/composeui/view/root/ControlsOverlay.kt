@@ -61,7 +61,8 @@ private val settingsGap = 8.dp
  * The controls at the bottom of the window: the help, and the control dock.
  * The help panels open above, so they never cover the dock.
  * A handle line above the dock hides or shows it, and the ⚙ button of the dock opens the settings above it.
- * [onDockHeightChanged] gets the height of the handle and the dock, shrinking to the handle alone while hidden.
+ * [onBarHeightChanged] gets the height of the bottom bar, the help button beside the handle and the dock,
+ * which shrinks while the dock is hidden.
  */
 @Composable
 internal fun ControlsOverlay(
@@ -71,7 +72,7 @@ internal fun ControlsOverlay(
     controller: ComposeUiController,
     dockVisible: Boolean,
     onToggleDock: () -> Unit,
-    onDockHeightChanged: (Dp) -> Unit = {},
+    onBarHeightChanged: (Dp) -> Unit = {},
     helpVisible: Boolean,
     onToggleHelp: () -> Unit,
     modifier: Modifier = Modifier,
@@ -82,9 +83,15 @@ internal fun ControlsOverlay(
     val pace = controller.session.pace
     val send: (suspend () -> Unit) -> Unit = { command -> coroutineScope.launch { command() } }
     var settingsOpen by remember { mutableStateOf(false) }
+    val density = LocalDensity.current
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.Bottom)) {
         ViewportGestureHint(hasNodes = nodeCount > 0, expanded = helpVisible)
-        Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .onSizeChanged { size -> onBarHeightChanged(with(density) { size.height.toDp() }) },
+            verticalAlignment = Alignment.Bottom,
+        ) {
             HelpButton(expanded = helpVisible, onToggle = onToggleHelp)
             Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.BottomCenter) {
                 // As wide as the dock, so the settings panel lines up with its right end.
@@ -103,13 +110,7 @@ internal fun ControlsOverlay(
                             modifier = Modifier.padding(bottom = settingsGap),
                         )
                     }
-                    val density = LocalDensity.current
-                    Column(
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        modifier = Modifier.onSizeChanged { size ->
-                            onDockHeightChanged(with(density) { size.height.toDp() })
-                        },
-                    ) {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         DockHandle(dockVisible = dockVisible, onToggle = onToggleDock)
                         AnimatedVisibility(
                             visible = dockVisible,

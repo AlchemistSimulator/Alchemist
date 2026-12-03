@@ -68,7 +68,7 @@ internal fun AlchemistUiRoot(state: AlchemistUiState, controller: ComposeUiContr
                         animationSpec = tween(INSPECTOR_SLIDE_MILLIS),
                     )
                     val inspectorSpace = shownInspectorWidth(inspectorWidth, inspectorRoom) + OverlayMargin
-                    var dockHeight by remember { mutableStateOf(0.dp) }
+                    var barHeight by remember { mutableStateOf(0.dp) }
                     var dockVisible by remember { mutableStateOf(true) }
                     var helpVisible by remember { mutableStateOf(false) }
                     Box(
@@ -91,7 +91,11 @@ internal fun AlchemistUiRoot(state: AlchemistUiState, controller: ComposeUiContr
                             modifier = Modifier.fillMaxSize(),
                             cornerPadding = PaddingValues(
                                 end = inspectorSpace * inspectorShare,
-                                bottom = dockHeight * inspectorShare,
+                                bottom = barHeight * inspectorShare,
+                            ),
+                            covered = PaddingValues(
+                                end = inspectorSpace * inspectorShare,
+                                bottom = barHeight + helpMargin,
                             ),
                         )
                         Row(modifier = Modifier.fillMaxSize()) {
@@ -102,7 +106,7 @@ internal fun AlchemistUiRoot(state: AlchemistUiState, controller: ComposeUiContr
                                 controller = controller,
                                 dockVisible = dockVisible,
                                 onToggleDock = { dockVisible = !dockVisible },
-                                onDockHeightChanged = { height -> dockHeight = height },
+                                onBarHeightChanged = { height -> barHeight = height },
                                 helpVisible = helpVisible,
                                 onToggleHelp = { helpVisible = !helpVisible },
                                 modifier = Modifier

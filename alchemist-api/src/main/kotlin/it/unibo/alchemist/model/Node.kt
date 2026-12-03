@@ -191,19 +191,20 @@ interface Node<T> :
      */
     companion object {
         /**
-         * Returns the node property of the reified type [C].
+         * Returns the node capability of the reified type [C].
          *
-         * @receiver the node from which to retrieve the property.
-         * @return the property of type [C].
-         * @throws IllegalArgumentException if no compatible property is present.
+         * @receiver the node from which to retrieve the capability.
+         * @return the capability of type [C].
+         * @throws IllegalArgumentException if no compatible capability is present.
          */
         inline fun <T, reified C : Capability<T>> Node<T>.capability(): C = capability(C::class)
 
         /**
-         * Returns the node property of the reified type [C], or null if the node does not have a compatible property.
+         * Returns the node capability of the reified type [C],
+         * or null if the node does not have a compatible capability.
          *
-         * @receiver the node from which to retrieve the property.
-         * @return the property of type [C] if present, or null otherwise.
+         * @receiver the node from which to retrieve the capability.
+         * @return the capability of type [C] if present, or null otherwise.
          */
         inline fun <T, reified C : Capability<T>> Node<T>.capabilityOrNull(): C? = when {
             capabilities.size <= 1 -> capabilities.firstOrNull() as? C

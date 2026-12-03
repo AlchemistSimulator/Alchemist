@@ -14,7 +14,7 @@ import it.unibo.alchemist.model.Node
 import it.unibo.alchemist.model.Node.Companion.capability
 import it.unibo.alchemist.model.Node.Companion.capabilityOrNull
 import it.unibo.alchemist.model.NodeReaction
-import it.unibo.alchemist.model.biochemistry.Cell
+import it.unibo.alchemist.model.biochemistry.CellCapability
 import it.unibo.alchemist.model.biochemistry.molecules.Junction
 import org.apache.commons.math3.random.RandomGenerator
 
@@ -29,7 +29,7 @@ class AddJunctionInCell(
     randomGenerator: RandomGenerator,
 ) : AbstractNeighborAction<Double>(reaction, environment, randomGenerator) {
     init {
-        targetNode.capability<Double, Cell<*>>()
+        targetNode.capability<Double, CellCapability<*>>()
     }
 
     override fun cloneOnNodeReaction(newReaction: NodeReaction<Double>): AddJunctionInCell =
@@ -46,12 +46,12 @@ class AddJunctionInCell(
      * Creates the junction from the node to [neighbor].
      */
     override fun execute(neighbor: Node<Double>) {
-        if (neighbor.capabilityOrNull<Double, Cell<*>>() == null) {
+        if (neighbor.capabilityOrNull<Double, CellCapability<*>>() == null) {
             throw UnsupportedOperationException(
-                "Can't add Junction in a node with no ${Cell::class.simpleName}",
+                "Can't add Junction in a node with no ${CellCapability::class.simpleName}",
             )
         }
-        targetNode.capability<Double, Cell<*>>().addJunction(junction, neighbor)
+        targetNode.capability<Double, CellCapability<*>>().addJunction(junction, neighbor)
     }
 
     override fun toString(): String = "add junction $junction in node"

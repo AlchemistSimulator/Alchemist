@@ -11,7 +11,7 @@ package it.unibo.alchemist.model.biochemistry.actions
 
 import it.unibo.alchemist.model.Node.Companion.capability
 import it.unibo.alchemist.model.biochemistry.BiochemistryIncarnation
-import it.unibo.alchemist.model.biochemistry.CircularCell
+import it.unibo.alchemist.model.biochemistry.CircularCellCapability
 import it.unibo.alchemist.model.biochemistry.environments.BioRect2DEnvironmentNoOverlap
 import it.unibo.alchemist.model.biochemistry.molecules.Biomolecule
 import it.unibo.alchemist.model.biochemistry.nodes.EnvironmentNodeImpl
@@ -45,7 +45,7 @@ class ChemotacticPolarizationTest {
         polarization.execute()
         assertEquals(
             Euclidean2DPosition(1.0, 0.0),
-            cell.capability<Double, CircularCell>().polarizationVersor,
+            cell.capability<Double, CircularCellCapability>().polarizationVersor,
         )
     }
 

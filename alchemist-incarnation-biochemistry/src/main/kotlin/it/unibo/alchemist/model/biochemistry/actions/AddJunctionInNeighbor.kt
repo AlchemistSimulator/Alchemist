@@ -15,7 +15,7 @@ import it.unibo.alchemist.model.Node.Companion.capability
 import it.unibo.alchemist.model.Node.Companion.capabilityOrNull
 import it.unibo.alchemist.model.NodeReaction
 import it.unibo.alchemist.model.Position
-import it.unibo.alchemist.model.biochemistry.Cell
+import it.unibo.alchemist.model.biochemistry.CellCapability
 import it.unibo.alchemist.model.biochemistry.molecules.Junction
 import org.apache.commons.math3.random.RandomGenerator
 
@@ -33,8 +33,8 @@ class AddJunctionInNeighbor<P : Position<out P>>(
 ) : AbstractNeighborAction<Double>(reaction, environment, randomGenerator) {
     @Suppress("UNCHECKED_CAST") // The environment was provided with position type P at construction.
     override fun cloneOnNodeReaction(newReaction: NodeReaction<Double>): AddJunctionInNeighbor<P> {
-        requireNotNull(newReaction.host.capabilityOrNull<Double, Cell<*>>()) {
-            "Node must have a ${Cell::class.simpleName}"
+        requireNotNull(newReaction.host.capabilityOrNull<Double, CellCapability<*>>()) {
+            "Node must have a ${CellCapability::class.simpleName}"
         }
         return AddJunctionInNeighbor(environment as Environment<Double, P>, newReaction, junction, randomGenerator)
     }
@@ -50,12 +50,12 @@ class AddJunctionInNeighbor<P : Position<out P>>(
      * Creates the junction from [neighbor] to the node.
      */
     override fun execute(neighbor: Node<Double>) {
-        if (neighbor.capabilityOrNull<Double, Cell<*>>() == null) {
+        if (neighbor.capabilityOrNull<Double, CellCapability<*>>() == null) {
             throw UnsupportedOperationException(
-                "Can't add Junction in a node with no ${Cell::class.simpleName}",
+                "Can't add Junction in a node with no ${CellCapability::class.simpleName}",
             )
         }
-        neighbor.capability<Double, Cell<*>>().addJunction(junction, targetNode)
+        neighbor.capability<Double, CellCapability<*>>().addJunction(junction, targetNode)
     }
 
     override fun toString(): String = "add junction $junction in neighbor"

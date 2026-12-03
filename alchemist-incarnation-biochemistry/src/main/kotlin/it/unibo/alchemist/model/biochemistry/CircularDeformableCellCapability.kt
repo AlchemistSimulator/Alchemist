@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2010-2023, Danilo Pianini and contributors
+ * Copyright (C) 2010-2026, Danilo Pianini and contributors
  * listed, for each module, in the respective subproject's build.gradle.kts file.
  *
  * This file is part of Alchemist, and is distributed under the terms of the
@@ -12,7 +12,7 @@ package it.unibo.alchemist.model.biochemistry
 /**
  * A node's capability to behave as a circular deformable cell.
  */
-interface CircularDeformableCell : CircularCell {
+interface CircularDeformableCellCapability : CircularCellCapability {
     /**
      *
      * The max diameter that this cell can have, e.g. the diameter that this cell has if no other cell is around.
@@ -23,8 +23,7 @@ interface CircularDeformableCell : CircularCell {
      *
      * The max radius that this cell can have, e.g. the radius that this cell has if no other cell is around.
      */
-    val maximumRadius: Double
-        get() = maximumDiameter / 2
+    val maximumRadius: Double get() = maximumDiameter / 2
 
     /**
      * Cellular rigidity.

@@ -11,15 +11,15 @@ package it.unibo.alchemist.model.biochemistry.properties
 
 import it.unibo.alchemist.model.Environment
 import it.unibo.alchemist.model.Node
-import it.unibo.alchemist.model.biochemistry.Cell
-import it.unibo.alchemist.model.biochemistry.CircularCell
+import it.unibo.alchemist.model.biochemistry.CellCapability
+import it.unibo.alchemist.model.biochemistry.CircularCellCapability
 import it.unibo.alchemist.model.biochemistry.molecules.Junction
 import it.unibo.alchemist.model.observables.ObservableMutableMap
 import it.unibo.alchemist.model.positions.Euclidean2DPosition
 import it.unibo.alchemist.model.properties.AbstractCapability
 
 /**
- * Base implementation of a [CircularCell].
+ * Base implementation of a [CircularCellCapability].
  */
 class CircularCell
 @JvmOverloads
@@ -30,8 +30,8 @@ constructor(
     override val junctions: ObservableMutableMap<Junction, ObservableMutableMap<Node<Double>, Int>> =
         ObservableMutableMap(),
 ) : AbstractCapability<Double>(node),
-    CircularCell,
-    Cell<Euclidean2DPosition> by Cell(environment, node, junctions) {
+    CircularCellCapability,
+    CellCapability<Euclidean2DPosition> by Cell(environment, node, junctions) {
     init {
         require(diameter >= 0) { "Diameter must be non-negative: $diameter" }
     }

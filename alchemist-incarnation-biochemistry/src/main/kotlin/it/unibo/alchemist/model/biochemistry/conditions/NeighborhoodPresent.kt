@@ -12,12 +12,12 @@ package it.unibo.alchemist.model.biochemistry.conditions
 import it.unibo.alchemist.model.Environment
 import it.unibo.alchemist.model.Node
 import it.unibo.alchemist.model.NodeReaction
-import it.unibo.alchemist.model.biochemistry.Cell
+import it.unibo.alchemist.model.biochemistry.CellCapability
 import it.unibo.alchemist.model.observables.util.MutableObservables.observe
 import it.unibo.alchemist.model.observation.Observable
 
 /**
- * A condition valid when the node has at least one neighboring cell, namely a neighbor with a [Cell].
+ * A condition valid when the node has at least one neighboring cell, namely a neighbor with a [CellCapability].
  *
  * @param T the concentration type
  */
@@ -39,5 +39,5 @@ class NeighborhoodPresent<T>(private val environment: Environment<T, *>, reactio
 
     override fun toString(): String = "$targetNode has at least one neighboring cell"
 
-    private fun isCell(node: Node<T>): Boolean = node.capabilities.any { it is Cell<*> }
+    private fun isCell(node: Node<T>): Boolean = node.capabilities.any { it is CellCapability<*> }
 }

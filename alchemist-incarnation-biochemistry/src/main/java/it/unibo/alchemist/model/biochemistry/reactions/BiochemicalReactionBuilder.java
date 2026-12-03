@@ -21,7 +21,7 @@ import it.unibo.alchemist.model.Reaction;
 import it.unibo.alchemist.model.TimeDistribution;
 import it.unibo.alchemist.model.biochemistry.BiochemistryIncarnation;
 import it.unibo.alchemist.model.biochemistry.BiochemistryParseException;
-import it.unibo.alchemist.model.biochemistry.Cell;
+import it.unibo.alchemist.model.biochemistry.CellCapability;
 import it.unibo.alchemist.model.biochemistry.actions.AddJunctionInCell;
 import it.unibo.alchemist.model.biochemistry.actions.AddJunctionInNeighbor;
 import it.unibo.alchemist.model.biochemistry.actions.ChangeBiomolConcentrationInCell;
@@ -170,7 +170,7 @@ public class BiochemicalReactionBuilder<P extends Position<P> & Vector<P>> {
 
         private final Factory factory;
         private final @Nonnull RandomGenerator rand;
-        private final @Nullable Cell<Euclidean2DPosition> cell;
+        private final @Nullable CellCapability<Euclidean2DPosition> cell;
         private final @Nonnull Environment<Double, P> environment;
         private final @Nonnull NodeReaction<Double> reaction;
         private final List<Condition<Double>> conditionList = new ArrayList<>(0);
@@ -190,7 +190,7 @@ public class BiochemicalReactionBuilder<P extends Position<P> & Vector<P>> {
             @Nonnull final Environment<Double, P> environment
         ) {
             this.rand = rand;
-            this.cell = currentNode.capabilityOrNull(Cell.class);
+            this.cell = currentNode.capabilityOrNull(CellCapability.class);
             this.environment = environment;
             reaction = new BiochemicalNodeReaction(currentNode, timeDistribution, this.environment, rand);
             factory = new FactoryBuilder()
@@ -400,7 +400,7 @@ public class BiochemicalReactionBuilder<P extends Position<P> & Vector<P>> {
                 actionList.add(new AddJunctionInNeighbor<>(environment, reaction, reverseJunction(j), rand));
             } else {
                 throw new UnsupportedOperationException(
-                        "Junctions are supported ONLY in nodes with " + Cell.class.getSimpleName()
+                        "Junctions are supported ONLY in nodes with " + CellCapability.class.getSimpleName()
                 );
             }
             return reaction;
@@ -428,7 +428,7 @@ public class BiochemicalReactionBuilder<P extends Position<P> & Vector<P>> {
                     actionList.add(new RemoveJunctionInNeighbor(environment, reaction, reverseJunction(j), rand));
                 } else {
                     throw new UnsupportedOperationException(
-                            "Junctions are supported ONLY in node with " + Cell.class.getSimpleName()
+                            "Junctions are supported ONLY in node with " + CellCapability.class.getSimpleName()
                     );
                 }
             });
@@ -465,7 +465,7 @@ public class BiochemicalReactionBuilder<P extends Position<P> & Vector<P>> {
                 return reaction;
             } else {
                 throw new UnsupportedOperationException(
-                        "Junctions are supported ONLY in nodes with " + Cell.class.getSimpleName()
+                        "Junctions are supported ONLY in nodes with " + CellCapability.class.getSimpleName()
                 );
             }
         }

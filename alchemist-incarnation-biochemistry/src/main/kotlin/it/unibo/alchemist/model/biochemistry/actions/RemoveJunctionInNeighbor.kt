@@ -14,7 +14,7 @@ import it.unibo.alchemist.model.Node
 import it.unibo.alchemist.model.Node.Companion.capability
 import it.unibo.alchemist.model.Node.Companion.capabilityOrNull
 import it.unibo.alchemist.model.NodeReaction
-import it.unibo.alchemist.model.biochemistry.Cell
+import it.unibo.alchemist.model.biochemistry.CellCapability
 import it.unibo.alchemist.model.biochemistry.molecules.Junction
 import org.apache.commons.math3.random.RandomGenerator
 
@@ -29,9 +29,9 @@ class RemoveJunctionInNeighbor(
     randomGenerator: RandomGenerator,
 ) : AbstractNeighborAction<Double>(reaction, environment, randomGenerator) {
     init {
-        if (targetNode.capabilityOrNull<Double, Cell<*>>() == null) {
+        if (targetNode.capabilityOrNull<Double, CellCapability<*>>() == null) {
             throw UnsupportedOperationException(
-                "This Action can be set only in nodes with ${Cell::class.simpleName}",
+                "This Action can be set only in nodes with ${CellCapability::class.simpleName}",
             )
         }
     }
@@ -48,12 +48,12 @@ class RemoveJunctionInNeighbor(
      * Removes the junction from [neighbor] to the node.
      */
     override fun execute(neighbor: Node<Double>) {
-        if (neighbor.capabilityOrNull<Double, Cell<*>>() == null) {
+        if (neighbor.capabilityOrNull<Double, CellCapability<*>>() == null) {
             throw UnsupportedOperationException(
-                "Can't remove Junction in a node with no ${Cell::class.simpleName}",
+                "Can't remove Junction in a node with no ${CellCapability::class.simpleName}",
             )
         }
-        neighbor.capability<Double, Cell<*>>().removeJunction(
+        neighbor.capability<Double, CellCapability<*>>().removeJunction(
             junction,
             targetNode,
         )

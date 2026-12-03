@@ -13,7 +13,7 @@ import it.unibo.alchemist.model.Environment
 import it.unibo.alchemist.model.Node
 import it.unibo.alchemist.model.Node.Companion.capabilityOrNull
 import it.unibo.alchemist.model.NodeReaction
-import it.unibo.alchemist.model.biochemistry.Cell
+import it.unibo.alchemist.model.biochemistry.CellCapability
 import it.unibo.alchemist.model.biochemistry.molecules.Biomolecule
 import it.unibo.alchemist.model.biochemistry.util.toMoleculeCount
 import it.unibo.alchemist.model.observables.util.MutableObservables.observe
@@ -43,7 +43,7 @@ class BiomolPresentInNeighbor(
     }
 
     override fun observeNeighborWeight(neighbor: Node<Double>): Observable<Double> =
-        neighbor.takeIf { it.capabilityOrNull<Double, Cell<*>>() != null }?.let { n ->
+        neighbor.takeIf { it.capabilityOrNull<Double, CellCapability<*>>() != null }?.let { n ->
             // the neighbor is eligible, its propensity is computed using the concentration of the biomolecule
             n.concentrationOf(molecule).map { maybeValue ->
                 maybeValue.fold(

@@ -12,7 +12,7 @@ package it.unibo.alchemist.model.biochemistry.actions
 import it.unibo.alchemist.model.Environment
 import it.unibo.alchemist.model.Node.Companion.capabilityOrNull
 import it.unibo.alchemist.model.NodeReaction
-import it.unibo.alchemist.model.biochemistry.Cell
+import it.unibo.alchemist.model.biochemistry.CellCapability
 import it.unibo.alchemist.model.biochemistry.EnvironmentNode
 import it.unibo.alchemist.model.biochemistry.molecules.Biomolecule
 import it.unibo.alchemist.model.biochemistry.util.Nodes.getOrZeroConcentration
@@ -21,7 +21,7 @@ import org.apache.commons.math3.random.RandomGenerator
 
 /**
  * Changes the concentration of [biomolecule] in the environment nodes around the node by [deltaConcentration].
- * The node must be an [EnvironmentNode] or have a [Cell].
+ * The node must be an [EnvironmentNode] or have a [CellCapability].
  */
 class ChangeBiomolConcentrationInEnv(
     private val environment: Environment<Double, *>,
@@ -41,9 +41,9 @@ class ChangeBiomolConcentrationInEnv(
     ) : this(environment, reaction, biomolecule, -1.0, randomGenerator)
 
     init {
-        if (targetNode !is EnvironmentNode && targetNode.capabilityOrNull<Double, Cell<*>>() == null) {
+        if (targetNode !is EnvironmentNode && targetNode.capabilityOrNull<Double, CellCapability<*>>() == null) {
             throw UnsupportedOperationException(
-                "This condition can be set only in Node with nodes with ${Cell::class.simpleName} or " +
+                "This condition can be set only in Node with nodes with ${CellCapability::class.simpleName} or " +
                     EnvironmentNode::class.simpleName,
             )
         }

@@ -22,7 +22,7 @@ class CellTest {
     private val randomGenerator = MersenneTwister(0)
     private val incarnation = BiochemistryIncarnation()
     private val environment = BioRect2DEnvironment(incarnation)
-    private val cell = incarnation.createNode(randomGenerator, environment, null).capability<Double, Cell<*>>()
+    private val cell: CellCapability<*> = incarnation.createNode(randomGenerator, environment, null).capability()
     private val neighbors = List(2) { incarnation.createNode(randomGenerator, environment, null) }
     private val junction = Junction("A-B", emptyMap(), emptyMap())
 

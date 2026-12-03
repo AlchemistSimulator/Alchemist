@@ -13,8 +13,8 @@ import com.google.common.base.Optional;
 import it.unibo.alchemist.model.Neighborhood;
 import it.unibo.alchemist.model.Node;
 import it.unibo.alchemist.model.biochemistry.BiochemistryIncarnation;
-import it.unibo.alchemist.model.biochemistry.CircularCell;
-import it.unibo.alchemist.model.biochemistry.CircularDeformableCell;
+import it.unibo.alchemist.model.biochemistry.CircularCellCapability;
+import it.unibo.alchemist.model.biochemistry.CircularDeformableCellCapability;
 import it.unibo.alchemist.model.biochemistry.EnvironmentSupportingDeformableCells;
 import it.unibo.alchemist.model.observables.util.MutableObservables;
 import it.unibo.alchemist.model.observation.MutableObservable;
@@ -76,17 +76,17 @@ public final class BioRect2DEnvironmentNoOverlap
     protected boolean nodeShouldBeAdded(@Nonnull final Node<Double> node, @Nonnull final Euclidean2DPosition position) {
         final boolean isWithinLimits = super.nodeShouldBeAdded(node, position);
         if (isWithinLimits) {
-            if (node.capabilityOrNull(CircularCell.class) != null) {
+            if (node.capabilityOrNull(CircularCellCapability.class) != null) {
                 double range = getMaxDiameterAmongCellWithCircularShape();
-                if (node.capability(CircularCell.class).getDiameter() > range) {
-                    range = node.capability(CircularCell.class).getDiameter();
+                if (node.capability(CircularCellCapability.class).getDiameter() > range) {
+                    range = node.capability(CircularCellCapability.class).getDiameter();
                 }
-                final double nodeRadius = node.capability(CircularCell.class).getRadius();
+                final double nodeRadius = node.capability(CircularCellCapability.class).getRadius();
                 return range <= 0
                         || nodesAround(position, range).stream()
-                            .filter(n -> n.capabilityOrNull(CircularCell.class) != null)
+                            .filter(n -> n.capabilityOrNull(CircularCellCapability.class) != null)
                             .noneMatch(n -> currentPositionOf(n).distanceTo(position) < nodeRadius
-                                    + n.capability(CircularCell.class).getRadius());
+                                    + n.capability(CircularCellCapability.class).getRadius());
             } else {
                 return true;
             }
@@ -105,7 +105,7 @@ public final class BioRect2DEnvironmentNoOverlap
             @Nonnull final Euclidean2DPosition desired
     ) {
         final Euclidean2DPosition withinLimits = super.farthestReachablePosition(node, desired);
-        return node.capabilityOrNull(CircularCell.class) == null
+        return node.capabilityOrNull(CircularCellCapability.class) == null
             ? withinLimits
             : findNearestFreePosition(node, currentPositionOf(node), withinLimits);
     }
@@ -125,7 +125,7 @@ public final class BioRect2DEnvironmentNoOverlap
             return requestedPos;
         }
         final double distanceToScan = distanceToReq + nodeToMove
-                .capability(CircularCell.class).getRadius() + (maxDiameter / 2);
+                .capability(CircularCellCapability.class).getRadius() + (maxDiameter / 2);
         final double halfDistance = distanceToScan / 2;
         // compute the position of the midpoint between originalPos and a point at distance distanceToScan
         final double rx = requestedPos.getX();
@@ -145,18 +145,18 @@ public final class BioRect2DEnvironmentNoOverlap
         double range = FastMath.sqrt(FastMath.pow(halfDistance, 2) + FastMath.pow(maxDiameter, 2));
         final double newMaxDiameter = nodesAround(midPoint, range).stream()
                 .parallel()
-                .filter(n -> n.capabilityOrNull(CircularCell.class) != null)
-                .mapToDouble(n -> n.capability(CircularCell.class).getDiameter())
+                .filter(n -> n.capabilityOrNull(CircularCellCapability.class) != null)
+                .mapToDouble(n -> n.capability(CircularCellCapability.class).getDiameter())
                 .max()
                 .orElse(0);
         final double newDistanceToScan = distanceToReq
-                + nodeToMove.capability(CircularCell.class).getRadius() + newMaxDiameter / 2;
+                + nodeToMove.capability(CircularCellCapability.class).getRadius() + newMaxDiameter / 2;
         final double newHalfDistance = newDistanceToScan / 2;
         final Euclidean2DPosition vecToMid2 = new Euclidean2DPosition(xVer * newHalfDistance, yVer * newHalfDistance);
         final Euclidean2DPosition newMidPoint = originalPos.plus(vecToMid2);
         range = FastMath.sqrt(FastMath.pow(newHalfDistance, 2) + FastMath.pow(newMaxDiameter, 2));
         return nodesAround(newMidPoint, range).stream()
-                .filter(n -> !n.equals(nodeToMove) && n.capabilityOrNull(CircularCell.class) != null)
+                .filter(n -> !n.equals(nodeToMove) && n.capabilityOrNull(CircularCellCapability.class) != null)
                 .filter(n -> selectNodes(n, nodeToMove, currentPositionOf(nodeToMove), requestedPos, xVer, yVer))
                 .map(n -> getPositionIfNodeIsObstacle(nodeToMove, n, originalPos, oy, ox, ry, rx))
                 .filter(Optional::isPresent)
@@ -189,8 +189,8 @@ public final class BioRect2DEnvironmentNoOverlap
                 oppositeVersor.getX() * nodeOrientationFromReq.getX()
                 + oppositeVersor.getY() * nodeOrientationFromReq.getY();
         if (scalarProductResult2 <= 0) {
-            return nodePos.distanceTo(requestedPos) < node.capability(CircularCell.class).getRadius()
-                    + nodeToMove.capability(CircularCell.class).getRadius()
+            return nodePos.distanceTo(requestedPos) < node.capability(CircularCellCapability.class).getRadius()
+                    + nodeToMove.capability(CircularCellCapability.class).getRadius()
                     && scalarProductResult1 >= 0;
         }
         return scalarProductResult1 >= 0;
@@ -212,8 +212,8 @@ public final class BioRect2DEnvironmentNoOverlap
         final double yn = possibleObstaclePosition.getY();
         final double xn = possibleObstaclePosition.getX();
         // cellular range
-        final double cellRange = node.capability(CircularCell.class).getRadius()
-                + nodeToMove.capability(CircularCell.class).getRadius();
+        final double cellRange = node.capability(CircularCellCapability.class).getRadius()
+                + nodeToMove.capability(CircularCellCapability.class).getRadius();
         // compute intersection
         final double xIntersect;
         final double yIntersect;
@@ -265,11 +265,11 @@ public final class BioRect2DEnvironmentNoOverlap
         final @Nonnull Neighborhood<Double> neighborhood
     ) {
         super.nodeAdded(node, position, neighborhood);
-        final var cell = node.capabilityOrNull(CircularCell.class);
+        final var cell = node.capabilityOrNull(CircularCellCapability.class);
         if (cell != null && cell.getDiameter() > getMaxDiameterAmongCellWithCircularShape()) {
             biggestCellWithCircularArea = Optional.of(node);
         }
-        final var deformableCell = node.capabilityOrNull(CircularDeformableCell.class);
+        final var deformableCell = node.capabilityOrNull(CircularDeformableCellCapability.class);
         if (deformableCell != null
             && deformableCell.getMaximumDiameter() > maxDiameterAmongCircularDeformableCells.getCurrent()) {
             biggestCircularDeformableCell = Optional.of(node);
@@ -279,14 +279,14 @@ public final class BioRect2DEnvironmentNoOverlap
 
     @Override
     protected void nodeRemoved(final @Nonnull Node<Double> node, final @Nonnull Neighborhood<Double> neighborhood) {
-        if (node.capabilityOrNull(CircularCell.class) != null) {
+        if (node.capabilityOrNull(CircularCellCapability.class) != null) {
             if (biggestCircularDeformableCell.isPresent() && biggestCircularDeformableCell.get().equals(node)) {
-                biggestCircularDeformableCell = getBiggest(CircularDeformableCell.class)
-                        .transform(CircularDeformableCell::getNode);
+                biggestCircularDeformableCell = getBiggest(CircularDeformableCellCapability.class)
+                        .transform(CircularDeformableCellCapability::getNode);
             }
             if (biggestCellWithCircularArea.isPresent() && biggestCellWithCircularArea.get().equals(node)) {
-                biggestCellWithCircularArea = getBiggest(CircularCell.class)
-                        .transform(CircularCell::getNode);
+                biggestCellWithCircularArea = getBiggest(CircularCellCapability.class)
+                        .transform(CircularCellCapability::getNode);
             }
         }
         updateMaxDiameterAmongCircularDeformableCells();
@@ -294,12 +294,20 @@ public final class BioRect2DEnvironmentNoOverlap
 
     private <C> Optional<C> getBiggest(final Class<C> cellClass) {
         final boolean isDeformable;
-        if (cellClass.equals(CircularDeformableCell.class)) {
+        if (cellClass.equals(CircularDeformableCellCapability.class)) {
             isDeformable = true;
-        } else if (cellClass.equals(CircularCell.class)) {
+        } else if (cellClass.equals(CircularCellCapability.class)) {
             isDeformable = false;
         } else {
-            throw new UnsupportedOperationException("Input type must be CellWithCircuolarShape or CircularDeformableCell");
+            throw new UnsupportedOperationException(
+                "Input type must be a "
+                    + CircularCellCapability.class.getSimpleName()
+                    + " or a "
+                    + CircularDeformableCellCapability.class.getSimpleName()
+                    + ", but was "
+                    + cellClass.getSimpleName()
+                    + "instead"
+            );
         }
 
         return getNodes().getCurrent().stream()
@@ -366,9 +374,9 @@ public final class BioRect2DEnvironmentNoOverlap
 
     private double getDiameterFromCell(final Optional<Node<Double>> biggest) {
         return biggest
-                .transform(n -> n.capabilityOrNull(CircularDeformableCell.class) != null
-                        ? n.capability(CircularDeformableCell.class).getMaximumDiameter()
-                        : n.capability(CircularCell.class).getDiameter())
+                .transform(n -> n.capabilityOrNull(CircularDeformableCellCapability.class) != null
+                        ? n.capability(CircularDeformableCellCapability.class).getMaximumDiameter()
+                        : n.capability(CircularCellCapability.class).getDiameter())
                 .or(0d);
     }
         }

@@ -18,7 +18,7 @@ import it.unibo.alchemist.model.Position;
 import it.unibo.alchemist.model.Reaction;
 import it.unibo.alchemist.model.Time;
 import it.unibo.alchemist.model.biochemistry.BiochemistryIncarnation;
-import it.unibo.alchemist.model.biochemistry.CircularCell;
+import it.unibo.alchemist.model.biochemistry.CircularCellCapability;
 import it.unibo.alchemist.model.environments.Euclidean2DEnvironment;
 import it.unibo.alchemist.model.networks.NoLinks;
 import it.unibo.alchemist.model.positions.Euclidean2DPosition;
@@ -280,7 +280,7 @@ class TestBioRect2DEnvironmentNoOverlap {
         final Euclidean2DPosition p5 = new Euclidean2DPosition(
                 0.2,
                 FastMath.sqrt(FastMath.pow(cellToMove4
-                        .capability(CircularCell.class).getDiameter(), 2) - FastMath.pow(0.2, 2))
+                        .capability(CircularCellCapability.class).getDiameter(), 2) - FastMath.pow(0.2, 2))
         );
         final Node<Double> c5 = createNode(LITTLE_CELL_DIAMETER);
         environment.addNode(c5, p5);
@@ -660,7 +660,7 @@ class TestBioRect2DEnvironmentNoOverlap {
     }
 
     private List<Node<Double>> getOverlappingNodes(final Node<Double> node) {
-        final double diameter = node.capability(CircularCell.class).getDiameter();
+        final double diameter = node.capability(CircularCellCapability.class).getDiameter();
         return environment.nodesAround(node, diameter).stream()
                 .filter(n -> environment.distanceBetween(node, n) < diameter)
                 .collect(Collectors.toList());
@@ -787,7 +787,7 @@ class TestBioRect2DEnvironmentNoOverlap {
 
             private Stream<? extends Node<Double>> getNodes() {
                 return env.getNodes().getCurrent().stream()
-                    .filter(n -> n.capabilityOrNull(CircularCell.class) != null);
+                    .filter(n -> n.capabilityOrNull(CircularCellCapability.class) != null);
             }
 
             private boolean thereIsOverlap(final Environment<Double, Euclidean2DPosition> env) {
@@ -796,8 +796,8 @@ class TestBioRect2DEnvironmentNoOverlap {
                         getNodes()
                             .filter(c -> !c.equals(n))
                             .filter(c ->
-                                env.distanceBetween(n, c) < n.capability(CircularCell.class).getRadius()
-                                    + c.capability(CircularCell.class).getRadius() - DELTA
+                                env.distanceBetween(n, c) < n.capability(CircularCellCapability.class).getRadius()
+                                    + c.capability(CircularCellCapability.class).getRadius() - DELTA
                             )
                             .map(c -> new Pair<>(n, c))
                     )
@@ -809,8 +809,8 @@ class TestBioRect2DEnvironmentNoOverlap {
                                 + "Their distance is: " + env.distanceBetween(e.getFirst(), e.getSecond())
                                 + " but should be greater than "
                                 + (
-                                    e.getFirst().capability(CircularCell.class).getRadius()
-                                    + e.getSecond().capability(CircularCell.class).getRadius()
+                                    e.getFirst().capability(CircularCellCapability.class).getRadius()
+                                    + e.getSecond().capability(CircularCellCapability.class).getRadius()
                                 )
                         )
                     );

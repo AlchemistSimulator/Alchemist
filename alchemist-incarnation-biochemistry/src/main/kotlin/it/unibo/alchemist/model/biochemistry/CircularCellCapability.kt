@@ -14,7 +14,7 @@ import it.unibo.alchemist.model.positions.Euclidean2DPosition
 /**
  * A node's capability to behave as a cell with a circular area.
  */
-interface CircularCell : Cell<Euclidean2DPosition> {
+interface CircularCellCapability : CellCapability<Euclidean2DPosition> {
     /**
      * The diameter of the cell.
      */

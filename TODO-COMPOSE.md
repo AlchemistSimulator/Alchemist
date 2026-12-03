@@ -196,6 +196,9 @@ Five layers, each depending only on those above it:
 - [x] `Effect`: `name`, `enabled`, plus the parameters of its type, as properties. Ids come with the effects panel, if editing needs them.
   - [x] **Node effects** are applied to each visible node. `PlainNodes` draws each node as a dot, as the viewport did before effects.
   - [ ] **Scene effects** are drawn once per frame: obstacles, layers, graphs. `PlainLinks` is the first: links are a scene effect, and `ScreenScene` gives scene effects the links on screen, worked out only if one draws them.
+  - [ ] **Effects fixed on screen.** Scene effects already draw over the whole viewport in screen pixels, but `ScreenScene` gives them only the links and the zoom. Give it the distance in the world between two points on screen (through the projection, so it holds on maps too), and a `TextMeasurer` created once by the viewport, since `draw` is not composable.
+  - [ ] **Scale bar as an effect.** `ScaleBar` replaces the `ViewportGridLegend` panel: a bar with its world length, in a corner of the canvas, with configurable color, corner and size. Drawn on the canvas, it follows its colors and shows in screenshots and image sequences.
+  - [ ] **Grid as an effect.** The background grid (`drawGrid`) becomes a `Grid` effect; with the scale bar, in a "Reference" group.
 - [x] `EffectGroup`: `name`, `enabled`, `opacity`, and an ordered list of effects. The UI shows an ordered list of groups. Toggling a group shows or hides a whole visualisation in one click; toggling an effect within a group fine-tunes it.
 - [ ] **Data requirements.** So far, each effect declares what each node drawn carries (`Effect.nodeRequest`), and the UI asks the region drawn for the sum of those of the effects shown. Each effect declares what it needs, for example "concentration of molecule `x`", "property `p` of molecule `x`" (DrawShape semantics through `Incarnation.getProperty`), "obstacles", "layer `L` sampled at N×N", "navigation graph". The requirements are part of the snapshot request (layer 2): the builder collects only the union of those of enabled effects. Disabled groups cost nothing.
 - [x] **Rendering.** A common renderer draws effects through `DrawScope`, in group order and effect order within a group, applying group opacity. The UI state holds the configuration, `EffectConfiguration.DEFAULT` until one can be given; the selection halo stays with the viewport, under the effects.
@@ -273,7 +276,7 @@ Five layers, each depending only on those above it:
   - integer zoom levels with scaled tiles in between for smooth zoom;
   - parent-tile fallback while tiles load.
 - [ ] **Tile source configuration:** URL template and attribution, OSM by default. Follow the OSM tile usage policy: a meaningful User-Agent, as in `InitMapsForge.kt`, and a visible "© OpenStreetMap contributors" attribution.
-- [ ] **Scale bar.**
+- [ ] **Scale bar.** The `ScaleBar` effect (Phase 3) measures at its own place on screen, since on maps the scale changes from place to place.
 - [ ] **Browser:** tiles are fetched by the client directly, or proxied by the server when CORS or offline use requires it.
 - [ ] **Map as an effect group.** The base map is the bottom group, "Map", toggleable like any other.
 - [ ] **Snapshot scenario** with a small map environment from `alchemist-maps` test resources. Snapshots use a local tile fixture to avoid network access.

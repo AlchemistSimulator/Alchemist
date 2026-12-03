@@ -12,8 +12,8 @@ package it.unibo.alchemist.model.biochemistry.conditions
 import it.unibo.alchemist.model.Node.Companion.capability
 import it.unibo.alchemist.model.Node.Companion.capabilityOrNull
 import it.unibo.alchemist.model.NodeReaction
-import it.unibo.alchemist.model.biochemistry.CircularCell
-import it.unibo.alchemist.model.biochemistry.CircularDeformableCell
+import it.unibo.alchemist.model.biochemistry.CircularCellCapability
+import it.unibo.alchemist.model.biochemistry.CircularDeformableCellCapability
 import it.unibo.alchemist.model.biochemistry.EnvironmentSupportingDeformableCells
 import it.unibo.alchemist.model.conditions.AbstractLocalCondition
 import it.unibo.alchemist.model.observables.util.MutableObservables.observe
@@ -42,8 +42,8 @@ class TensionPresent(private val environment: EnvironmentSupportingDeformableCel
         }
 
     init {
-        requireNotNull(targetNode.capabilityOrNull<Double, CircularDeformableCell>()) {
-            "Node must have a ${CircularDeformableCell::class.simpleName}"
+        requireNotNull(targetNode.capabilityOrNull<Double, CircularDeformableCellCapability>()) {
+            "Node must have a ${CircularDeformableCellCapability::class.simpleName}"
         }
         setValidity(mechanics.map(MechanicalState::valid))
     }
@@ -59,17 +59,17 @@ class TensionPresent(private val environment: EnvironmentSupportingDeformableCel
 
     private fun computeMechanicalState(range: Double): MechanicalState {
         val thisNode = targetNode
-        val thisCell = thisNode.capability<Double, CircularDeformableCell>()
+        val thisCell = thisNode.capability<Double, CircularDeformableCellCapability>()
         var valid = false
         var totalTension = 0.0
         environment
             .nodesAround(thisNode, range)
             .mapNotNull { neighbor ->
-                neighbor.capabilityOrNull<Double, CircularCell>()?.let { neighbor to it }
+                neighbor.capabilityOrNull<Double, CircularCellCapability>()?.let { neighbor to it }
             }.forEach { (neighbor, neighborCell) ->
                 val distance = environment.distanceBetween(neighbor, thisNode)
                 val neighborMaximumRadius =
-                    (neighborCell as? CircularDeformableCell)?.maximumRadius ?: neighborCell.radius
+                    (neighborCell as? CircularDeformableCellCapability)?.maximumRadius ?: neighborCell.radius
                 val maximumRadiusSum = thisCell.maximumRadius + neighborMaximumRadius
                 valid = valid || distance < maximumRadiusSum
                 val currentRadiusSum = thisCell.radius + neighborCell.radius

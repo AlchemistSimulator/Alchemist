@@ -13,15 +13,15 @@ import it.unibo.alchemist.model.Environment
 import it.unibo.alchemist.model.Node.Companion.capabilityOrNull
 import it.unibo.alchemist.model.NodeReaction
 import it.unibo.alchemist.model.actions.AbstractMoveNode
-import it.unibo.alchemist.model.biochemistry.Cell
-import it.unibo.alchemist.model.biochemistry.CircularCell
+import it.unibo.alchemist.model.biochemistry.CellCapability
+import it.unibo.alchemist.model.biochemistry.CircularCellCapability
 import it.unibo.alchemist.model.positions.Euclidean2DPosition
 
 /**
- * Moves a cell, namely a node with a [Cell], along its polarization versor, then resets the versor.
+ * Moves a cell, namely a node with a [CellCapability], along its polarization versor, then resets the versor.
  *
  * The cell moves by [requestedDelta], or, if [inPercent] is true, by [requestedDelta] times its diameter;
- * a movement in percent requires a [CircularCell] with a non-zero radius.
+ * a movement in percent requires a [CircularCellCapability] with a non-zero radius.
  */
 class CellMove(
     environment: Environment<Double, Euclidean2DPosition>,
@@ -29,13 +29,13 @@ class CellMove(
     private val inPercent: Boolean,
     private val requestedDelta: Double,
 ) : AbstractMoveNode<Double, Euclidean2DPosition>(environment, reaction) {
-    private val cell: Cell<Euclidean2DPosition> =
-        requireNotNull(targetNode.capabilityOrNull<Double, Cell<Euclidean2DPosition>>()) {
+    private val cell: CellCapability<Euclidean2DPosition> =
+        requireNotNull(targetNode.capabilityOrNull<Double, CellCapability<Euclidean2DPosition>>()) {
             "CellMove can be setted only in cells."
         }
 
     private val delta: Double = if (inPercent) {
-        val circularCell = cell as? CircularCell
+        val circularCell = cell as? CircularCellCapability
         require(circularCell != null && circularCell.radius != 0.0) {
             "Can't set distance in percent of the cell's diameter if cell has not a diameter"
         }

@@ -14,7 +14,7 @@ import it.unibo.alchemist.model.Node
 import it.unibo.alchemist.model.Node.Companion.capabilityOrNull
 import it.unibo.alchemist.model.NodeReaction
 import it.unibo.alchemist.model.actions.AbstractLocalAction
-import it.unibo.alchemist.model.biochemistry.Cell
+import it.unibo.alchemist.model.biochemistry.CellCapability
 import it.unibo.alchemist.model.biochemistry.EnvironmentNode
 import it.unibo.alchemist.model.biochemistry.molecules.Biomolecule
 import it.unibo.alchemist.model.biochemistry.util.Nodes.getOrZeroConcentration
@@ -42,9 +42,9 @@ class ChemotacticPolarization(
         ascendGrad: String,
     ) : this(environment, reaction, Biomolecule(biomolecule), ascendGrad)
 
-    private val cell: Cell<Euclidean2DPosition> =
-        requireNotNull(targetNode.capabilityOrNull<Double, Cell<Euclidean2DPosition>>()) {
-            "This action can't be added to nodes with no ${Cell::class.simpleName}"
+    private val cell: CellCapability<Euclidean2DPosition> =
+        requireNotNull(targetNode.capabilityOrNull<Double, CellCapability<Euclidean2DPosition>>()) {
+            "This action can't be added to nodes with no ${CellCapability::class.simpleName}"
         }
 
     private val ascend: Boolean = when {

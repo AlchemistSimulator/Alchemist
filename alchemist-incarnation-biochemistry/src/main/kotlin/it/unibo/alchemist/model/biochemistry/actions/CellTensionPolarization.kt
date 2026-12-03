@@ -13,23 +13,23 @@ import it.unibo.alchemist.model.Node
 import it.unibo.alchemist.model.Node.Companion.capabilityOrNull
 import it.unibo.alchemist.model.NodeReaction
 import it.unibo.alchemist.model.actions.AbstractLocalAction
-import it.unibo.alchemist.model.biochemistry.CircularCell
-import it.unibo.alchemist.model.biochemistry.CircularDeformableCell
+import it.unibo.alchemist.model.biochemistry.CircularCellCapability
+import it.unibo.alchemist.model.biochemistry.CircularDeformableCellCapability
 import it.unibo.alchemist.model.biochemistry.EnvironmentSupportingDeformableCells
 import it.unibo.alchemist.model.positions.Euclidean2DPosition
 import kotlin.math.hypot
 import org.danilopianini.lang.MathUtils
 
 /**
- * Models the tension polarization of a cell with a [CircularDeformableCell]
+ * Models the tension polarization of a cell with a [CircularDeformableCellCapability]
  * in an [EnvironmentSupportingDeformableCells]: the cell is pushed away from the overlapping cells.
  */
 class CellTensionPolarization(
     private val environment: EnvironmentSupportingDeformableCells<Euclidean2DPosition>,
     reaction: NodeReaction<Double>,
 ) : AbstractLocalAction<Double>(reaction) {
-    private val deformableCell: CircularDeformableCell = requireNotNull(targetNode.deformableCell) {
-        "The node must have a ${CircularDeformableCell::class.simpleName}"
+    private val deformableCell: CircularDeformableCellCapability = requireNotNull(targetNode.deformableCell) {
+        "The node must have a ${CircularDeformableCellCapability::class.simpleName}"
     }
 
     override fun cloneOnNodeReaction(newReaction: NodeReaction<Double>): CellTensionPolarization =
@@ -91,10 +91,10 @@ class CellTensionPolarization(
     }
 
     private companion object {
-        private val Node<Double>.deformableCell: CircularDeformableCell?
-            get() = capabilityOrNull<Double, CircularDeformableCell>()
+        private val Node<Double>.deformableCell: CircularDeformableCellCapability?
+            get() = capabilityOrNull<Double, CircularDeformableCellCapability>()
 
-        private val Node<Double>.circularCell: CircularCell?
-            get() = capabilityOrNull<Double, CircularCell>()
+        private val Node<Double>.circularCell: CircularCellCapability?
+            get() = capabilityOrNull<Double, CircularCellCapability>()
     }
 }

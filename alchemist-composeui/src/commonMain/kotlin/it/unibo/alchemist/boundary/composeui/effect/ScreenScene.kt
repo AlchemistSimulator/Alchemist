@@ -31,4 +31,10 @@ internal interface ScreenScene {
 
     /** The world distance between the screen points [from] and [to]; `null` until the viewport shows the world. */
     fun distance(from: Offset, to: Offset): Double?
+
+    /** Where the world position [coordinates] is on screen; `null` until the viewport shows the world. */
+    fun toScreen(coordinates: List<Double>): Offset?
+
+    /** The world position, the coordinates drawn only, of the screen point [position]; `null` likewise. */
+    fun toWorld(position: Offset): List<Double>?
 }

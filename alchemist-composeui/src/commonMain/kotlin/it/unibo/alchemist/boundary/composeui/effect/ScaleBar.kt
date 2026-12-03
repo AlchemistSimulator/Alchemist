@@ -18,6 +18,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import it.unibo.alchemist.boundary.composeui.util.RoundLengths
 import it.unibo.alchemist.boundary.composeui.view.theme.OverlayMargin
 import kotlin.math.floor
 import kotlin.math.log10
@@ -65,7 +66,7 @@ internal data class ScaleBar(
         }
         val left = if (corner.left) free.left + margin else free.right - margin - longest
         val world = if (longest > 0f) scene.distance(Offset(left, y), Offset(left + longest, y)) else null
-        val length = world?.let(::roundLength)
+        val length = world?.let(RoundLengths::atMost)
         if (world != null && length != null) {
             val pixels = (longest * length / world).toFloat()
             val start = Offset(if (corner.left) left else left + longest - pixels, y)
@@ -97,17 +98,6 @@ internal data class ScaleBar(
 
         /** The default color of the bar and of its label. */
         val DEFAULT_SCALE_COLOR = Color(0xCC0B1220)
-
-        private val ROUND_STEPS = listOf(1.0, 2.0, 5.0)
-
-        /**
-         * The longest round length, 1, 2 or 5 times a power of ten, within [world];
-         * `null` if [world] is not a positive length.
-         */
-        fun roundLength(world: Double): Double? = world
-            .takeIf { it > 0.0 && it.isFinite() }
-            ?.let { 10.0.pow(floor(log10(it))) }
-            ?.let { magnitude -> ROUND_STEPS.map { it * magnitude }.last { it <= world } }
 
         /** This positive length as text, written out in full, with up to three significant digits: 500, 2.5, 0.02. */
         fun Double.toLabel(): String {

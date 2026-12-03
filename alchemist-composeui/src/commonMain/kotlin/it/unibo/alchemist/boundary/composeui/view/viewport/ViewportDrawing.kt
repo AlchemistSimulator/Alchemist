@@ -11,9 +11,7 @@ package it.unibo.alchemist.boundary.composeui.view.viewport
 
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.geometry.center
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.TextMeasurer
@@ -27,7 +25,6 @@ import it.unibo.alchemist.boundary.composeui.effect.ScreenScene
 import it.unibo.alchemist.boundary.composeui.view.theme.Background
 import it.unibo.alchemist.boundary.composeui.view.theme.BackgroundVariant
 import it.unibo.alchemist.boundary.composeui.view.theme.CanvasAccent
-import it.unibo.alchemist.boundary.composeui.view.theme.GridLine
 import it.unibo.alchemist.boundary.composeui.view.theme.NODE_RADIUS
 import it.unibo.alchemist.boundary.composeui.view.theme.SELECTED_NODE_INNER_RADIUS
 import it.unibo.alchemist.boundary.composeui.view.theme.SELECTED_NODE_RADIUS
@@ -36,36 +33,6 @@ import it.unibo.alchemist.boundary.modelview.NodeSnapshot
 /** Fills the viewport background. */
 internal fun DrawScope.drawBackdrop() {
     drawRect(brush = Brush.verticalGradient(colors = listOf(BackgroundVariant.copy(alpha = 0.55f), Background)))
-}
-
-/** Draws the background grid and, when visible, the world axes. */
-internal fun DrawScope.drawGrid(camera: ViewportCameraState) {
-    val origin = size.center + camera.pan
-    val step = GridSpacing.of(size.width, size.height, camera.zoom).pixels
-    if (step > 0f && step.isFinite()) {
-        gridLines(origin.x % step - step, step, size.width).forEach { x ->
-            drawLine(
-                color = GridLine.copy(alpha = 0.32f),
-                start = Offset(x, 0f),
-                end = Offset(x, size.height),
-                strokeWidth = 1f,
-            )
-        }
-        gridLines(origin.y % step - step, step, size.height).forEach { y ->
-            drawLine(
-                color = GridLine.copy(alpha = 0.28f),
-                start = Offset(0f, y),
-                end = Offset(size.width, y),
-                strokeWidth = 1f,
-            )
-        }
-    }
-    if (origin.x in 0f..size.width) {
-        drawAxis(start = Offset(origin.x, 0f), end = Offset(origin.x, size.height))
-    }
-    if (origin.y in 0f..size.height) {
-        drawAxis(start = Offset(0f, origin.y), end = Offset(size.width, origin.y))
-    }
 }
 
 /**
@@ -141,10 +108,6 @@ internal fun DrawScope.drawSelection(rect: Rect) {
     )
 }
 
-private fun DrawScope.drawAxis(start: Offset, end: Offset) {
-    drawLine(color = GridLine.copy(alpha = 0.7f), start = start, end = end, strokeWidth = 1.6f, cap = StrokeCap.Round)
-}
-
 private fun DrawScope.drawNodeCopy(center: Offset, zoom: Float) {
     drawCircle(color = CanvasAccent.copy(alpha = 0.35f), radius = NODE_RADIUS.dp.toPx() * zoom, center = center)
     drawCircle(
@@ -168,6 +131,3 @@ private fun DrawScope.drawSelectionHalo(center: Offset, zoom: Float) {
         style = Stroke(width = 2.dp.toPx() * zoom),
     )
 }
-
-private fun gridLines(start: Float, step: Float, end: Float): Sequence<Float> =
-    generateSequence(start) { it + step }.takeWhile { it < end }

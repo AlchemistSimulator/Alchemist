@@ -71,8 +71,25 @@ class EffectsDrawingTest {
     }
 
     @Test
-    fun `there is no distance until the viewport shows the world`() {
-        assertNull(sceneOf { emptyList() }.distance(Offset.Zero, Offset(1f, 1f)))
+    fun `a world position goes on screen through the projection and the camera, and back`() {
+        val camera = ViewportCameraState(pan = Offset(5f, 5f), zoom = 2f)
+        val projection = EuclideanProjection(worldCenterX = 0.0, worldCenterY = 0.0, pixelsPerUnit = 10f)
+        val scene = DrawnScene(camera, projection, IntSize(100, 100), textMeasurer, Rect(0f, 0f, 100f, 100f)) {
+            emptyList()
+        }
+        val screen = checkNotNull(scene.toScreen(listOf(3.0, -4.0)))
+        assertEquals(Offset(115f, 135f), screen)
+        val world = checkNotNull(scene.toWorld(screen))
+        assertEquals(3.0, world[0], absoluteTolerance = 1e-6)
+        assertEquals(-4.0, world[1], absoluteTolerance = 1e-6)
+    }
+
+    @Test
+    fun `there is no distance nor position until the viewport shows the world`() {
+        val scene = sceneOf { emptyList() }
+        assertNull(scene.distance(Offset.Zero, Offset(1f, 1f)))
+        assertNull(scene.toScreen(listOf(0.0, 0.0)))
+        assertNull(scene.toWorld(Offset.Zero))
     }
 
     private class OnNodes(

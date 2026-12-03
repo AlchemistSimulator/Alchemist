@@ -70,6 +70,7 @@ class EffectConfigurationTest {
                         PlainNodes(enabled = false),
                         PlainLinks(width = 2f),
                         ScaleBar(corner = ScreenCorner.TOP_RIGHT, width = 80f),
+                        Grid(axisColor = Color(red = 5, green = 6, blue = 7), spacing = 20f),
                     ),
                     enabled = false,
                 ),

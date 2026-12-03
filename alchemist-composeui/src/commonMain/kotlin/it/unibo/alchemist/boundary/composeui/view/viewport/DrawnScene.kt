@@ -37,4 +37,10 @@ internal class DrawnScene(
         camera.toBase(to, viewportSize),
         viewportSize,
     )
+
+    override fun toScreen(coordinates: List<Double>): Offset? =
+        projection?.let { camera.toScreen(it.toBase(coordinates, viewportSize), viewportSize) }
+
+    override fun toWorld(position: Offset): List<Double>? =
+        projection?.toWorld(camera.toBase(position, viewportSize), viewportSize)
 }

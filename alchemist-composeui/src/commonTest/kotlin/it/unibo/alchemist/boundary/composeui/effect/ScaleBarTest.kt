@@ -9,27 +9,12 @@
 
 package it.unibo.alchemist.boundary.composeui.effect
 
-import it.unibo.alchemist.boundary.composeui.effect.ScaleBar.Companion.roundLength
 import it.unibo.alchemist.boundary.composeui.effect.ScaleBar.Companion.toLabel
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
-import kotlin.test.assertNull
 
 class ScaleBarTest {
-    @Test
-    fun `the bar takes the longest round length that fits`() {
-        assertEquals(
-            listOf(1.0, 2.0, 5.0, 5.0, 10.0, 200.0, 0.05),
-            listOf(1.0, 2.5, 5.0, 9.99, 10.0, 499.0, 0.07).map(::roundLength),
-        )
-    }
-
-    @Test
-    fun `there is no bar without a positive length to measure`() {
-        listOf(0.0, -1.0, Double.NaN, Double.POSITIVE_INFINITY).forEach { assertNull(roundLength(it)) }
-    }
-
     @Test
     fun `lengths and their halves are written out in full`() {
         assertEquals(

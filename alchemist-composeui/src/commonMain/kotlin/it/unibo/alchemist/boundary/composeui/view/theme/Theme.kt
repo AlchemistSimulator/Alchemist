@@ -23,9 +23,6 @@ import androidx.compose.ui.unit.dp
 internal val Background = Color(0xFFF8F9FA)
 internal val BackgroundVariant = Color(0xFFE9ECEF)
 
-/** The lines of the grid on the canvas. */
-internal val GridLine = Color(0xFFCED4DA)
-
 // The palette of the panels floating over the canvas, as in the heads-up display of a game.
 
 /** The accent: controls, focus, selection. */
@@ -63,5 +60,3 @@ internal const val SELECTED_NODE_RADIUS = 18f
 internal const val SELECTED_NODE_INNER_RADIUS = 12f
 internal const val NODE_RADIUS = 7f
 internal const val LINK_STROKE_WIDTH = 1.5f
-internal const val GRID_VERTICAL_DIVISIONS = 8
-internal const val GRID_HORIZONTAL_DIVISIONS = 6

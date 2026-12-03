@@ -244,7 +244,6 @@ internal fun ViewportSurface(
                     },
             ) {
                 drawBackdrop()
-                drawGrid(camera)
                 drawScene(
                     nodes = nodes,
                     effects = effects,

@@ -33,12 +33,13 @@ internal data class EffectConfiguration(val groups: List<EffectGroup>) {
     )
 
     companion object {
-        /** Every node as a plain dot, the links as plain lines, hidden, and a scale bar over them. */
+        /** A grid, under the links as plain lines, hidden, and every node as a plain dot; a scale bar over them. */
         val DEFAULT = EffectConfiguration(
             listOf(
+                SimpleEffectGroup(name = "Grid", effects = listOf(Grid())),
                 SimpleEffectGroup(name = "Links", effects = listOf(PlainLinks()), enabled = false),
                 SimpleEffectGroup(name = "Nodes", effects = listOf(PlainNodes())),
-                SimpleEffectGroup(name = "Reference", effects = listOf(ScaleBar())),
+                SimpleEffectGroup(name = "Scale bar", effects = listOf(ScaleBar())),
             ),
         )
     }

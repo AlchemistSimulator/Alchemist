@@ -10,14 +10,21 @@
 package it.unibo.alchemist.boundary.composeui.effect
 
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.text.TextMeasurer
 
 /**
  * The scene as it is on screen, for the scene effects.
  */
 internal interface ScreenScene {
-    /** The links between nodes on screen, from the center of one to the center of the other. */
-    val links: List<Pair<Offset, Offset>>
+    /** The links between nodes on screen. */
+    val links: List<ScreenLink>
+
+    /** Measures text, to draw it with `drawText`. */
+    val textMeasurer: TextMeasurer
 
     /** The zoom of the viewport. */
     val zoom: Float
+
+    /** The world distance between the screen points [from] and [to]; `null` until the viewport shows the world. */
+    fun distance(from: Offset, to: Offset): Double?
 }

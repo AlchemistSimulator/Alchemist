@@ -44,8 +44,8 @@ internal data class PlainLinks(
     override fun DrawScope.draw(scene: ScreenScene, opacity: Float) {
         val tint = color.copy(alpha = color.alpha * opacity)
         val pixels = width.dp.toPx()
-        scene.links.forEach { (start, end) ->
-            drawLine(color = tint, start = start, end = end, strokeWidth = pixels, cap = StrokeCap.Round)
+        scene.links.forEach { link ->
+            drawLine(color = tint, start = link.start, end = link.end, strokeWidth = pixels, cap = StrokeCap.Round)
         }
     }
 

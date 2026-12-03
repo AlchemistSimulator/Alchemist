@@ -16,11 +16,13 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import it.unibo.alchemist.boundary.composeui.effect.EffectConfiguration
 import it.unibo.alchemist.boundary.composeui.effect.NodeEffect
 import it.unibo.alchemist.boundary.composeui.effect.SceneEffect
+import it.unibo.alchemist.boundary.composeui.effect.ScreenLink
 import it.unibo.alchemist.boundary.composeui.effect.ScreenScene
 import it.unibo.alchemist.boundary.composeui.view.theme.Background
 import it.unibo.alchemist.boundary.composeui.view.theme.BackgroundVariant
@@ -79,6 +81,8 @@ internal fun DrawScope.drawScene(
     selectedNodeIds: Set<Int>,
     drag: ViewportDrag,
     viewportSize: IntSize,
+    projection: WorldProjection?,
+    textMeasurer: TextMeasurer,
 ) {
     val moving = drag as? ViewportDrag.MoveNodes
     val movingDelta = moving?.screenDelta(camera, viewportSize) ?: Offset.Zero
@@ -91,9 +95,9 @@ internal fun DrawScope.drawScene(
         .filter { nodes[it].id in selectedNodeIds }
         .forEach { nodeIndex -> centerOf(nodeIndex)?.let { center -> drawSelectionHalo(center, camera.zoom) } }
     val centers = frame.visibleNodeIndices.mapNotNull { index -> centerOf(index)?.let { nodes[index] to it } }
-    val scene = DrawnScene(zoom = camera.zoom) {
+    val scene = DrawnScene(camera, projection, viewportSize, textMeasurer) {
         frame.visibleEdges.mapNotNull { edge ->
-            centerOf(edge.fromIndex)?.let { start -> centerOf(edge.toIndex)?.let { end -> start to end } }
+            centerOf(edge.fromIndex)?.let { start -> centerOf(edge.toIndex)?.let { end -> ScreenLink(start, end) } }
         }
     }
     drawEffects(effects, centers, scene)

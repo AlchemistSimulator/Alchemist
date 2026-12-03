@@ -15,17 +15,23 @@ import androidx.compose.ui.graphics.Canvas
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.text.TextMeasurer
+import androidx.compose.ui.text.font.createFontFamilyResolver
+import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
 import it.unibo.alchemist.boundary.composeui.effect.EffectConfiguration
 import it.unibo.alchemist.boundary.composeui.effect.NodeEffect
 import it.unibo.alchemist.boundary.composeui.effect.SceneEffect
+import it.unibo.alchemist.boundary.composeui.effect.ScreenLink
 import it.unibo.alchemist.boundary.composeui.effect.ScreenScene
 import it.unibo.alchemist.boundary.composeui.effect.SimpleEffectGroup
 import it.unibo.alchemist.boundary.composeui.util.TestSnapshots.node
 import it.unibo.alchemist.boundary.modelview.NodeSnapshot
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 
 class EffectsDrawingTest {
     @Test
@@ -45,12 +51,25 @@ class EffectsDrawingTest {
     @Test
     fun `the links are worked out only if an effect draws them`() {
         var found = 0
-        val scene = DrawnScene(zoom = 1f) {
+        val scene = sceneOf {
             found++
             emptyList()
         }
         draw(EffectConfiguration.DEFAULT, emptyList(), scene)
         assertEquals(0, found)
+    }
+
+    @Test
+    fun `the distance between screen points is measured in the world, through the camera and the projection`() {
+        val camera = ViewportCameraState(pan = Offset(5f, 5f), zoom = 2f)
+        val projection = EuclideanProjection(worldCenterX = 0.0, worldCenterY = 0.0, pixelsPerUnit = 10f)
+        val scene = DrawnScene(camera, projection, IntSize(100, 100), textMeasurer) { emptyList() }
+        assertEquals(2.0, scene.distance(Offset(10f, 10f), Offset(50f, 10f)))
+    }
+
+    @Test
+    fun `there is no distance until the viewport shows the world`() {
+        assertNull(sceneOf { emptyList() }.distance(Offset.Zero, Offset(1f, 1f)))
     }
 
     private class OnNodes(
@@ -74,14 +93,21 @@ class EffectsDrawingTest {
     }
 
     private companion object {
+        // A fixed locale, so that the tests do not depend on the machine running them.
+        val textMeasurer = TextMeasurer(createFontFamilyResolver(), LocaleList("en"), Density(1f), LayoutDirection.Ltr)
+
         fun draw(
             effects: EffectConfiguration,
             nodes: List<Pair<NodeSnapshot, Offset>>,
-            scene: ScreenScene = DrawnScene(zoom = 1f) { listOf(nodes.first().second to nodes.last().second) },
+            scene: ScreenScene = sceneOf { listOf(ScreenLink(nodes.first().second, nodes.last().second)) },
         ) {
             CanvasDrawScope().draw(Density(1f), LayoutDirection.Ltr, Canvas(ImageBitmap(4, 4)), Size(4f, 4f)) {
                 drawEffects(effects, nodes, scene)
             }
         }
+
+        /** A scene with no projection, whose links are [findLinks]. */
+        fun sceneOf(findLinks: () -> List<ScreenLink>) =
+            DrawnScene(ViewportCameraState(), null, IntSize(4, 4), textMeasurer, findLinks)
     }
 }

@@ -41,6 +41,7 @@ import androidx.compose.ui.input.pointer.isShiftPressed
 import androidx.compose.ui.input.pointer.onPointerEvent
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import it.unibo.alchemist.boundary.composeui.effect.EffectConfiguration
@@ -109,6 +110,8 @@ internal fun ViewportSurface(
     LaunchedEffect(regionInView) { regionInView?.let(controller.edits.viewport::show) }
     val selectedNodeIdSet = remember(selectedNodeIds) { selectedNodeIds.toHashSet() }
     val density = LocalDensity.current
+    // Effects draw outside composition, so they cannot create their own.
+    val textMeasurer = rememberTextMeasurer()
     val dragThresholdPx = with(density) { dragThreshold.toPx() }
     val selectionActions = remember(nodes, viewportFrame, selectedNodeIdSet, density) {
         with(density) {
@@ -231,7 +234,17 @@ internal fun ViewportSurface(
             ) {
                 drawBackdrop()
                 drawGrid(camera)
-                drawScene(nodes, effects, viewportFrame, camera, selectedNodeIdSet, drag, viewportSize)
+                drawScene(
+                    nodes = nodes,
+                    effects = effects,
+                    frame = viewportFrame,
+                    camera = camera,
+                    selectedNodeIds = selectedNodeIdSet,
+                    drag = drag,
+                    viewportSize = viewportSize,
+                    projection = projection,
+                    textMeasurer = textMeasurer,
+                )
                 selectionRect?.let { drawSelection(it) }
             }
             shownActions?.let { SelectionActionsOverlay(it) }

@@ -10,11 +10,29 @@
 package it.unibo.alchemist.boundary.composeui.view.viewport
 
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.text.TextMeasurer
+import androidx.compose.ui.unit.IntSize
+import it.unibo.alchemist.boundary.composeui.effect.ScreenLink
 import it.unibo.alchemist.boundary.composeui.effect.ScreenScene
 
 /**
- * The scene of one frame: the links are worked out only if an effect draws them.
+ * The scene of one frame, seen through [camera] and [projection] in a viewport of [viewportSize]:
+ * the links are worked out only if an effect draws them.
  */
-internal class DrawnScene(override val zoom: Float, findLinks: () -> List<Pair<Offset, Offset>>) : ScreenScene {
-    override val links: List<Pair<Offset, Offset>> by lazy(LazyThreadSafetyMode.NONE, findLinks)
+internal class DrawnScene(
+    private val camera: ViewportCameraState,
+    private val projection: WorldProjection?,
+    private val viewportSize: IntSize,
+    override val textMeasurer: TextMeasurer,
+    findLinks: () -> List<ScreenLink>,
+) : ScreenScene {
+    override val links: List<ScreenLink> by lazy(LazyThreadSafetyMode.NONE, findLinks)
+
+    override val zoom: Float get() = camera.zoom
+
+    override fun distance(from: Offset, to: Offset): Double? = projection?.distance(
+        camera.toBase(from, viewportSize),
+        camera.toBase(to, viewportSize),
+        viewportSize,
+    )
 }

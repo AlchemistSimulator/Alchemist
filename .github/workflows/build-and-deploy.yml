@@ -259,7 +259,7 @@ jobs:
     needs:
       - ci-preparation
       - assemble-and-upload
-    runs-on:  ubuntu-26.04
+    runs-on:  ubuntu-24.04
     if: >-
       always() && needs.assemble-and-upload.result == 'success'
     container:

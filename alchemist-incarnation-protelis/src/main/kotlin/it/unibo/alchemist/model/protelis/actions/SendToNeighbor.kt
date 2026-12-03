@@ -11,7 +11,7 @@ package it.unibo.alchemist.model.protelis.actions
 import it.unibo.alchemist.model.Node.Companion.capability
 import it.unibo.alchemist.model.NodeReaction
 import it.unibo.alchemist.model.actions.AbstractLocalAction
-import it.unibo.alchemist.model.protelis.properties.ProtelisDevice
+import it.unibo.alchemist.model.protelis.capabilities.ProtelisDevice
 
 /**
  * Action that broadcasts the content of a Protelis program to neighbours.

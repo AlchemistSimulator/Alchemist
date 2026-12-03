@@ -13,7 +13,7 @@ import it.unibo.alchemist.model.Node.Companion.capabilityOrNull
 import it.unibo.alchemist.model.NodeReaction
 import it.unibo.alchemist.model.conditions.AbstractLocalCondition
 import it.unibo.alchemist.model.protelis.actions.RunProtelisProgram
-import it.unibo.alchemist.model.protelis.properties.ProtelisDevice
+import it.unibo.alchemist.model.protelis.capabilities.ProtelisDevice
 
 /**
  * Valid once [program] completes a computational round, until the round is consumed by sending its messages.

@@ -18,7 +18,7 @@ import it.unibo.alchemist.model.cognitive.capabilities.OrientingCapability
 import it.unibo.alchemist.model.geometry.ConvexPolygon
 import it.unibo.alchemist.model.geometry.Euclidean2DConvexShape
 import it.unibo.alchemist.model.geometry.navigationgraph.Euclidean2DPassage
-import it.unibo.alchemist.model.physics.properties.AreaProperty
+import it.unibo.alchemist.model.physics.capabilities.Area
 import kotlin.math.abs
 import kotlin.math.pow
 
@@ -139,7 +139,7 @@ open class Explore<T, L : Euclidean2DConvexShape, R>(
      * A rough estimation of the area of a [it.unibo.alchemist.model.cognitive.capabilities.Pedestrian].
      */
     protected open val Node<T>.area: Double get() =
-        Math.PI * capability<T, AreaProperty<T>>().shape.radius.pow(2)
+        Math.PI * capability<T, Area<T>>().shape.radius.pow(2)
 
     /**
      * Checks if the pedestrian knows that the area is an impasse (= an area with a single door).

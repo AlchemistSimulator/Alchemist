@@ -19,7 +19,7 @@ import it.unibo.alchemist.model.observables.util.MutableObservables.observe
 import it.unibo.alchemist.model.observation.MutableObservable
 import it.unibo.alchemist.model.observation.Observable
 import it.unibo.alchemist.model.protelis.AlchemistExecutionContext
-import it.unibo.alchemist.model.protelis.properties.ProtelisDevice
+import it.unibo.alchemist.model.protelis.capabilities.ProtelisDevice
 import it.unibo.alchemist.util.RealDistributions
 import org.apache.commons.math3.distribution.RealDistribution
 import org.apache.commons.math3.random.RandomGenerator

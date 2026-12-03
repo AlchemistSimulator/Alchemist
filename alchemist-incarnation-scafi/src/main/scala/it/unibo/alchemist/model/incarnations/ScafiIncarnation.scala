@@ -13,8 +13,8 @@ import it.unibo.alchemist.model.molecules.SimpleMolecule
 import it.unibo.alchemist.model.nodes.GenericNode
 import it.unibo.alchemist.model.reactions.GenericReaction
 import it.unibo.alchemist.model.scafi.actions.{RunScafiProgram, SendScafiMessage}
+import it.unibo.alchemist.model.scafi.capabilities.ScafiDevice
 import it.unibo.alchemist.model.scafi.conditions.ScafiComputationalRoundComplete
-import it.unibo.alchemist.model.scafi.properties.ScafiDevice
 import it.unibo.alchemist.model.timedistributions.{DiracComb, ExponentialTime}
 import it.unibo.alchemist.model.times.DoubleTime
 import it.unibo.alchemist.scala.ScalaInterpreter

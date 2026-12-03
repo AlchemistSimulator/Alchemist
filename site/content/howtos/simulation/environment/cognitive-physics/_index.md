@@ -25,8 +25,8 @@ It's also possibile to specify an image path for including obstacles in the envi
 
 Nodes added to the {{%api package=model.cognitive.environments class=EnvironmentWithDynamics %}} 
 are required to have at least a {{%api package=model.cognitive.capabilities class=PedestrianCapability %}},
-a {{%api package=model.physics.properties class=PhysicalPedestrian %}} and a 
-{{%api package=model.physics.properties class=OccupiesSpaceProperty %}}.
+a {{%api package=model.physics.capabilities class=PhysicalPedestrian %}} and a 
+{{%api package=model.physics.capabilities class=OccupiesSpace %}}.
 
 Here's an example:
 {{< code path="src/test/resources/website-snippets/minimal-physical-pedestrian.yml" >}}

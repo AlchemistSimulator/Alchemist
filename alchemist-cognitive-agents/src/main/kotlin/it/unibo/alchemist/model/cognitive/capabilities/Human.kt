@@ -10,12 +10,12 @@
 package it.unibo.alchemist.model.cognitive.capabilities
 
 import it.unibo.alchemist.model.Node
+import it.unibo.alchemist.model.capabilities.AbstractCapability
 import it.unibo.alchemist.model.cognitive.impact.individual.Age
 import it.unibo.alchemist.model.cognitive.impact.individual.Compliance
 import it.unibo.alchemist.model.cognitive.impact.individual.Gender
 import it.unibo.alchemist.model.cognitive.impact.individual.HelpAttitude
 import it.unibo.alchemist.model.cognitive.impact.individual.Speed
-import it.unibo.alchemist.model.properties.AbstractCapability
 import org.apache.commons.math3.random.RandomGenerator
 
 /**
@@ -32,7 +32,7 @@ constructor(
     override val compliance: Double = Compliance(age, gender).level,
     override val helpAttitude: HelpAttitude = HelpAttitude(age, gender),
 ) : AbstractCapability<T>(node),
-    Human2DCapability<T> {
+    Human2D<T> {
     @JvmOverloads
     constructor(
         randomGenerator: RandomGenerator,

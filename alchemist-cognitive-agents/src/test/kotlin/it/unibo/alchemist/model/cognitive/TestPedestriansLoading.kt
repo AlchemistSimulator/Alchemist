@@ -11,7 +11,7 @@ package it.unibo.alchemist.model.cognitive
 
 import it.unibo.alchemist.model.Node.Companion.capabilityOrNull
 import it.unibo.alchemist.model.Position
-import it.unibo.alchemist.model.cognitive.capabilities.SocialCapability
+import it.unibo.alchemist.model.cognitive.capabilities.Social
 import it.unibo.alchemist.model.geometry.Transformation
 import it.unibo.alchemist.model.geometry.Vector
 import it.unibo.alchemist.test.loadYamlSimulation
@@ -51,7 +51,7 @@ class TestPedestriansLoading<T, P, A> where P : Position<P>, P : Vector<P>, A : 
             onceInitialized = { environment ->
                 environment.nodes.current.forEach { node ->
                     assertNotNull(
-                        node.capabilityOrNull<T, SocialCapability<T>>(),
+                        node.capabilityOrNull<T, Social<T>>(),
                         "Each pedestrian should have a social property",
                     )
                 }

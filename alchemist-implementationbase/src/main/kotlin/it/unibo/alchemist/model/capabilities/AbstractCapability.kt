@@ -7,7 +7,7 @@
  * as described in the file LICENSE in the Alchemist distribution's top directory.
  */
 
-package it.unibo.alchemist.model.properties
+package it.unibo.alchemist.model.capabilities
 
 import it.unibo.alchemist.model.Capability
 import it.unibo.alchemist.model.Node

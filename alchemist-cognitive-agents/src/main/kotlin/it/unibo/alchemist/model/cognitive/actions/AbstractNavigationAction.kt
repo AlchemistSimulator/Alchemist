@@ -27,7 +27,7 @@ import it.unibo.alchemist.model.environments.EnvironmentWithGraph
 import it.unibo.alchemist.model.geometry.ConvexShape
 import it.unibo.alchemist.model.geometry.Transformation
 import it.unibo.alchemist.model.geometry.Vector
-import it.unibo.alchemist.model.physics.properties.OccupiesSpaceProperty
+import it.unibo.alchemist.model.physics.capabilities.OccupiesSpace
 
 /**
  * An abstract [NavigationAction], taking care of properly moving the node in the
@@ -76,7 +76,7 @@ abstract class AbstractNavigationAction<T, P, A, L, R, N, E>(
      * at present. This workaround allows to specify a minimum distance which is dependent on the node
      * shape. In the future, something better could be done.
      */
-    protected val minDistance: Double = targetNode.capability<T, OccupiesSpaceProperty<T, P, A>>().shape.diameter
+    protected val minDistance: Double = targetNode.capability<T, OccupiesSpace<T, P, A>>().shape.diameter
 
     /**
      * @returns true if the distance to [pedestrianPosition] is smaller than or equal to [minDistance].

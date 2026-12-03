@@ -12,14 +12,14 @@ package it.unibo.alchemist.model.cognitive.capabilities
 import it.unibo.alchemist.model.Node
 import it.unibo.alchemist.model.Node.Companion.capability
 import it.unibo.alchemist.model.Position
+import it.unibo.alchemist.model.capabilities.AbstractCapability
 import it.unibo.alchemist.model.environments.EnvironmentWithGraph
 import it.unibo.alchemist.model.geometry.ConvexShape
 import it.unibo.alchemist.model.geometry.Transformation
 import it.unibo.alchemist.model.geometry.Vector
 import it.unibo.alchemist.model.geometry.navigationgraph.NavigationGraph
 import it.unibo.alchemist.model.geometry.navigationgraph.UndirectedNavigationGraph
-import it.unibo.alchemist.model.physics.properties.OccupiesSpaceProperty
-import it.unibo.alchemist.model.properties.AbstractCapability
+import it.unibo.alchemist.model.physics.capabilities.OccupiesSpace
 import it.unibo.alchemist.util.Iterables.shuffled
 import it.unibo.alchemist.util.Lists.takeFraction
 import org.apache.commons.math3.random.RandomGenerator
@@ -62,14 +62,12 @@ constructor(
         /*
          * The rooms in which landmarks will be placed.
          */
-        val rooms =
-            environmentGraph
-                .vertexSet()
-                .filter { it.diameter > node.capability<T, OccupiesSpaceProperty<T, P, A>>().shape.diameter * minArea }
-                .shuffled(randomGenerator)
-                .toList()
-                .takeFraction(knowledgeDegree)
-                .toMutableList()
+        val rooms = environmentGraph.vertexSet()
+            .filter { it.diameter > node.capability<T, OccupiesSpace<T, P, A>>().shape.diameter * minArea }
+            .shuffled(randomGenerator)
+            .toList()
+            .takeFraction(knowledgeDegree)
+            .toMutableList()
         /*
          * landmarks[i] will contain the landmark generated in rooms[i].
          */

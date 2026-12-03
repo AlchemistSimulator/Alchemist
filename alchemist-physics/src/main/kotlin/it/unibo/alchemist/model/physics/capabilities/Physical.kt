@@ -7,7 +7,7 @@
  * as described in the file LICENSE in the Alchemist distribution's top directory.
  */
 
-package it.unibo.alchemist.model.physics.properties
+package it.unibo.alchemist.model.physics.capabilities
 
 import it.unibo.alchemist.model.Capability
 import it.unibo.alchemist.model.Position
@@ -19,7 +19,7 @@ import it.unibo.alchemist.model.physics.PhysicsEnvironment
 /**
  * A node's capability to experience physical forces.
  */
-interface PhysicalProperty<T, P, A, F> :
+interface Physical<T, P, A, F> :
     Capability<T>
     where P : Position<P>, P : Vector<P>,
           A : Transformation<P>,

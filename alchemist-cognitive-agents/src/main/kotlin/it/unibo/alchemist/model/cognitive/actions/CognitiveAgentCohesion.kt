@@ -14,7 +14,7 @@ import it.unibo.alchemist.model.Node.Companion.capability
 import it.unibo.alchemist.model.NodeReaction
 import it.unibo.alchemist.model.Position
 import it.unibo.alchemist.model.cognitive.capabilities.PedestrianCapability
-import it.unibo.alchemist.model.cognitive.capabilities.SocialCapability
+import it.unibo.alchemist.model.cognitive.capabilities.Social
 import it.unibo.alchemist.model.geometry.Transformation
 import it.unibo.alchemist.model.geometry.Vector
 
@@ -35,7 +35,7 @@ class CognitiveAgentCohesion<T, P, A>(
 ) : AbstractGroupSteeringAction<T, P, A>(environment, reaction, pedestrian)
     where P : Position<P>, P : Vector<P>,
           A : Transformation<P> {
-    private val socialGroup = targetNode.capability<T, SocialCapability<T>>().group.members
+    private val socialGroup = targetNode.capability<T, Social<T>>().group.members
 
     override fun cloneOnNodeReaction(newReaction: NodeReaction<T>): CognitiveAgentCohesion<T, P, A> =
         CognitiveAgentCohesion(environment, newReaction, newReaction.host.pedestrianProperty)

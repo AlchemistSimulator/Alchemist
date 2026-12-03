@@ -15,7 +15,7 @@ import it.unibo.alchemist.model.environments.Euclidean2DEnvironmentWithGraph
 import it.unibo.alchemist.model.geometry.ConvexPolygon
 import it.unibo.alchemist.model.geometry.Ellipse
 import it.unibo.alchemist.model.geometry.Euclidean2DTransformation
-import it.unibo.alchemist.model.physics.properties.AreaProperty
+import it.unibo.alchemist.model.physics.capabilities.Area
 import it.unibo.alchemist.model.positions.Euclidean2DPosition
 import it.unibo.alchemist.util.RandomGenerators.nextDouble
 import java.awt.geom.Ellipse2D
@@ -57,7 +57,7 @@ constructor(
     }
 
     private fun randomEllipseSide(): Double = randomGenerator.nextDouble(minSide, maxSide) *
-        node.capability<T, AreaProperty<T>>().shape.diameter
+        node.capability<T, Area<T>>().shape.diameter
 
     override fun cloneOnNewNode(node: Node<T>) = Orienting2D(
         environment,

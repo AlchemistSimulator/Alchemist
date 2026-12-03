@@ -7,15 +7,15 @@
  * as described in the file LICENSE in the Alchemist distribution's top directory.
  */
 
-package it.unibo.alchemist.model.biochemistry.properties
+package it.unibo.alchemist.model.biochemistry.capabilities
 
 import it.unibo.alchemist.model.Environment
 import it.unibo.alchemist.model.Node
 import it.unibo.alchemist.model.biochemistry.CellCapability
 import it.unibo.alchemist.model.biochemistry.molecules.Junction
+import it.unibo.alchemist.model.capabilities.AbstractCapability
 import it.unibo.alchemist.model.observables.ObservableMutableMap
 import it.unibo.alchemist.model.positions.Euclidean2DPosition
-import it.unibo.alchemist.model.properties.AbstractCapability
 import kotlin.math.nextDown
 import kotlin.math.nextUp
 import org.apache.commons.math3.util.FastMath

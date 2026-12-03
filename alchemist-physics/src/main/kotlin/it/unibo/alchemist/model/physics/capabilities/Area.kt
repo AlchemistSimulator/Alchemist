@@ -7,14 +7,12 @@
  * as described in the file LICENSE in the Alchemist distribution's top directory.
  */
 
-package it.unibo.alchemist.model.physics.properties
+package it.unibo.alchemist.model.physics.capabilities
 
-import it.unibo.alchemist.model.geometry.Euclidean2DShapeFactory
 import it.unibo.alchemist.model.geometry.Euclidean2DTransformation
 import it.unibo.alchemist.model.positions.Euclidean2DPosition
 
 /**
- * A pedestrian's capability to experience physical forces in a 2D space.
+ * A node's ability to occupy space in a 2D space.
  */
-interface PhysicalPedestrian2D<T> :
-    PhysicalPedestrian<T, Euclidean2DPosition, Euclidean2DTransformation, Euclidean2DShapeFactory>
+typealias Area<T> = OccupiesSpace<T, Euclidean2DPosition, Euclidean2DTransformation>

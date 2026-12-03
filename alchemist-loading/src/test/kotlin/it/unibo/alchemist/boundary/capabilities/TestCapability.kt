@@ -7,13 +7,13 @@
  * as described in the file LICENSE in the Alchemist distribution's top directory.
  */
 
-package it.unibo.alchemist.boundary.properties
+package it.unibo.alchemist.boundary.capabilities
 
 import it.unibo.alchemist.model.Capability
 import it.unibo.alchemist.model.Environment
 import it.unibo.alchemist.model.Node
 import it.unibo.alchemist.model.Position
-import it.unibo.alchemist.model.properties.AbstractCapability
+import it.unibo.alchemist.model.capabilities.AbstractCapability
 import org.apache.commons.math3.random.RandomGenerator
 
 class TestCapability<T, P : Position<P>>(

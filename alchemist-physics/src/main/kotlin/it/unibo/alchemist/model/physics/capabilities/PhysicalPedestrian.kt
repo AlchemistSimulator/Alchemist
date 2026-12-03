@@ -7,7 +7,7 @@
  * as described in the file LICENSE in the Alchemist distribution's top directory.
  */
 
-package it.unibo.alchemist.model.physics.properties
+package it.unibo.alchemist.model.physics.capabilities
 
 import it.unibo.alchemist.model.Node
 import it.unibo.alchemist.model.Position
@@ -20,7 +20,7 @@ import it.unibo.alchemist.model.geometry.Vector
  * A pedestrian's capability to experience physical forces.
  */
 interface PhysicalPedestrian<T, P, A, F> :
-    PhysicalProperty<T, P, A, F>
+    Physical<T, P, A, F>
     where P : Position<P>, P : Vector<P>,
           A : Transformation<P>,
           F : GeometricShapeFactory<P, A> {

@@ -33,8 +33,8 @@ import it.unibo.alchemist.model.observation.ObservableList
 import it.unibo.alchemist.model.observation.ObservableMap
 import it.unibo.alchemist.model.protelis.actions.RunProtelisProgram
 import it.unibo.alchemist.model.protelis.actions.SendToNeighbor
+import it.unibo.alchemist.model.protelis.capabilities.ProtelisDevice
 import it.unibo.alchemist.model.protelis.conditions.ComputationalRoundComplete
-import it.unibo.alchemist.model.protelis.properties.ProtelisDevice
 import it.unibo.alchemist.model.reactions.GenericReaction
 import it.unibo.alchemist.model.timedistributions.DiracComb
 import it.unibo.alchemist.model.timedistributions.ExponentialTime

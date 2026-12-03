@@ -10,10 +10,10 @@
 package it.unibo.alchemist.model.cognitive.capabilities
 
 import it.unibo.alchemist.model.Node
+import it.unibo.alchemist.model.capabilities.AbstractCapability
 import it.unibo.alchemist.model.cognitive.Group
 import it.unibo.alchemist.model.cognitive.groups.Alone
 import it.unibo.alchemist.model.cognitive.groups.GenericGroup
-import it.unibo.alchemist.model.properties.AbstractCapability
 
 /**
  * A pedestrian belonging to a [group], [Alone] by default.
@@ -24,7 +24,7 @@ constructor(
     override val node: Node<T>,
     override val group: Group<T> = Alone(node),
 ) : AbstractCapability<T>(node),
-    SocialCapability<T> {
+    Social<T> {
     override fun cloneOnNewNode(node: Node<T>) = SocialGroupMember(node, GenericGroup(listOf(node)))
 
     override fun toString(): String = "${super.toString()}$group"

@@ -66,7 +66,7 @@ In order to do that, however, the environment must feature appropriate support, 
 {{% api package="model.biochemistry.environments" class="BioRect2DEnvironmentNoOverlap" %}}.
 
 The cells must support deformation as well, as, for instance, a node with the
-{{% api package="model.biochemistry.properties" class="CircularDeformableCell" %}}
+{{% api package="model.biochemistry.capabilities" class="CircularDeformableCell" %}}
 property.
 
 The minimum radius of the cell is so that ``min-radius = rigidity * max-radius``

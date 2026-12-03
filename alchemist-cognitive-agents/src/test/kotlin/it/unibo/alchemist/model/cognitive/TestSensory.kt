@@ -18,9 +18,9 @@ import it.unibo.alchemist.model.cognitive.capabilities.SocialGroupMember
 import it.unibo.alchemist.model.networks.NoLinks
 import it.unibo.alchemist.model.nodes.GenericNode
 import it.unibo.alchemist.model.physics.FieldOfView2D
+import it.unibo.alchemist.model.physics.capabilities.CircularArea
 import it.unibo.alchemist.model.physics.environments.ContinuousPhysics2DEnvironment
 import it.unibo.alchemist.model.physics.environments.Physics2DEnvironment
-import it.unibo.alchemist.model.physics.properties.CircularArea
 import it.unibo.alchemist.model.positions.Euclidean2DPosition
 import org.apache.commons.math3.random.MersenneTwister
 import org.apache.commons.math3.random.RandomGenerator

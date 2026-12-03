@@ -18,8 +18,8 @@ import it.unibo.alchemist.model.actions.CameraSee;
 import it.unibo.alchemist.model.geometry.AwtShapeCompatible;
 import it.unibo.alchemist.model.geometry.Shape;
 import it.unibo.alchemist.model.molecules.SimpleMolecule;
+import it.unibo.alchemist.model.physics.capabilities.OccupiesSpace;
 import it.unibo.alchemist.model.physics.environments.Physics2DEnvironment;
-import it.unibo.alchemist.model.physics.properties.OccupiesSpaceProperty;
 import it.unibo.alchemist.model.positions.Euclidean2DPosition;
 import org.jooq.lambda.function.Consumer2;
 import org.slf4j.Logger;
@@ -74,8 +74,8 @@ public final class DrawSmartcam implements Effect {
             final int y
     ) {
         @SuppressWarnings("unchecked")
-        final Shape<?, ?> geometricShape = node.capabilityOrNull(OccupiesSpaceProperty.class) != null
-                ? node.capability(OccupiesSpaceProperty.class).getShape()
+        final Shape<?, ?> geometricShape = node.capabilityOrNull(OccupiesSpace.class) != null
+                ? node.capability(OccupiesSpace.class).getShape()
                 : null;
         if (geometricShape instanceof AwtShapeCompatible) {
             final AffineTransform transform = getTransform(x, y, zoom, getRotation(node, environment));

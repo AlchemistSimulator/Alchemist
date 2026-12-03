@@ -14,8 +14,8 @@ import it.unibo.alchemist.model.TimeDistribution
 import it.unibo.alchemist.model.cognitive.SteeringStrategy
 import it.unibo.alchemist.model.cognitive.capabilities.PedestrianCapability
 import it.unibo.alchemist.model.cognitive.steering.Sum
+import it.unibo.alchemist.model.physics.capabilities.PhysicalPedestrian2DCapability
 import it.unibo.alchemist.model.physics.environments.Dynamics2DEnvironment
-import it.unibo.alchemist.model.physics.properties.PhysicalPedestrian2D
 import it.unibo.alchemist.model.positions.Euclidean2DPosition
 
 /**
@@ -31,7 +31,7 @@ class PhysicalBlendedSteering<T>(
 ) : BlendedSteering<T>(environment, pedestrian, timeDistribution) {
     private var previouslyAppliedForce = Euclidean2DPosition.zero
 
-    private val physics = host.capability<T, PhysicalPedestrian2D<T>>()
+    private val physics = host.capability<T, PhysicalPedestrian2DCapability<T>>()
 
     override val steerStrategy: SteeringStrategy<T, Euclidean2DPosition> =
         Sum(environment, host, super.steerStrategy)

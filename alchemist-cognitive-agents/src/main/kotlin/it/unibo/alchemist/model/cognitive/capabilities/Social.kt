@@ -7,19 +7,17 @@
  * as described in the file LICENSE in the Alchemist distribution's top directory.
  */
 
-package it.unibo.alchemist.model.physics.properties
+package it.unibo.alchemist.model.cognitive.capabilities
 
 import it.unibo.alchemist.model.Capability
-import it.unibo.alchemist.model.geometry.Shape
-import it.unibo.alchemist.model.geometry.Transformation
-import it.unibo.alchemist.model.geometry.Vector
+import it.unibo.alchemist.model.cognitive.Group
 
 /**
- * A node's ability to have a [Shape].
+ * A pedestrian that belongs to a group.
+ *
+ * @param T the concentration type.
  */
-interface OccupiesSpaceProperty<T, S : Vector<S>, A : Transformation<S>> : Capability<T> {
-    /**
-     * The node's shape.
-     */
-    val shape: Shape<S, A>
+interface Social<T> : Capability<T> {
+    /** The group of the pedestrian. */
+    val group: Group<T>
 }

@@ -14,7 +14,7 @@ import it.unibo.alchemist.model.Node.Companion.capability
 import it.unibo.alchemist.model.Node.Companion.capabilityOrNull
 import it.unibo.alchemist.model.NodeReaction
 import it.unibo.alchemist.model.protelis.actions.RunProtelisProgram
-import it.unibo.alchemist.model.protelis.properties.ProtelisDevice
+import it.unibo.alchemist.model.protelis.capabilities.ProtelisDevice
 import java.util.Collections
 import java.util.Objects
 import org.apache.commons.math3.distribution.RealDistribution

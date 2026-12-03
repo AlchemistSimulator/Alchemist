@@ -7,7 +7,7 @@
  * as described in the file LICENSE in the Alchemist distribution's top directory.
  */
 
-package it.unibo.alchemist.model.maps.properties
+package it.unibo.alchemist.model.maps.capabilities
 
 import com.github.benmanes.caffeine.cache.Caffeine
 import com.github.benmanes.caffeine.cache.LoadingCache
@@ -18,8 +18,8 @@ import it.unibo.alchemist.boundary.gps.loaders.ais.AISTrace
 import it.unibo.alchemist.boundary.gps.loaders.ais.AISTraceLoader
 import it.unibo.alchemist.model.Capability
 import it.unibo.alchemist.model.Node
+import it.unibo.alchemist.model.capabilities.AbstractCapability
 import it.unibo.alchemist.model.maps.MapEnvironment
-import it.unibo.alchemist.model.properties.AbstractCapability
 import java.util.Objects
 import java.util.concurrent.TimeUnit
 import kotlin.time.Instant

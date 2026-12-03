@@ -7,37 +7,35 @@
  * as described in the file LICENSE in the Alchemist distribution's top directory.
  */
 
-package it.unibo.alchemist.model.physics.properties
+package it.unibo.alchemist.model.physics.capabilities
 
 import it.unibo.alchemist.model.Node
+import it.unibo.alchemist.model.capabilities.AbstractCapability
 import it.unibo.alchemist.model.geometry.Euclidean2DShape
 import it.unibo.alchemist.model.geometry.Euclidean2DTransformation
 import it.unibo.alchemist.model.physics.environments.Physics2DEnvironment
 import it.unibo.alchemist.model.positions.Euclidean2DPosition
-import it.unibo.alchemist.model.properties.AbstractCapability
 
 /**
- * The [node] occupies a rectangular width x height area.
+ * The [node] occupies a circular space with the provided radius.
  */
-class RectangularArea<T>(
+class CircularArea<T>
+@JvmOverloads
+constructor(
     /**
-     * The environment in which [node] is moving.
+     * The environment in witch the node moves.
      */
     val environment: Physics2DEnvironment<T>,
     override val node: Node<T>,
     /**
-     * The rectangle width.
+     * The radius of this circular area.
      */
-    val width: Double,
-    /**
-     * The rectangle height.
-     */
-    val height: Double,
+    val radius: Double = 0.3,
 ) : AbstractCapability<T>(node),
-    OccupiesSpaceProperty<T, Euclidean2DPosition, Euclidean2DTransformation> {
-    override val shape: Euclidean2DShape = environment.shapeFactory.rectangle(width, height)
+    OccupiesSpace<T, Euclidean2DPosition, Euclidean2DTransformation> {
+    override val shape: Euclidean2DShape = environment.shapeFactory.circle(radius)
 
-    override fun cloneOnNewNode(node: Node<T>) = RectangularArea(environment, node, width, height)
+    override fun cloneOnNewNode(node: Node<T>) = CircularArea(environment, node, shape.radius)
 
-    override fun toString() = "${super.toString()}[width=$width, height=$height]"
+    override fun toString() = "${super.toString()}[radius=$radius]"
 }

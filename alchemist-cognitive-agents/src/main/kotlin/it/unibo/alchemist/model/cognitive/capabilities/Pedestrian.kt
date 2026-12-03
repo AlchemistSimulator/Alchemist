@@ -10,8 +10,8 @@
 package it.unibo.alchemist.model.cognitive.capabilities
 
 import it.unibo.alchemist.model.Node
+import it.unibo.alchemist.model.capabilities.AbstractCapability
 import it.unibo.alchemist.model.cognitive.impact.individual.Speed
-import it.unibo.alchemist.model.properties.AbstractCapability
 import it.unibo.alchemist.util.RandomGenerators.nextDouble
 import org.apache.commons.math3.random.RandomGenerator
 

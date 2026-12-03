@@ -13,7 +13,7 @@ import it.unibo.alchemist.boundary.LoadAlchemist;
 import it.unibo.alchemist.boundary.Loader;
 import it.unibo.alchemist.model.Reaction;
 import it.unibo.alchemist.model.protelis.actions.RunProtelisProgram;
-import it.unibo.alchemist.model.protelis.properties.ProtelisDevice;
+import it.unibo.alchemist.model.protelis.capabilities.ProtelisDevice;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.kaikikm.threadresloader.ResourceLoader;

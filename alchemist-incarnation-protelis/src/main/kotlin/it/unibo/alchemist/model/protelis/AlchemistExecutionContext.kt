@@ -23,7 +23,7 @@ import it.unibo.alchemist.model.Position2D
 import it.unibo.alchemist.model.maps.MapEnvironment
 import it.unibo.alchemist.model.maps.positions.LatLongPosition
 import it.unibo.alchemist.model.molecules.SimpleMolecule
-import it.unibo.alchemist.model.protelis.properties.ProtelisDevice
+import it.unibo.alchemist.model.protelis.capabilities.ProtelisDevice
 import java.time.Duration
 import java.util.function.Function
 import org.apache.commons.math3.random.RandomGenerator

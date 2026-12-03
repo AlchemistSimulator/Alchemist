@@ -14,7 +14,7 @@ to nodes (e.g {{%api package=model.nodes class=GenericNode %}}).
 Common properties concern abilities such as perceiving other nodes
 ({{% api package=model.cognitive.capabilities class=PerceptiveCapability %}})
 and occuping space in an environment 
-({{% api package=model.physics.properties class=OccupiesSpaceProperty %}}).
+({{% api package=model.physics.capabilities class=OccupiesSpace %}}).
 
 ## Homogeneous Pedestrian
 
@@ -174,7 +174,7 @@ Here's a list of all the hardcoded parameters.
 
 Physical pedestrians are capable of pushing and bumping into each other.
 To express those physical interactions use a
-{{% api package=model.physics.properties class=PhysicalPedestrian %}}
+{{% api package=model.physics.capabilities class=PhysicalPedestrian %}}
 property.
 
 ### Physical steering strategies

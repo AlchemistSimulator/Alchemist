@@ -10,8 +10,8 @@
 package it.unibo.alchemist.model.cognitive.capabilities
 
 import it.unibo.alchemist.model.Node
+import it.unibo.alchemist.model.capabilities.AbstractCapability
 import it.unibo.alchemist.model.physics.InfluenceSphere
-import it.unibo.alchemist.model.properties.AbstractCapability
 
 /**
  * A basic [PerceptiveCapability].

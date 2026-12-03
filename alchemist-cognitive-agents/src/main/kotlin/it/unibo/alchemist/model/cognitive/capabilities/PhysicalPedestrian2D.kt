@@ -12,17 +12,17 @@ package it.unibo.alchemist.model.cognitive.capabilities
 import it.unibo.alchemist.model.Node
 import it.unibo.alchemist.model.Node.Companion.capability
 import it.unibo.alchemist.model.Node.Companion.capabilityOrNull
+import it.unibo.alchemist.model.capabilities.AbstractCapability
 import it.unibo.alchemist.model.geometry.Euclidean2DShape
 import it.unibo.alchemist.model.geometry.Euclidean2DShapeFactory
 import it.unibo.alchemist.model.geometry.Euclidean2DTransformation
 import it.unibo.alchemist.model.geometry.shapes.AdimensionalShape
 import it.unibo.alchemist.model.physics.PhysicsEnvironment
+import it.unibo.alchemist.model.physics.capabilities.Area
+import it.unibo.alchemist.model.physics.capabilities.PhysicalPedestrian2DCapability
 import it.unibo.alchemist.model.physics.environments.Dynamics2DEnvironment
 import it.unibo.alchemist.model.physics.environments.Physics2DEnvironment
-import it.unibo.alchemist.model.physics.properties.AreaProperty
-import it.unibo.alchemist.model.physics.properties.PhysicalPedestrian2D
 import it.unibo.alchemist.model.positions.Euclidean2DPosition
-import it.unibo.alchemist.model.properties.AbstractCapability
 import it.unibo.alchemist.util.RandomGenerators.nextDouble
 import org.apache.commons.math3.geometry.euclidean.threed.Vector3D
 import org.apache.commons.math3.random.RandomGenerator
@@ -38,13 +38,13 @@ class PhysicalPedestrian2D<T>(
     val environment: Physics2DEnvironment<T>,
     override val node: Node<T>,
 ) : AbstractCapability<T>(node),
-    PhysicalPedestrian2D<T> {
+    PhysicalPedestrian2DCapability<T> {
     private val pedestrian by lazy { node.capability<T, PedestrianCapability<T>>() }
 
     override var isFallen: Boolean = false
         private set
 
-    private val nodeShape by lazy { node.capability<T, AreaProperty<T>>().shape }
+    private val nodeShape by lazy { node.capability<T, Area<T>>().shape }
 
     private val desiredSpaceTreshold: Double =
         randomGenerator.nextDouble(
@@ -95,7 +95,7 @@ class PhysicalPedestrian2D<T>(
         pushingForces.fold(Euclidean2DPosition.zero) { acc, f -> acc + f }.magnitude > pedestrian.runningSpeed
 
     override fun repulsionForces(): List<Euclidean2DPosition> = collectForces(::repulse, comfortArea) {
-        !it.capability<T, PhysicalPedestrian2D<T>>().isFallen
+        !it.capability<T, PhysicalPedestrian2DCapability<T>>().isFallen
     }
 
     override fun repulse(other: Node<T>): Euclidean2DPosition {
@@ -149,7 +149,7 @@ class PhysicalPedestrian2D<T>(
     }
 
     override fun fallenAgentAvoidanceForces() = collectForces(::avoid, fallenAgentPerceptionArea) {
-        it.capability<T, PhysicalPedestrian2D<T>>().isFallen
+        it.capability<T, PhysicalPedestrian2DCapability<T>>().isFallen
     }
 
     override fun onFall(listener: (Node<T>) -> Unit) {

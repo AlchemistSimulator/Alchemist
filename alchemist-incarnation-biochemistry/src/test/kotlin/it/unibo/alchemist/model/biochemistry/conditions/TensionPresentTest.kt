@@ -11,8 +11,8 @@ package it.unibo.alchemist.model.biochemistry.conditions
 
 import it.unibo.alchemist.model.Node
 import it.unibo.alchemist.model.biochemistry.BiochemistryIncarnation
+import it.unibo.alchemist.model.biochemistry.capabilities.CircularDeformableCell
 import it.unibo.alchemist.model.biochemistry.environments.BioRect2DEnvironmentNoOverlap
-import it.unibo.alchemist.model.biochemistry.properties.CircularDeformableCell
 import it.unibo.alchemist.model.biochemistry.reactions.BiochemicalNodeReaction
 import it.unibo.alchemist.model.networks.connectWithinDistance
 import it.unibo.alchemist.model.nodes.GenericNode

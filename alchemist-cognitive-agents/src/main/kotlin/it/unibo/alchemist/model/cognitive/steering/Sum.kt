@@ -15,8 +15,8 @@ import it.unibo.alchemist.model.cognitive.PhysicalSteeringStrategy
 import it.unibo.alchemist.model.cognitive.SteeringStrategy
 import it.unibo.alchemist.model.geometry.Euclidean2DShapeFactory
 import it.unibo.alchemist.model.geometry.Euclidean2DTransformation
+import it.unibo.alchemist.model.physics.capabilities.PhysicalPedestrian2DCapability
 import it.unibo.alchemist.model.physics.environments.Physics2DEnvironment
-import it.unibo.alchemist.model.physics.properties.PhysicalPedestrian2D
 import it.unibo.alchemist.model.positions.Euclidean2DPosition
 
 /**
@@ -27,7 +27,7 @@ class Sum<T>(
     override val node: Node<T>,
     override val nonPhysicalStrategy: SteeringStrategy<T, Euclidean2DPosition>,
 ) : PhysicalSteeringStrategy<T, Euclidean2DPosition, Euclidean2DTransformation, Euclidean2DShapeFactory> {
-    private val nodePhysics = node.capability<T, PhysicalPedestrian2D<T>>()
+    private val nodePhysics = node.capability<T, PhysicalPedestrian2DCapability<T>>()
 
     override fun computeNextPosition(overallIntentionalForce: Euclidean2DPosition): Euclidean2DPosition =
         (nodePhysics.physicalForces(environment) + overallIntentionalForce)

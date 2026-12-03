@@ -17,12 +17,12 @@ import it.unibo.alchemist.model.environments.Continuous2DEnvironment
 import it.unibo.alchemist.model.observables.ObservableMutableList
 import it.unibo.alchemist.model.observation.ObservableList
 import it.unibo.alchemist.model.obstacles.RectObstacle2D
+import it.unibo.alchemist.model.physics.capabilities.Area
+import it.unibo.alchemist.model.physics.capabilities.PhysicalPedestrian2DCapability
 import it.unibo.alchemist.model.physics.environments.ContinuousPhysics2DEnvironment
 import it.unibo.alchemist.model.physics.environments.Dynamics2DEnvironment
 import it.unibo.alchemist.model.physics.environments.EuclideanPhysics2DEnvironmentWithObstacles
 import it.unibo.alchemist.model.physics.environments.Physics2DEnvironment
-import it.unibo.alchemist.model.physics.properties.AreaProperty
-import it.unibo.alchemist.model.physics.properties.PhysicalPedestrian2D
 import it.unibo.alchemist.model.physics.reactions.PhysicsUpdate
 import it.unibo.alchemist.model.positions.Euclidean2DPosition
 import java.awt.Color
@@ -181,11 +181,11 @@ constructor(
 
     private fun addNodeBody(node: Node<T>) {
         val nodeBody = Body()
-        addPhysicalProperties(nodeBody, node.capability<T, AreaProperty<T>>().shape.radius)
+        addPhysicalProperties(nodeBody, node.capability<T, Area<T>>().shape.radius)
         nodeToBody[node] = nodeBody
         world.addBody(nodeBody)
         node
-            .capability<T, PhysicalPedestrian2D<T>>()
+            .capability<T, PhysicalPedestrian2DCapability<T>>()
             .onFall {
                 /*
                  * This disables collision response with the falling agent, as

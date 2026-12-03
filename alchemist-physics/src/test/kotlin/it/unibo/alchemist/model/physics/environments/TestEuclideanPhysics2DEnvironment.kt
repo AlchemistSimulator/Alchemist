@@ -14,8 +14,8 @@ import it.unibo.alchemist.model.Node.Companion.capability
 import it.unibo.alchemist.model.SupportedIncarnations
 import it.unibo.alchemist.model.networks.NoLinks
 import it.unibo.alchemist.model.nodes.GenericNode
-import it.unibo.alchemist.model.physics.properties.AreaProperty
-import it.unibo.alchemist.model.physics.properties.CircularArea
+import it.unibo.alchemist.model.physics.capabilities.Area
+import it.unibo.alchemist.model.physics.capabilities.CircularArea
 import it.unibo.alchemist.model.positions.Euclidean2DPosition
 import it.unibo.alchemist.util.Doubles.fuzzyEquals
 import kotlin.test.assertEquals
@@ -36,7 +36,7 @@ class TestEuclideanPhysics2DEnvironment {
             addCapability(CircularArea(environment, this, radius))
         }
 
-    private fun getNodeRadius(node: Node<Any>): Double = node.capability<Any, AreaProperty<Any>>().shape.radius
+    private fun getNodeRadius(node: Node<Any>): Double = node.capability<Any, Area<Any>>().shape.radius
 
     @BeforeEach
     fun setUp() {

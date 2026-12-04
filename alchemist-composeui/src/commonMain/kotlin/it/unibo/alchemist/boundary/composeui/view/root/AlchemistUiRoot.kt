@@ -30,6 +30,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.unit.dp
 import it.unibo.alchemist.boundary.composeui.model.AlchemistUiState
+import it.unibo.alchemist.boundary.composeui.view.effects.EffectEditorActions
+import it.unibo.alchemist.boundary.composeui.view.effects.EffectsBar
 import it.unibo.alchemist.boundary.composeui.view.inspector.INSPECTOR_SLIDE_MILLIS
 import it.unibo.alchemist.boundary.composeui.view.inspector.InspectorPanel
 import it.unibo.alchemist.boundary.composeui.view.inspector.ValueEditorOverlay
@@ -69,6 +71,7 @@ internal fun AlchemistUiRoot(state: AlchemistUiState, controller: ComposeUiContr
                     )
                     val inspectorSpace = shownInspectorWidth(inspectorWidth, inspectorRoom) + OverlayMargin
                     var barHeight by remember { mutableStateOf(0.dp) }
+                    var effectsWidth by remember { mutableStateOf(0.dp) }
                     var dockVisible by remember { mutableStateOf(true) }
                     var helpVisible by remember { mutableStateOf(false) }
                     Box(
@@ -94,15 +97,20 @@ internal fun AlchemistUiRoot(state: AlchemistUiState, controller: ComposeUiContr
                                 bottom = barHeight * inspectorShare,
                             ),
                             covered = PaddingValues(
+                                start = effectsWidth,
                                 end = inspectorSpace * inspectorShare,
                                 bottom = barHeight + helpMargin,
                             ),
                         )
                         Row(modifier = Modifier.fillMaxSize()) {
+                            EffectsBar(
+                                effects = state.effects,
+                                actions = EffectEditorActions.of(controller.edits.effects),
+                                onWidthChanged = { width -> effectsWidth = width },
+                            )
                             ControlsOverlay(
                                 controls = state.controls,
                                 nodeCount = state.nodeCount,
-                                effects = state.effects,
                                 controller = controller,
                                 dockVisible = dockVisible,
                                 onToggleDock = { dockVisible = !dockVisible },

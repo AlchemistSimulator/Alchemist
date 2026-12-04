@@ -10,6 +10,8 @@
 package it.unibo.alchemist.boundary.composeui
 
 import it.unibo.alchemist.boundary.composeui.SimulationControlsConfig.MAX_UI_FPS
+import it.unibo.alchemist.boundary.composeui.effect.EffectPlace
+import it.unibo.alchemist.boundary.composeui.effect.PlainLinks
 import it.unibo.alchemist.boundary.composeui.model.AlchemistUiState
 import it.unibo.alchemist.boundary.composeui.model.InspectorState.NodeGroup
 import it.unibo.alchemist.boundary.composeui.model.QuickJumps
@@ -65,16 +67,19 @@ class SimulationControlsStateTest {
     }
 
     @Test
-    fun `viewport links are hidden by default, and not asked for`() {
-        assertFalse(AlchemistUiState().snapshotRequest.asksForLinks)
+    fun `viewport links are shown by default, and asked for`() {
+        assertTrue(AlchemistUiState().snapshotRequest.asksForLinks)
     }
 
     @Test
     fun `showing links asks the simulation for them, keeping the selection`() = runTest {
         val controller = syncedDemo()
+        val links = EffectPlace(0, controller.store.state.effects.groups[0].effects.indexOfFirst { it is PlainLinks })
+        controller.edits.effects.effects.toggle(links)
         controller.edits.selection.select(listOf(3))
+        catchUp()
         assertNull(controller.store.state.snapshot?.links)
-        controller.edits.effects.toggleGroup(controller.store.state.effects.groups.indexOfFirst { it.name == "Links" })
+        controller.edits.effects.effects.toggle(links)
         catchUp()
         assertTrue(controller.store.state.snapshot?.links.orEmpty().isNotEmpty())
         assertEquals(listOf(3), controller.store.state.selectedNodeIds)

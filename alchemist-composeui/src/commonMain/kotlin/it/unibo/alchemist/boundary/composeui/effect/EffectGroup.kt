@@ -15,15 +15,9 @@ import androidx.compose.runtime.Immutable
  * Effects shown or hidden together, drawn in order, each over the previous ones.
  */
 @Immutable
-internal interface EffectGroup {
+internal interface EffectGroup : Stackable<EffectGroup> {
     /** The effects, in drawing order. */
     val effects: List<Effect>
-
-    /** Whether the effects are drawn. */
-    val enabled: Boolean
-
-    /** The name shown to the user. */
-    val name: String
 
     /** How opaque the effects are, from 0 (invisible) to 1. */
     val opacity: Float
@@ -31,6 +25,13 @@ internal interface EffectGroup {
     /** The effects drawn: none if the group is disabled. */
     val shown: List<Effect> get() = if (enabled) effects.filter { it.enabled } else emptyList()
 
-    /** This group, [enabled] or not. */
-    fun withEnabled(enabled: Boolean): EffectGroup
+    /** This group, with the effect at [index] replaced by [effect]. */
+    fun withEffect(index: Int, effect: Effect): EffectGroup =
+        withEffects(effects.mapIndexed { current, old -> if (current == index) effect else old })
+
+    /** This group, drawing [effects]. */
+    fun withEffects(effects: List<Effect>): EffectGroup
+
+    /** This group, as opaque as [opacity]. */
+    fun withOpacity(opacity: Float): EffectGroup
 }

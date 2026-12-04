@@ -32,6 +32,13 @@ class ColorSerializerTest {
     }
 
     @Test
+    fun `colors are written and parsed as the editor shows them`() {
+        assertEquals("#495057FF", ColorSerializer.format(Color(0xFF495057)))
+        assertEquals(Color(0xFF495057), ColorSerializer.parse("#495057"))
+        assertEquals(null, ColorSerializer.parse("#49505"))
+    }
+
+    @Test
     fun `anything else is refused`() {
         listOf("495057", "#49505", "#4950577", "#GG5057").forEach { text ->
             assertFailsWith<SerializationException> { json.decodeFromString(ColorSerializer, "\"$text\"") }

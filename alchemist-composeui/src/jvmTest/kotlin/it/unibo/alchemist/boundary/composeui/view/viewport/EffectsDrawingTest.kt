@@ -24,6 +24,7 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
 import it.unibo.alchemist.boundary.composeui.effect.EffectConfiguration
 import it.unibo.alchemist.boundary.composeui.effect.NodeEffect
+import it.unibo.alchemist.boundary.composeui.effect.PlainLinks
 import it.unibo.alchemist.boundary.composeui.effect.SceneEffect
 import it.unibo.alchemist.boundary.composeui.effect.ScreenLink
 import it.unibo.alchemist.boundary.composeui.effect.ScreenScene
@@ -56,27 +57,20 @@ class EffectsDrawingTest {
             found++
             emptyList()
         }
-        draw(EffectConfiguration.DEFAULT, emptyList(), scene)
+        val default = EffectConfiguration.DEFAULT
+        val links = default.groups[0].effects.indexOfFirst { it is PlainLinks }
+        draw(default.withGroup(0) { it.withEffect(links, PlainLinks(enabled = false)) }, emptyList(), scene)
         assertEquals(0, found)
     }
 
     @Test
     fun `the distance between screen points is measured in the world, through the camera and the projection`() {
-        val camera = ViewportCameraState(pan = Offset(5f, 5f), zoom = 2f)
-        val projection = EuclideanProjection(worldCenterX = 0.0, worldCenterY = 0.0, pixelsPerUnit = 10f)
-        val scene = DrawnScene(camera, projection, IntSize(100, 100), textMeasurer, Rect(0f, 0f, 100f, 100f)) {
-            emptyList()
-        }
-        assertEquals(2.0, scene.distance(Offset(10f, 10f), Offset(50f, 10f)))
+        assertEquals(2.0, projectedScene().distance(Offset(10f, 10f), Offset(50f, 10f)))
     }
 
     @Test
     fun `a world position goes on screen through the projection and the camera, and back`() {
-        val camera = ViewportCameraState(pan = Offset(5f, 5f), zoom = 2f)
-        val projection = EuclideanProjection(worldCenterX = 0.0, worldCenterY = 0.0, pixelsPerUnit = 10f)
-        val scene = DrawnScene(camera, projection, IntSize(100, 100), textMeasurer, Rect(0f, 0f, 100f, 100f)) {
-            emptyList()
-        }
+        val scene = projectedScene()
         val screen = checkNotNull(scene.toScreen(listOf(3.0, -4.0)))
         assertEquals(Offset(115f, 135f), screen)
         val world = checkNotNull(scene.toWorld(screen))
@@ -100,6 +94,10 @@ class EffectsDrawingTest {
         override fun DrawScope.draw(node: NodeSnapshot, center: Offset, zoom: Float, opacity: Float) {
             drawn += "$name ${node.id} $opacity"
         }
+
+        override fun withEnabled(enabled: Boolean) = OnNodes(name, drawn, enabled)
+
+        override fun withName(name: String) = OnNodes(name, drawn, enabled)
     }
 
     private class OnScene(
@@ -110,6 +108,10 @@ class EffectsDrawingTest {
         override fun DrawScope.draw(scene: ScreenScene, opacity: Float) {
             drawn += "$name ${scene.links.size} links $opacity"
         }
+
+        override fun withEnabled(enabled: Boolean) = OnScene(name, drawn, enabled)
+
+        override fun withName(name: String) = OnScene(name, drawn, enabled)
     }
 
     private companion object {
@@ -125,6 +127,15 @@ class EffectsDrawingTest {
                 drawEffects(effects, nodes, scene)
             }
         }
+
+        /** A 100×100 scene, panned by 5 and zoomed by 2, showing 10 pixels per world unit. */
+        fun projectedScene() = DrawnScene(
+            ViewportCameraState(pan = Offset(5f, 5f), zoom = 2f),
+            EuclideanProjection(worldCenterX = 0.0, worldCenterY = 0.0, pixelsPerUnit = 10f),
+            IntSize(100, 100),
+            textMeasurer,
+            Rect(0f, 0f, 100f, 100f),
+        ) { emptyList() }
 
         /** A scene with no projection, whose links are [findLinks]. */
         fun sceneOf(findLinks: () -> List<ScreenLink>) =

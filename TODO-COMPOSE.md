@@ -86,7 +86,7 @@ Direction: a simulation-first sandbox, in the style of Universe Sandbox: a full-
   - [x] Keyboard shortcuts: Ctrl+D clones the selection a little down and right, Delete deletes it; both listed in the help.
 - [x] Show the reactions of the selected nodes, read-only, between their concentrations and their position, as the Swing node tracker does. Their text is costly, so frames carry it only for the selected nodes; a newly selected node gets it through `display.inspect`, read on the simulation thread.
 - [x] Material 3 (Compose 1.13), with a look closer to the heads-up display of a game than to an office application: dark translucent panels with a thin glowing border, cyan accent and amber highlights, glowing transport buttons, numbers in fixed-width digits. The panels read their colors from the theme (`Hud.colors`, provided by `AlchemistTheme`); the canvas keeps its own light colors (`Background`, `GridLine`, `CanvasAccent`).
-- [ ] Color the canvas through the effect system: a background scene effect (flat color or gradient), light by default, so that screenshots and image sequences choose it.
+- [x] Color the canvas through the effect system: a background scene effect (flat color or gradient), light by default, so that screenshots and image sequences choose it. `Backdrop` is a vertical gradient, flat if its two colors match, in a group of its own drawn first.
 - [ ] Panels that follow the canvas: `AlchemistTheme` gets `HudColors` derived from the color of the canvas, for example lighter glass over a dark canvas, and the canvas accent follows too.
 - [x] Show the capabilities of the nodes in the inspector, as a "Capabilities" section: each by its type, with its description when it says more; for a group, each type with how many of the nodes have it. In the model view, `CapabilitySnapshot(type, text)` and `NodeSnapshot.capabilities` replace the `properties` text, and `NodeRequest.properties` becomes `capabilities`: nothing on our side is called "properties".
 - [ ] Give the main capabilities a `toString` with their parameters, as for time distributions: most print only their class name, so the inspector shows only their type.
@@ -204,6 +204,9 @@ Five layers, each depending only on those above it:
 - [ ] **Data requirements.** So far, each effect declares what each node drawn carries (`Effect.nodeRequest`), and the UI asks the region drawn for the sum of those of the effects shown. Each effect declares what it needs, for example "concentration of molecule `x`", "property `p` of molecule `x`" (DrawShape semantics through `Incarnation.getProperty`), "obstacles", "layer `L` sampled at N×N", "navigation graph". The requirements are part of the snapshot request (layer 2): the builder collects only the union of those of enabled effects. Disabled groups cost nothing.
 - [x] **Rendering.** A common renderer draws effects through `DrawScope`, in group order and effect order within a group, applying group opacity. The UI state holds the configuration, `EffectConfiguration.DEFAULT` until one can be given; the selection halo stays with the viewport, under the effects.
 - [ ] **Parameter descriptors.** Each effect type exposes typed parameter descriptors: number with range, colour, enum, molecule name, boolean. The editor UI is generated from these, with no reflection.
+  - [x] `EffectParameter`: numbers with a range, colors and choices, each with the effect changed; the effects bar tunes every group (shown, opacity) and effect (shown, parameters), applied as they change.
+  - [x] Booleans: `Toggle`, first used by the grid, whose spacing and thickness are in world units or in dp.
+  - [ ] Molecule names, once effects need them.
 - [ ] **Extensibility.** A polymorphic serializer registry, with JVM extractor contributions discovered through `ServiceLoader`, so new effects can be added without touching the core.
 
 ### Configuration
@@ -220,9 +223,12 @@ Five layers, each depending only on those above it:
 ### UI
 
 - [ ] Effects panel (side drawer; bottom sheet on compact layouts):
-  - group list with on/off toggle, opacity, rename, reorder (drag or up/down), add and remove;
-  - effects inside a group, with the same operations.
-- [ ] Effect editor generated from the parameter descriptors. Edits apply live.
+  - [x] a drawer at the left edge, as tall as the window like the inspector, opened by a thin bar and closed by another on its left: "Effect groups", the one drawn last on top, each with its switch, and the effects of the group chosen beside them, with its name, typed, and its opacity;
+  - [x] groups and effects added on top with +, removed with ×, moved up and down with ▲ and ▼, or dragged by ⠿: a group onto another goes over it, an effect onto a group goes on top of it, onto an effect over it; Ctrl or Alt held copies;
+  - [x] one group by default, "Default look": background, grid, links (shown), nodes, scale bar, colored after the panels: the canvas accent and translucent cyan;
+  - [ ] bottom sheet on compact layouts.
+- [x] Effect editor generated from the parameter descriptors. Edits apply live. Numbers have a slider and a box to type them: a number typed beyond the slider widens it, within the hard limits of the parameter. Colors are chosen in a chooser like KColorChooser: hue and saturation in a field, value and alpha in strips, basic colors, and the code typed.
+- [ ] Effects discovered on every platform, so that extensions add their own (see Extensibility).
 - [ ] Molecule pickers populated from molecules observed in the simulation.
 - [ ] Save/load the configuration:
   - desktop: file dialog;

@@ -19,7 +19,6 @@ import androidx.compose.ui.input.pointer.PointerButtons
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.unit.Density
 import it.unibo.alchemist.boundary.LoadAlchemist
-import it.unibo.alchemist.boundary.composeui.effect.EffectConfiguration
 import it.unibo.alchemist.boundary.composeui.model.AlchemistUiState
 import it.unibo.alchemist.boundary.composeui.session.NoOpSession
 import it.unibo.alchemist.boundary.composeui.view.app
@@ -76,10 +75,7 @@ private fun File.runToSnapshot(): AlchemistUiState {
     simulation.play()
     simulation.run()
     val environment = simulation.environment
-    val effects = EffectConfiguration.DEFAULT.let { default ->
-        default.withGroupToggled(default.groups.indexOfFirst { it.name == "Links" })
-    }
-    val state = AlchemistUiState(effects = effects)
+    val state = AlchemistUiState()
     val everything = NodeRequest(molecules = MoleculeRequest.All, reactions = true, capabilities = true)
     val request = state.snapshotRequest + SnapshotRequest(region = RegionRequest(node = everything))
     return state.withSnapshot(environment.snapshot(request).copy(status = SimulationStatus.PAUSED))

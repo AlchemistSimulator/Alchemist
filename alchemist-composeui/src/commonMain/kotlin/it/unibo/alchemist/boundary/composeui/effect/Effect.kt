@@ -14,14 +14,12 @@ import it.unibo.alchemist.boundary.modelview.NodeRequest
 /**
  * Something drawn in the viewport from the snapshots of the simulation.
  */
-internal interface Effect {
-    /** Whether it is drawn. */
-    val enabled: Boolean
-
-    /** The name shown to the user. */
-    val name: String
-
+internal interface Effect : Stackable<Effect> {
     /** What each node drawn must carry for this effect: by default, its position only. */
     val nodeRequest: NodeRequest
         get() = NodeRequest()
+
+    /** What the user can change, in the order shown: by default, nothing. */
+    val parameters: List<EffectParameter>
+        get() = emptyList()
 }

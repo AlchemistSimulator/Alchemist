@@ -36,7 +36,6 @@ import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.v2.runComposeUiTest
-import it.unibo.alchemist.boundary.composeui.effect.EffectConfiguration
 import it.unibo.alchemist.boundary.composeui.model.AlchemistUiState
 import it.unibo.alchemist.boundary.composeui.model.SimulationControlsState
 import it.unibo.alchemist.boundary.composeui.session.NoOpSession
@@ -49,11 +48,10 @@ import kotlin.test.assertEquals
 @OptIn(ExperimentalTestApi::class)
 class ControlsOverlayTest {
     @Test
-    fun `the settings button shows and hides the fps cap and a switch for each effect group`() = runComposeUiTest {
+    fun `the settings button shows and hides the fps cap`() = runComposeUiTest {
         setContent { OverlayOverViewport() }
         onNodeWithContentDescription("Display settings").performClick()
         onNodeWithText("FPS cap").assertExists()
-        EffectConfiguration.DEFAULT.groups.forEach { onNodeWithText(it.name).assertExists() }
         onNodeWithContentDescription("Display settings").performClick()
         waitForIdle()
         onNodeWithText("FPS cap").assertDoesNotExist()
@@ -122,7 +120,6 @@ class ControlsOverlayTest {
                     ControlsOverlay(
                         controls = SimulationControlsState(),
                         nodeCount = 0,
-                        effects = EffectConfiguration.DEFAULT,
                         controller = ComposeUiController(ComposeUiStateStore(AlchemistUiState()), NoOpSession),
                         dockVisible = true,
                         onToggleDock = {},

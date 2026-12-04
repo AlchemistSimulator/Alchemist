@@ -10,6 +10,7 @@
 package it.unibo.alchemist.boundary.composeui.util
 
 import it.unibo.alchemist.boundary.modelview.ConcentrationSnapshot
+import kotlin.math.pow
 
 /**
  * Turns values into text for the UI.
@@ -19,6 +20,7 @@ internal object DisplayValues {
     private const val THOUSAND = 1_000L
     private const val MILLION = 1_000_000L
     private const val SHORTEST_RANGE = 3
+    private const val SIGNIFICANT_DIGITS = 3
 
     /**
      * Decimals get three digits, whole numbers none, `null` becomes empty;
@@ -62,6 +64,22 @@ internal object DisplayValues {
             else -> {
                 val fractional = raw.substringAfter('.')
                 raw + "0".repeat((safeDecimals - fractional.length).coerceAtLeast(0))
+            }
+        }
+    }
+
+    /** This number written out in full, with up to three significant digits: 500, 2.5, 0.02, -0.25, 0. */
+    fun Double.formatSignificant(): String = when {
+        this == 0.0 -> "0"
+        this < 0.0 -> "-" + (-this).formatSignificant()
+        else -> {
+            val exponent = kotlin.math.floor(kotlin.math.log10(this)).toInt() - SIGNIFICANT_DIGITS + 1
+            val digits = kotlin.math.round(this / 10.0.pow(exponent)).toLong().toString()
+            when {
+                exponent >= 0 -> digits + "0".repeat(exponent)
+                else -> digits.padStart(1 - exponent, '0').let { padded ->
+                    "${padded.dropLast(-exponent)}.${padded.takeLast(-exponent)}".trimEnd('0').trimEnd('.')
+                }
             }
         }
     }

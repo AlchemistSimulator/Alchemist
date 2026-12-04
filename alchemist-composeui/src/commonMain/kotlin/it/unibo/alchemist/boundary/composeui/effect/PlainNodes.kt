@@ -15,6 +15,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.unit.dp
+import it.unibo.alchemist.boundary.composeui.view.theme.CanvasAccent
 import it.unibo.alchemist.boundary.composeui.view.theme.NODE_RADIUS
 import it.unibo.alchemist.boundary.modelview.NodeSnapshot
 import kotlin.math.max
@@ -40,6 +41,12 @@ internal data class PlainNodes(
         require(radius >= 0f) { "The radius of the nodes cannot be negative: $radius" }
     }
 
+    override val parameters: List<EffectParameter>
+        get() = listOf(
+            EffectParameter.Paint("Color", color) { copy(color = it) },
+            EffectParameter.Number("Radius", radius, RADII) { copy(radius = it) },
+        )
+
     override fun DrawScope.draw(node: NodeSnapshot, center: Offset, zoom: Float, opacity: Float) {
         val tint = color.copy(alpha = color.alpha * opacity)
         val pixels = radius.dp.toPx() * zoom
@@ -54,6 +61,10 @@ internal data class PlainNodes(
         )
     }
 
+    override fun withEnabled(enabled: Boolean): Effect = copy(enabled = enabled)
+
+    override fun withName(name: String): Effect = copy(name = name)
+
     companion object {
         /** The opacity of the rim of the gradient, relative to its center. */
         private const val FADED_ALPHA = 0.45f
@@ -61,6 +72,8 @@ internal data class PlainNodes(
         /** How far the gradient reaches, in radii: past the dot, so the dot fades only a little. */
         private const val FADE_REACH = 2.5f
 
-        private val DEFAULT_NODE_COLOR = Color(0xFF495057)
+        private val DEFAULT_NODE_COLOR = CanvasAccent
+
+        private val RADII = 0f..30f
     }
 }

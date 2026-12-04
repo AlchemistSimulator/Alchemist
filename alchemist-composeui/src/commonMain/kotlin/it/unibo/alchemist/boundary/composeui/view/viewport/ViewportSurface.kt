@@ -10,7 +10,6 @@
 package it.unibo.alchemist.boundary.composeui.view.viewport
 
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
@@ -32,7 +31,6 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.isCtrlPressed
 import androidx.compose.ui.input.pointer.isSecondaryPressed
@@ -48,7 +46,6 @@ import it.unibo.alchemist.boundary.composeui.effect.EffectConfiguration
 import it.unibo.alchemist.boundary.composeui.model.Labeled
 import it.unibo.alchemist.boundary.composeui.view.state.ComposeUiController
 import it.unibo.alchemist.boundary.composeui.view.theme.Background
-import it.unibo.alchemist.boundary.composeui.view.theme.BackgroundVariant
 import it.unibo.alchemist.boundary.composeui.view.theme.Ink
 import it.unibo.alchemist.boundary.composeui.view.theme.NODE_HIT_RADIUS
 import it.unibo.alchemist.boundary.composeui.view.theme.OverlayMargin
@@ -70,7 +67,8 @@ private val cloneShift = 24.dp
  * The simulation viewport: draws [snapshot] through [effects],
  * and handles camera, selection and node dragging.
  * The environment button sits in the bottom-right corner, moved inwards by [cornerPadding].
- * The other controls cover the edges of the viewport by [covered]: the effects fixed on screen keep clear of them.
+ * The other controls cover the edges of the viewport by [covered]: the effects fixed on screen and the summary
+ * keep clear of them.
  */
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
@@ -166,16 +164,7 @@ internal fun ViewportSurface(
         // Text drawn straight on the canvas, which is light until the effects color it.
         contentColor = Ink,
     ) {
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(
-                    Brush.radialGradient(
-                        colors = listOf(BackgroundVariant.copy(alpha = 0.55f), Background),
-                        radius = 1600f,
-                    ),
-                ),
-        ) {
+        Box(modifier = Modifier.fillMaxSize()) {
             Canvas(
                 modifier = Modifier
                     .fillMaxSize()
@@ -243,7 +232,6 @@ internal fun ViewportSurface(
                             }
                     },
             ) {
-                drawBackdrop()
                 drawScene(
                     nodes = nodes,
                     effects = effects,
@@ -262,7 +250,10 @@ internal fun ViewportSurface(
             ViewportChrome(
                 snapshot = snapshot,
                 summary = summary,
-                modifier = Modifier.align(Alignment.TopStart).padding(OverlayMargin),
+                modifier = Modifier
+                    .align(Alignment.TopStart)
+                    .padding(start = covered.calculateLeftPadding(layoutDirection))
+                    .padding(OverlayMargin),
             )
             InspectEnvironmentButton(
                 onClick = controller.edits.selection::toggleEnvironment,

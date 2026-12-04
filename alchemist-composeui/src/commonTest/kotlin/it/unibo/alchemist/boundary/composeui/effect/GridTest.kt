@@ -10,11 +10,22 @@
 package it.unibo.alchemist.boundary.composeui.effect
 
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertIs
 
 class GridTest {
     @Test
     fun `the lines of the grid must be apart`() {
         assertFailsWith<IllegalArgumentException> { Grid(spacing = 0f) }
+    }
+
+    @Test
+    fun `switching to world units starts again from their defaults`() {
+        val units = Grid(spacing = 30f, thickness = 3f).parameters.single { it.label == "World units" }
+        val world = assertIs<EffectParameter.Toggle>(units).set(true)
+        assertEquals(Grid(spacing = Grid.WORLD_SPACING, thickness = Grid.WORLD_THICKNESS, worldUnits = true), world)
+        val back = assertIs<EffectParameter.Toggle>(world.parameters.single { it.label == "World units" }).set(false)
+        assertEquals(Grid(), back)
     }
 }

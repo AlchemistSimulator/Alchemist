@@ -29,5 +29,11 @@ internal data class SimpleEffectGroup(
         require(opacity in 0f..1f) { "The opacity of $name must be between 0 and 1, not $opacity." }
     }
 
+    override fun withEffects(effects: List<Effect>): EffectGroup = copy(effects = effects)
+
     override fun withEnabled(enabled: Boolean): EffectGroup = copy(enabled = enabled)
+
+    override fun withName(name: String): EffectGroup = copy(name = name)
+
+    override fun withOpacity(opacity: Float): EffectGroup = copy(opacity = opacity)
 }

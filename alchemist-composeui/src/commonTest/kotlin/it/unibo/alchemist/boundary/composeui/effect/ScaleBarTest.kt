@@ -9,7 +9,7 @@
 
 package it.unibo.alchemist.boundary.composeui.effect
 
-import it.unibo.alchemist.boundary.composeui.effect.ScaleBar.Companion.toLabel
+import it.unibo.alchemist.boundary.composeui.util.DisplayValues.formatSignificant
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -18,8 +18,8 @@ class ScaleBarTest {
     @Test
     fun `lengths and their halves are written out in full`() {
         assertEquals(
-            listOf("1", "20", "5000000000", "0.5", "0.02", "0.0000001", "2.5", "0.25", "25", "100"),
-            listOf(1.0, 20.0, 5e9, 0.5, 0.02, 1e-7, 2.5, 0.25, 25.0, 100.0).map { it.toLabel() },
+            listOf("1", "20", "5000000000", "0.5", "0.02", "0.0000001", "2.5", "0.25", "25", "100", "0", "-1.25"),
+            listOf(1.0, 20.0, 5e9, 0.5, 0.02, 1e-7, 2.5, 0.25, 25.0, 100.0, 0.0, -1.25).map { it.formatSignificant() },
         )
     }
 

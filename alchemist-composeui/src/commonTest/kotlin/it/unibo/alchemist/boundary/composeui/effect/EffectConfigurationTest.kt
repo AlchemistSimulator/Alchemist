@@ -16,6 +16,7 @@ import it.unibo.alchemist.boundary.modelview.NodeRequest
 import it.unibo.alchemist.boundary.modelview.RegionRequest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertIs
 import kotlin.test.assertTrue
 
 class EffectConfigurationTest {
@@ -42,17 +43,44 @@ class EffectConfigurationTest {
     }
 
     @Test
-    fun `by default the snapshots carry every node, with its position only`() {
-        assertEquals(RegionRequest(), AlchemistUiState().snapshotRequest.region)
+    fun `by default the snapshots carry every node, with its position and links`() {
+        assertEquals(RegionRequest(node = NodeRequest(links = true)), AlchemistUiState().snapshotRequest.region)
     }
 
     @Test
-    fun `showing the links group asks for the links`() {
+    fun `by default one group draws the background, the grid, the links, the nodes and the scale bar`() {
+        val group = EffectConfiguration.DEFAULT.groups.single()
+        assertEquals(EffectConfiguration.DEFAULT_LOOK, group.name)
+        assertEquals(listOf(Backdrop(), Grid(), PlainLinks(), PlainNodes(), ScaleBar()), group.effects)
+    }
+
+    @Test
+    fun `hiding the links stops asking for them`() {
         val default = EffectConfiguration.DEFAULT
-        val shown = default.withGroupToggled(default.groups.indexOfFirst { it.name == "Links" })
-        assertEquals(NodeRequest(links = true), shown.nodeRequest)
-        assertTrue(AlchemistUiState(effects = shown).snapshotRequest.asksForLinks)
-        assertEquals(default, shown.withGroupToggled(default.groups.indexOfFirst { it.name == "Links" }))
+        val links = default.groups[0].effects.indexOfFirst { it is PlainLinks }
+        val hidden = default.withGroup(0) { it.withEffect(links, PlainLinks(enabled = false)) }
+        assertEquals(NodeRequest(), hidden.nodeRequest)
+        assertTrue(AlchemistUiState(effects = default).snapshotRequest.asksForLinks)
+    }
+
+    @Test
+    fun `effects are tuned through their parameters, and groups through their opacity`() {
+        val effects = EffectConfiguration(listOf(SimpleEffectGroup("Scale", listOf(ScaleBar()))))
+        val parameters = effects.groups[0].effects[0].parameters
+        val corner = assertIs<EffectParameter.Choice>(parameters.single { it.label == "Corner" })
+        assertEquals(ScreenCorner.entries.map { it.label }, corner.options)
+        val tuned = effects
+            .withGroup(0) { it.withEffect(0, corner.set(ScreenCorner.TOP_RIGHT.ordinal)) }
+            .withGroup(0) { it.withOpacity(0.25f) }
+        val expected = SimpleEffectGroup("Scale", listOf(ScaleBar(corner = ScreenCorner.TOP_RIGHT)), opacity = 0.25f)
+        assertEquals(EffectConfiguration(listOf(expected)), tuned)
+    }
+
+    @Test
+    fun `an effect hidden in a shown group is not drawn`() {
+        val group = SimpleEffectGroup("Nodes", listOf(PlainNodes(), PlainLinks()))
+        val hidden = group.withEffect(1, group.effects[1].withEnabled(false))
+        assertEquals(listOf<Effect>(PlainNodes()), hidden.shown)
     }
 
     @Test
@@ -71,6 +99,7 @@ class EffectConfigurationTest {
                         PlainLinks(width = 2f),
                         ScaleBar(corner = ScreenCorner.TOP_RIGHT, width = 80f),
                         Grid(axisColor = Color(red = 5, green = 6, blue = 7), spacing = 20f),
+                        Backdrop(top = Color(red = 8, green = 9, blue = 10), bottom = Color.Black),
                     ),
                     enabled = false,
                 ),
@@ -88,5 +117,9 @@ class EffectConfigurationTest {
     ) : Effect {
         override val nodeRequest: NodeRequest
             get() = NodeRequest(molecules = MoleculeRequest.Only(setOf(molecule)))
+
+        override fun withEnabled(enabled: Boolean) = copy(enabled = enabled)
+
+        override fun withName(name: String) = copy(name = name)
     }
 }

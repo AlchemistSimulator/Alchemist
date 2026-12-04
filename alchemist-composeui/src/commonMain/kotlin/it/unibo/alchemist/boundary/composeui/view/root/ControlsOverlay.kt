@@ -38,7 +38,6 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import it.unibo.alchemist.boundary.composeui.effect.EffectConfiguration
 import it.unibo.alchemist.boundary.composeui.model.SimulationControlsState
 import it.unibo.alchemist.boundary.composeui.view.controls.ControlDock
 import it.unibo.alchemist.boundary.composeui.view.controls.SettingsPanel
@@ -68,7 +67,6 @@ private val settingsGap = 8.dp
 internal fun ControlsOverlay(
     controls: SimulationControlsState,
     nodeCount: Int,
-    effects: EffectConfiguration,
     controller: ComposeUiController,
     dockVisible: Boolean,
     onToggleDock: () -> Unit,
@@ -103,10 +101,8 @@ internal fun ControlsOverlay(
                     ) {
                         SettingsPanel(
                             controls = controls,
-                            effects = effects,
                             onFpsInputChanged = edits.frameRate::setInput,
                             onFpsSubmit = edits.frameRate::apply,
-                            onToggleGroup = edits.effects::toggleGroup,
                             modifier = Modifier.padding(bottom = settingsGap),
                         )
                     }

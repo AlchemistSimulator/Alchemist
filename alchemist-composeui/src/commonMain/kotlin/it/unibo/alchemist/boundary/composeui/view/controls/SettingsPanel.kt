@@ -35,7 +35,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import it.unibo.alchemist.boundary.composeui.SimulationControlsConfig.MIN_UI_FPS
-import it.unibo.alchemist.boundary.composeui.effect.EffectConfiguration
 import it.unibo.alchemist.boundary.composeui.model.SimulationControlsState
 import it.unibo.alchemist.boundary.composeui.view.theme.Hud
 import it.unibo.alchemist.boundary.composeui.view.viewport.LocalViewportFocus
@@ -49,17 +48,15 @@ private val panelPadding = 12.dp
 private val panelCornerRadius = 12.dp
 
 /**
- * The display settings: the UI frame rate cap, applied as it changes, and which groups of [effects] are drawn.
+ * The display settings: the UI frame rate cap, applied as it changes.
  * It is part of the overlay, not a popup, so the viewport behind it keeps receiving the pointer.
  * Its controls give the focus back to the viewport once used, so the keyboard shortcuts keep working.
  */
 @Composable
 internal fun SettingsPanel(
     controls: SimulationControlsState,
-    effects: EffectConfiguration,
     onFpsInputChanged: (String) -> Unit,
     onFpsSubmit: () -> Unit,
-    onToggleGroup: (Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val viewportFocus = LocalViewportFocus.current
@@ -104,16 +101,13 @@ internal fun SettingsPanel(
                     width = fpsFieldWidth,
                 )
             }
-            effects.groups.forEachIndexed { index, group ->
-                SettingSwitch(label = group.name, checked = group.enabled, onToggle = { onToggleGroup(index) })
-            }
         }
     }
 }
 
 /** A switch named [label], [checked] or not, giving the focus back to the viewport once [onToggle] runs. */
 @Composable
-private fun SettingSwitch(label: String, checked: Boolean, onToggle: () -> Unit) {
+internal fun SettingSwitch(label: String, checked: Boolean, onToggle: () -> Unit) {
     val viewportFocus = LocalViewportFocus.current
     Row(
         modifier = Modifier.toggleable(
@@ -128,16 +122,36 @@ private fun SettingSwitch(label: String, checked: Boolean, onToggle: () -> Unit)
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(text = label, style = MaterialTheme.typography.labelSmall, color = Hud.colors.text)
-        Switch(
-            checked = checked,
-            onCheckedChange = null,
-            colors = SwitchDefaults.colors(
-                checkedThumbColor = Hud.colors.onAccent,
-                checkedTrackColor = Hud.colors.accent,
-                uncheckedThumbColor = Hud.colors.textSecondary,
-                uncheckedTrackColor = Hud.colors.panelRaised,
-                uncheckedBorderColor = Hud.colors.outline,
-            ),
-        )
+        Switch(checked = checked, onCheckedChange = null, colors = hudSwitchColors())
     }
 }
+
+/** A switch alone, described by [description], [checked] or not, giving the focus back like [SettingSwitch]. */
+@Composable
+internal fun HudSwitch(description: String, checked: Boolean, onToggle: () -> Unit) {
+    val viewportFocus = LocalViewportFocus.current
+    Switch(
+        checked = checked,
+        onCheckedChange = null,
+        modifier = Modifier
+            .semantics { contentDescription = description }
+            .toggleable(
+                value = checked,
+                role = Role.Switch,
+                onValueChange = {
+                    onToggle()
+                    viewportFocus.requestFocus()
+                },
+            ),
+        colors = hudSwitchColors(),
+    )
+}
+
+@Composable
+private fun hudSwitchColors() = SwitchDefaults.colors(
+    checkedThumbColor = Hud.colors.onAccent,
+    checkedTrackColor = Hud.colors.accent,
+    uncheckedThumbColor = Hud.colors.textSecondary,
+    uncheckedTrackColor = Hud.colors.panelRaised,
+    uncheckedBorderColor = Hud.colors.outline,
+)

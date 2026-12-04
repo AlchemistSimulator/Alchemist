@@ -18,14 +18,19 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.unit.dp
 import it.unibo.alchemist.boundary.composeui.util.RoundLengths
+import it.unibo.alchemist.boundary.composeui.view.theme.Cyan
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 /**
- * Lines of one [color] at round world coordinates, 1, 2 or 5 times a power of ten,
- * at least [spacing] apart on screen; the axes, through the origin of the world, in [axisColor].
+ * Lines of one [color], [thickness] thick, and the axes, through the origin of the world, in [axisColor].
+ * In [worldUnits], the lines are [spacing] apart in the world, and as thick as [thickness] in the world;
+ * otherwise, they are at round world coordinates, 1, 2 or 5 times a power of ten, at least [spacing] dp apart,
+ * and [thickness] dp thick.
  *
- * @property spacing how close the lines may get, in dp.
+ * @property spacing how far apart the lines are, in the world, or how close they may get, in dp.
+ * @property thickness how thick the lines are, in the world or in dp; the axes are thicker.
+ * @property worldUnits whether [spacing] and [thickness] are in the units of the world, rather than in dp.
  */
 @Immutable
 @Serializable
@@ -38,19 +43,57 @@ internal data class Grid(
     @Serializable(with = ColorSerializer::class)
     val axisColor: Color = DEFAULT_AXIS_COLOR,
     val spacing: Float = DEFAULT_SPACING,
+    val thickness: Float = DEFAULT_THICKNESS,
+    val worldUnits: Boolean = false,
 ) : SceneEffect {
     init {
         require(spacing > 0f) { "The spacing of the grid must be positive: $spacing" }
+        require(thickness >= 0f) { "The thickness of the grid cannot be negative: $thickness" }
     }
+
+    override val parameters: List<EffectParameter>
+        get() = listOf(
+            EffectParameter.Paint("Lines", color) { copy(color = it) },
+            EffectParameter.Paint("Axes", axisColor) { copy(axisColor = it) },
+            // The numbers mean something else in the other units: they start again from its defaults.
+            EffectParameter.Toggle("World units", worldUnits) { world ->
+                when {
+                    world -> copy(worldUnits = true, spacing = WORLD_SPACING, thickness = WORLD_THICKNESS)
+                    else -> copy(worldUnits = false, spacing = DEFAULT_SPACING, thickness = DEFAULT_THICKNESS)
+                }
+            },
+            EffectParameter.Number(
+                label = "Spacing",
+                value = spacing,
+                range = if (worldUnits) WORLD_SPACINGS else SPACINGS,
+                bounds = EffectParameter.Number.POSITIVE,
+            ) { copy(spacing = it) },
+            EffectParameter.Number(
+                label = "Thickness",
+                value = thickness,
+                range = if (worldUnits) WORLD_THICKNESSES else THICKNESSES,
+            ) { copy(thickness = it) },
+        )
 
     override fun DrawScope.draw(scene: ScreenScene, opacity: Float) {
         val corners = with(size.toRect()) {
             listOf(topLeft, topRight, bottomLeft, bottomRight)
         }.mapNotNull(scene::toWorld)
-        val step = scene.distance(size.center, size.center + Offset(spacing.dp.toPx(), 0f))?.let(RoundLengths::atLeast)
-        if (corners.size == CORNERS && step != null) {
+        // How long one pixel is in the world.
+        val pixel = scene.distance(size.center, size.center + Offset(1f, 0f))
+        val step = when {
+            worldUnits -> spacing.toDouble()
+            else -> pixel?.let { RoundLengths.atLeast(it * spacing.dp.toPx()) }
+        }
+        val width = when {
+            worldUnits -> pixel?.let { thickness / it.toFloat() }
+            else -> thickness.dp.toPx()
+        }
+        if (corners.size == CORNERS && step != null && width != null && width > 0f) {
             val xs = corners.map { it[0] }
             val ys = corners.map { it[1] }
+            val verticals = RoundLengths.multiples(step, xs.min(), xs.max())
+            val horizontals = RoundLengths.multiples(step, ys.min(), ys.max())
             fun line(from: List<Double>, to: List<Double>, axis: Boolean) {
                 val start = scene.toScreen(from)
                 val end = scene.toScreen(to)
@@ -60,32 +103,53 @@ internal data class Grid(
                         color = tint.copy(alpha = tint.alpha * opacity),
                         start = start,
                         end = end,
-                        strokeWidth = (if (axis) AXIS_WIDTH else LINE_WIDTH).dp.toPx(),
+                        strokeWidth = if (axis) width * AXIS_SCALE else width,
                         cap = StrokeCap.Round,
                     )
                 }
             }
-            RoundLengths.multiples(step, xs.min(), xs.max()).forEach { index ->
-                line(listOf(index * step, ys.min()), listOf(index * step, ys.max()), axis = index == 0L)
-            }
-            RoundLengths.multiples(step, ys.min(), ys.max()).forEach { index ->
-                line(listOf(xs.min(), index * step), listOf(xs.max(), index * step), axis = index == 0L)
+            // Lines closer than a pixel would only blur the canvas, and could be too many to draw.
+            if (verticals.last - verticals.first + horizontals.last - horizontals.first < MAX_LINES) {
+                verticals.forEach { index ->
+                    line(listOf(index * step, ys.min()), listOf(index * step, ys.max()), axis = index == 0L)
+                }
+                horizontals.forEach { index ->
+                    line(listOf(xs.min(), index * step), listOf(xs.max(), index * step), axis = index == 0L)
+                }
             }
         }
     }
+
+    override fun withEnabled(enabled: Boolean): Effect = copy(enabled = enabled)
+
+    override fun withName(name: String): Effect = copy(name = name)
 
     companion object {
         /** The default spacing of the lines, in dp. */
         const val DEFAULT_SPACING = 48f
 
-        private const val AXIS_WIDTH = 1.5f
+        /** The default thickness of the lines, in dp. */
+        const val DEFAULT_THICKNESS = 1f
+
+        /** The default spacing of the lines in the units of the world. */
+        const val WORLD_SPACING = 1f
+
+        /** The default thickness of the lines in the units of the world. */
+        const val WORLD_THICKNESS = 0.02f
+
+        private const val AXIS_SCALE = 1.5f
         private const val CORNERS = 4
-        private const val LINE_WIDTH = 1f
+        private const val MAX_LINES = 2_000
 
         /** The default color of the axes. */
-        val DEFAULT_AXIS_COLOR = Color(0xB3CED4DA)
+        val DEFAULT_AXIS_COLOR = Cyan.copy(alpha = 0.5f)
 
         /** The default color of the lines. */
-        val DEFAULT_LINE_COLOR = Color(0x52CED4DA)
+        val DEFAULT_LINE_COLOR = Cyan.copy(alpha = 0.18f)
+
+        private val SPACINGS = 8f..200f
+        private val THICKNESSES = 0f..10f
+        private val WORLD_SPACINGS = 0.1f..100f
+        private val WORLD_THICKNESSES = 0f..1f
     }
 }

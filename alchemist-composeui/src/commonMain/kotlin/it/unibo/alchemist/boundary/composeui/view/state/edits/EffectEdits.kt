@@ -8,10 +8,30 @@
  */
 package it.unibo.alchemist.boundary.composeui.view.state.edits
 
+import it.unibo.alchemist.boundary.composeui.effect.Effect
+import it.unibo.alchemist.boundary.composeui.effect.EffectGroup
+import it.unibo.alchemist.boundary.composeui.effect.EffectPlace
+import it.unibo.alchemist.boundary.composeui.effect.EffectStacking
+import it.unibo.alchemist.boundary.composeui.effect.GroupStacking
 import it.unibo.alchemist.boundary.composeui.view.state.ComposeUiStateStore
 
-/** Which groups of effects [store] draws: the snapshots carry what the groups drawn need. */
+/**
+ * Which effects [store] draws, and how: the snapshots carry what the groups drawn need.
+ * [groups] and [effects] are arranged the same way; what is left is what each kind of item means.
+ */
 internal class EffectEdits(private val store: ComposeUiStateStore) {
-    /** Shows the group at [index] if hidden, hides it otherwise. */
-    fun toggleGroup(index: Int) = store.update { it.copy(effects = it.effects.withGroupToggled(index)) }
+    /** The groups, by index. */
+    val groups: StackEdits<Int, EffectGroup> = StoreStackEdits(store, GroupStacking)
+
+    /** The effects, by group and index. */
+    val effects: StackEdits<EffectPlace, Effect> = StoreStackEdits(store, EffectStacking)
+
+    /** Replaces the effect at [place] with [effect], as tuned through its parameters. */
+    fun replaceEffect(place: EffectPlace, effect: Effect) = store.update {
+        it.copy(effects = it.effects.withGroup(place.group) { group -> group.withEffect(place.effect, effect) })
+    }
+
+    /** Makes the group at [index] as opaque as [opacity]. */
+    fun setOpacity(index: Int, opacity: Float) =
+        store.update { it.copy(effects = it.effects.withGroup(index) { group -> group.withOpacity(opacity) }) }
 }

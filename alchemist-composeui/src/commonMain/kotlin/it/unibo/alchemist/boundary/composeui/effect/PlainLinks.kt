@@ -14,6 +14,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.unit.dp
+import it.unibo.alchemist.boundary.composeui.view.theme.Cyan
 import it.unibo.alchemist.boundary.composeui.view.theme.LINK_STROKE_WIDTH
 import it.unibo.alchemist.boundary.modelview.NodeRequest
 import kotlinx.serialization.SerialName
@@ -41,6 +42,12 @@ internal data class PlainLinks(
     override val nodeRequest: NodeRequest
         get() = NodeRequest(links = true)
 
+    override val parameters: List<EffectParameter>
+        get() = listOf(
+            EffectParameter.Paint("Color", color) { copy(color = it) },
+            EffectParameter.Number("Width", width, WIDTHS) { copy(width = it) },
+        )
+
     override fun DrawScope.draw(scene: ScreenScene, opacity: Float) {
         val tint = color.copy(alpha = color.alpha * opacity)
         val pixels = width.dp.toPx()
@@ -49,8 +56,14 @@ internal data class PlainLinks(
         }
     }
 
+    override fun withEnabled(enabled: Boolean): Effect = copy(enabled = enabled)
+
+    override fun withName(name: String): Effect = copy(name = name)
+
     companion object {
         /** The default color of the links. */
-        val DEFAULT_LINK_COLOR = Color(0x6BCED4DA)
+        val DEFAULT_LINK_COLOR = Cyan.copy(alpha = 0.4f)
+
+        private val WIDTHS = 0f..10f
     }
 }

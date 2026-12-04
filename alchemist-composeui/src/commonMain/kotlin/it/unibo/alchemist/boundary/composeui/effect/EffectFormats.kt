@@ -22,6 +22,7 @@ internal object EffectFormats {
     val json: Json = Json {
         serializersModule = SerializersModule {
             polymorphic(Effect::class) {
+                subclass(Backdrop::class)
                 subclass(Grid::class)
                 subclass(PlainLinks::class)
                 subclass(PlainNodes::class)

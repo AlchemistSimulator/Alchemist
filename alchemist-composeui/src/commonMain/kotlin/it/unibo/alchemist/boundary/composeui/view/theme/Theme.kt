@@ -19,9 +19,8 @@ package it.unibo.alchemist.boundary.composeui.view.theme
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 
-// The canvas, under the effects: light by default, until the effects color it.
+/** The canvas, under the effects, while they draw no background. */
 internal val Background = Color(0xFFF8F9FA)
-internal val BackgroundVariant = Color(0xFFE9ECEF)
 
 // The palette of the panels floating over the canvas, as in the heads-up display of a game.
 

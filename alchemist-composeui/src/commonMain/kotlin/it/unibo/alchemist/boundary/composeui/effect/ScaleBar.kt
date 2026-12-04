@@ -18,13 +18,11 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import it.unibo.alchemist.boundary.composeui.util.DisplayValues.formatSignificant
 import it.unibo.alchemist.boundary.composeui.util.RoundLengths
+import it.unibo.alchemist.boundary.composeui.view.theme.Ink
 import it.unibo.alchemist.boundary.composeui.view.theme.OverlayMargin
-import kotlin.math.floor
-import kotlin.math.log10
 import kotlin.math.min
-import kotlin.math.pow
-import kotlin.math.roundToLong
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
@@ -50,6 +48,15 @@ internal data class ScaleBar(
     init {
         require(width > 0f) { "The width of the scale bar must be positive: $width" }
     }
+
+    override val parameters: List<EffectParameter>
+        get() = listOf(
+            EffectParameter.Paint("Color", color) { copy(color = it) },
+            EffectParameter.Choice("Corner", corner.ordinal, ScreenCorner.entries.map { it.label }) {
+                copy(corner = ScreenCorner.entries[it])
+            },
+            EffectParameter.Number("Width", width, WIDTHS, EffectParameter.Number.POSITIVE) { copy(width = it) },
+        )
 
     override fun DrawScope.draw(scene: ScreenScene, opacity: Float) {
         val tint = color.copy(alpha = color.alpha * opacity)
@@ -79,12 +86,16 @@ internal data class ScaleBar(
             listOf(1, 2).forEach { halves ->
                 val mark = start + Offset(pixels * halves / 2, 0f)
                 line(mark - up, mark + up)
-                val label = scene.textMeasurer.measure((length * halves / 2).toLabel(), style)
+                val label = scene.textMeasurer.measure((length * halves / 2).formatSignificant(), style)
                 val labelLeft = maxOf(free.left, minOf(mark.x - label.size.width / 2f, free.right - label.size.width))
                 drawText(label, topLeft = Offset(labelLeft, y - tick - LABEL_GAP.dp.toPx() - label.size.height))
             }
         }
     }
+
+    override fun withEnabled(enabled: Boolean): Effect = copy(enabled = enabled)
+
+    override fun withName(name: String): Effect = copy(name = name)
 
     companion object {
         /** The default longest length of the bar, in dp. */
@@ -92,23 +103,12 @@ internal data class ScaleBar(
 
         private const val LABEL_GAP = 2f
         private const val LABEL_SIZE = 11f
-        private const val SIGNIFICANT_DIGITS = 3
         private const val STROKE_WIDTH = 1.5f
         private const val TICK_HEIGHT = 4f
 
         /** The default color of the bar and of its label. */
-        val DEFAULT_SCALE_COLOR = Color(0xCC0B1220)
+        val DEFAULT_SCALE_COLOR = Ink.copy(alpha = 0.8f)
 
-        /** This positive length as text, written out in full, with up to three significant digits: 500, 2.5, 0.02. */
-        fun Double.toLabel(): String {
-            val exponent = floor(log10(this)).toInt() - SIGNIFICANT_DIGITS + 1
-            val digits = (this / 10.0.pow(exponent)).roundToLong().toString()
-            return when {
-                exponent >= 0 -> digits + "0".repeat(exponent)
-                else -> digits.padStart(1 - exponent, '0').let { padded ->
-                    "${padded.dropLast(-exponent)}.${padded.takeLast(-exponent)}".trimEnd('0').trimEnd('.')
-                }
-            }
-        }
+        private val WIDTHS = 40f..400f
     }
 }

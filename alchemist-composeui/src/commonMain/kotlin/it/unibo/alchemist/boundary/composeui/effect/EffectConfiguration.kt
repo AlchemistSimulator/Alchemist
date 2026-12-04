@@ -15,6 +15,7 @@ import kotlinx.serialization.Serializable
 
 /**
  * What the viewport draws: groups of effects, in drawing order, each over the previous ones.
+ * [GroupStacking] and [EffectStacking] add, move, remove, rename, shift and toggle the groups and the effects.
  *
  * @property groups the groups, in drawing order.
  */
@@ -25,21 +26,24 @@ internal data class EffectConfiguration(val groups: List<EffectGroup>) {
     val nodeRequest: NodeRequest
         get() = groups.flatMap(EffectGroup::shown).map(Effect::nodeRequest).fold(NodeRequest(), NodeRequest::plus)
 
-    /** This configuration, with the group at [index] shown if hidden, and hidden if shown. */
-    fun withGroupToggled(index: Int): EffectConfiguration = copy(
-        groups = groups.mapIndexed { current, group ->
-            if (current == index) group.withEnabled(!group.enabled) else group
-        },
-    )
+    /** This configuration, with the group at [index] changed by [change]. */
+    fun withGroup(index: Int, change: (EffectGroup) -> EffectGroup): EffectConfiguration =
+        copy(groups = groups.mapIndexed { current, group -> if (current == index) change(group) else group })
 
     companion object {
-        /** A grid, under the links as plain lines, hidden, and every node as a plain dot; a scale bar over them. */
+        /** The name of the group of [DEFAULT]. */
+        const val DEFAULT_LOOK = "Default look"
+
+        /**
+         * One group, [DEFAULT_LOOK]: a light background with a grid, the links, every node as a dot,
+         * and a scale bar over them.
+         */
         val DEFAULT = EffectConfiguration(
             listOf(
-                SimpleEffectGroup(name = "Grid", effects = listOf(Grid())),
-                SimpleEffectGroup(name = "Links", effects = listOf(PlainLinks()), enabled = false),
-                SimpleEffectGroup(name = "Nodes", effects = listOf(PlainNodes())),
-                SimpleEffectGroup(name = "Scale bar", effects = listOf(ScaleBar())),
+                SimpleEffectGroup(
+                    name = DEFAULT_LOOK,
+                    effects = listOf(Backdrop(), Grid(), PlainLinks(), PlainNodes(), ScaleBar()),
+                ),
             ),
         )
     }

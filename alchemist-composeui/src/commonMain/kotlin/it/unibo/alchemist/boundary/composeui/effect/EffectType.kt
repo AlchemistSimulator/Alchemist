@@ -9,10 +9,28 @@
 
 package it.unibo.alchemist.boundary.composeui.effect
 
+import kotlin.reflect.KClass
+import kotlinx.serialization.KSerializer
+import kotlinx.serialization.modules.PolymorphicModuleBuilder
+import kotlinx.serialization.serializer
+
 /**
- * A kind of effect that can be added, [create]d with its defaults, and named as they name it.
+ * A kind of effect that can be added: [create] makes one with its defaults, and [serializer] saves it.
+ *
+ * @property type the class of the effects.
+ * @property serializer saves and reads back the effects.
+ * @property create makes an effect with its defaults.
  */
-internal class EffectType(val create: () -> Effect) {
+internal class EffectType<T : Effect>(val type: KClass<T>, val serializer: KSerializer<T>, val create: () -> T) {
     /** The name of the effect created. */
     val name: String = create().name
+
+    /** Lets [builder] save and read back these effects. */
+    fun registerIn(builder: PolymorphicModuleBuilder<Effect>) = builder.subclass(type, serializer)
+
+    companion object {
+        /** The type of the effects of class [T], made by [create]. */
+        inline fun <reified T : Effect> of(noinline create: () -> T): EffectType<T> =
+            EffectType(T::class, serializer<T>(), create)
+    }
 }

@@ -51,10 +51,16 @@ private val parameterIndent = 16.dp
  * The [group] at [index]: its name, typed and applied with Enter, its switch and opacity, then its effects,
  * the one drawn last on top, each shown or hidden, with its parameters, moved up or down by ▲ and ▼,
  * or dragged by ⠿ through [drag], and removed by ×. Dropped on an effect, an effect goes over it.
- * + adds an effect on top, chosen among those of the [EffectCatalog].
+ * + adds an effect on top, chosen among those of [catalog].
  */
 @Composable
-internal fun GroupEffects(index: Int, group: EffectGroup, drag: DragState<EffectPlace>, actions: EffectEditorActions) {
+internal fun GroupEffects(
+    index: Int,
+    group: EffectGroup,
+    drag: DragState<EffectPlace>,
+    actions: EffectEditorActions,
+    catalog: EffectCatalog,
+) {
     var name by remember(group.name) { mutableStateOf(group.name) }
     var adding by remember { mutableStateOf(false) }
     Column(modifier = Modifier.width(effectsWidth), verticalArrangement = Arrangement.spacedBy(stripItemSpacing)) {
@@ -83,7 +89,7 @@ internal fun GroupEffects(index: Int, group: EffectGroup, drag: DragState<Effect
             )
         }
         if (adding) {
-            EffectCatalog.types.forEach { type ->
+            catalog.types.forEach { type ->
                 Text(
                     text = "+ ${type.name}",
                     modifier = Modifier.clickableKeepingShortcuts(

@@ -15,19 +15,22 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import it.unibo.alchemist.boundary.composeui.demo.DemoSession
 import it.unibo.alchemist.boundary.composeui.demo.DemoUiState
+import it.unibo.alchemist.boundary.composeui.effect.EffectCatalog
 import it.unibo.alchemist.boundary.composeui.view.root.AlchemistUiRoot
 import it.unibo.alchemist.boundary.composeui.view.state.ComposeUiController
 
 /**
- * Application entry point, rendered consistently across supported platforms.
+ * Application entry point, rendered consistently across supported platforms, offering the effects of [catalog].
  */
 @Composable
 internal fun app(
     controller: ComposeUiController = remember { ComposeUiController(DemoUiState.initial, ::DemoSession) },
+    catalog: EffectCatalog = EffectCatalog.BUILT_IN,
 ) {
     val state by controller.store.stateFlow.collectAsState()
     AlchemistUiRoot(
         state = state,
         controller = controller,
+        catalog = catalog,
     )
 }

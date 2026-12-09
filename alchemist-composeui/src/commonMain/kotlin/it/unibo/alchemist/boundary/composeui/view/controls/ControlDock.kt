@@ -41,7 +41,9 @@ internal val stripItemSpacing = 8.dp
 internal fun ControlDock(
     controls: SimulationControlsState,
     nodeCount: Int,
+    effectsOpen: Boolean,
     settingsOpen: Boolean,
+    helpVisible: Boolean,
     onPlay: () -> Unit,
     onPause: () -> Unit,
     onStep: () -> Unit,
@@ -53,7 +55,9 @@ internal fun ControlDock(
     onJumpStepBy: (Long) -> Unit,
     onPacingInputChanged: (String) -> Unit,
     onPacingModeChanged: (PacingMode) -> Unit,
+    onToggleEffects: () -> Unit,
     onToggleSettings: () -> Unit,
+    onToggleHelp: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val validation = DockValidationMessages.of(controls)
@@ -69,7 +73,9 @@ internal fun ControlDock(
         onJumpStepBy = onJumpStepBy,
         onPacingInputChanged = onPacingInputChanged,
         onPacingModeChanged = onPacingModeChanged,
+        onToggleEffects = onToggleEffects,
         onToggleSettings = onToggleSettings,
+        onToggleHelp = onToggleHelp,
     )
     Surface(
         modifier = modifier,
@@ -77,7 +83,7 @@ internal fun ControlDock(
         shape = RoundedCornerShape(dockCornerRadius),
         border = BorderStroke(1.dp, Hud.colors.outline),
     ) {
-        DockContent(controls, nodeCount, settingsOpen, validation, actions)
+        DockContent(controls, nodeCount, effectsOpen, settingsOpen, helpVisible, validation, actions)
     }
 }
 
@@ -85,7 +91,9 @@ internal fun ControlDock(
 private fun DockContent(
     controls: SimulationControlsState,
     nodeCount: Int,
+    effectsOpen: Boolean,
     settingsOpen: Boolean,
+    helpVisible: Boolean,
     validation: DockValidationMessages,
     actions: DockActions,
 ) {
@@ -101,7 +109,7 @@ private fun DockContent(
         DockDivider(Modifier.layoutId(DOCK_DIVIDER))
         PacingSection(controls, validation, actions)
         DockDivider(Modifier.layoutId(DOCK_DIVIDER))
-        SettingsSection(settingsOpen, actions)
+        PanelsSection(effectsOpen, settingsOpen, helpVisible, actions)
     }
 }
 

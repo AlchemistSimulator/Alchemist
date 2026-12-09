@@ -16,7 +16,7 @@ import kotlin.test.assertFailsWith
 import kotlinx.serialization.SerializationException
 
 class ColorSerializerTest {
-    private val json = EffectFormats.json
+    private val json = EffectCatalog.BUILT_IN.json
 
     @Test
     fun `colors are written as hex, alpha last`() {

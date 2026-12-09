@@ -22,7 +22,7 @@ import kotlinx.serialization.encoding.Encoder
 /**
  * Writes a color as `#RRGGBBAA`, in sRGB, and reads it back; `#RRGGBB` is read as opaque.
  */
-internal object ColorSerializer : KSerializer<Color> {
+object ColorSerializer : KSerializer<Color> {
     private const val ALPHA_SHIFT = 24
     private const val HEX = 16
     private const val OPAQUE = 0xFF

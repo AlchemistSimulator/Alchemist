@@ -64,7 +64,7 @@ Direction: a simulation-first sandbox, in the style of Universe Sandbox: a full-
 - [x] "To Step" defaults to the current step + 1; "To Time" defaults to the current time + 1. Keep them in sync while the simulation runs, unless the user is editing the field.
 - [x] All controls in the bottom bar have the same height, and sit in one row.
 - [x] Scale the whole UI (bottom bar included) with the window size, so it looks right at any screen size and density. Sizes come from the window, not from fixed `dp` values tuned on one screen.
-- [x] Shortcuts help (bottom left): hidden behind a **?** button, shown or hidden by clicking it or pressing H.
+- [x] Shortcuts help (bottom left): shown or hidden by the **?** button at the right end of the bottom bar, or by pressing H. Beside it, ✦ shows or hides the effect groups, and ⚙ the settings.
 - [x] The viewport fills the window: no card frame or outer margins. The other controls float over it as translucent panels.
 - [x] A handle line above the bottom bar, or the C key, hides it, leaving only the line, and shows it again. It starts visible.
 - [x] Replace the bottom bar with one thin strip (about 48 dp), centred at the bottom, with the same height for every control:
@@ -207,11 +207,12 @@ Five layers, each depending only on those above it:
   - [x] `EffectParameter`: numbers with a range, colors and choices, each with the effect changed; the effects bar tunes every group (shown, opacity) and effect (shown, parameters), applied as they change.
   - [x] Booleans: `Toggle`, first used by the grid, whose spacing and thickness are in world units or in dp.
   - [ ] Molecule names, once effects need them.
-- [ ] **Extensibility.** A polymorphic serializer registry, with JVM extractor contributions discovered through `ServiceLoader`, so new effects can be added without touching the core.
+- [x] **Extensibility.** `EffectCatalog` holds the effects that can be added and their polymorphic serializers. On the JVM, `ComposeMonitor` adds to the built-in effects every public, `@Serializable` effect on the classpath that can be made without arguments, so the users of the simulator write effects in their own code, with the public effect API.
+- [ ] Browser: a public entry point taking the effects of the user, once the browser UI shows real simulations.
 
 ### Configuration
 
-- [ ] JSON format (kotlinx.serialization) usable on all targets. `EffectFormats.json` reads and writes configurations, each effect and group tagged by its `type`, colors as `#RRGGBBAA`; the format still needs a version, and the effect types their registry.
+- [ ] JSON format (kotlinx.serialization) usable on all targets. `EffectCatalog.json` reads and writes configurations, each effect and group tagged by its `type`, colors as `#RRGGBBAA`; the format still needs a version.
 - [ ] `ComposeMonitor` parameter `effects: <path or classpath resource>`, mirroring `SwingGUI`'s `graphics`.
 - [ ] Inline definition in the simulation YAML / Kotlin DSL under the monitor's parameters.
 - [x] Default configuration when none is given: one group, "Nodes", with a plain node effect, plus a "Links" group that is off by default, drawn under the nodes.
@@ -228,7 +229,7 @@ Five layers, each depending only on those above it:
   - [x] one group by default, "Default look": background, grid, links (shown), nodes, scale bar, colored after the panels: the canvas accent and translucent cyan;
   - [ ] bottom sheet on compact layouts.
 - [x] Effect editor generated from the parameter descriptors. Edits apply live. Numbers have a slider and a box to type them: a number typed beyond the slider widens it, within the hard limits of the parameter. Colors are chosen in a chooser like KColorChooser: hue and saturation in a field, value and alpha in strips, basic colors, and the code typed.
-- [ ] Effects discovered on every platform, so that extensions add their own (see Extensibility).
+- [x] Effects of the users offered too (see Extensibility).
 - [ ] Molecule pickers populated from molecules observed in the simulation.
 - [ ] Save/load the configuration:
   - desktop: file dialog;

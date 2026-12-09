@@ -16,7 +16,7 @@ import kotlin.jvm.JvmInline
  * A link between two nodes on screen, from the center of one to the center of the other.
  */
 @JvmInline
-internal value class ScreenLink private constructor(private val ends: Pair<Offset, Offset>) {
+value class ScreenLink private constructor(private val ends: Pair<Offset, Offset>) {
     /** The center of the first node. */
     val start: Offset get() = ends.first
 

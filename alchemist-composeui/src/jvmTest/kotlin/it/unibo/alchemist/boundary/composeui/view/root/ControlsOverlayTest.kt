@@ -125,6 +125,8 @@ class ControlsOverlayTest {
                         onToggleDock = {},
                         helpVisible = false,
                         onToggleHelp = {},
+                        effectsOpen = false,
+                        onToggleEffects = {},
                         modifier = Modifier.fillMaxSize(),
                     )
                 }

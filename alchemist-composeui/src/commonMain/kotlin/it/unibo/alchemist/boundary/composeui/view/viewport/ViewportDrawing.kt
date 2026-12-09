@@ -11,6 +11,7 @@ package it.unibo.alchemist.boundary.composeui.view.viewport
 
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.TextMeasurer
@@ -26,9 +27,10 @@ import it.unibo.alchemist.boundary.composeui.view.theme.NODE_RADIUS
 import it.unibo.alchemist.boundary.composeui.view.theme.SELECTED_NODE_INNER_RADIUS
 import it.unibo.alchemist.boundary.composeui.view.theme.SELECTED_NODE_RADIUS
 import it.unibo.alchemist.boundary.modelview.NodeSnapshot
+import kotlin.math.max
 
 /**
- * Draws the halos of the selected nodes, then the [effects],
+ * Draws the [effects], then a halo around each selected node, over them so that no effect hides it,
  * moving the nodes being dragged along with the pointer;
  * when cloning, the nodes stay, and translucent copies follow the pointer.
  */
@@ -51,9 +53,6 @@ internal fun DrawScope.drawScene(
     fun centerOf(nodeIndex: Int): Offset? = frame.screenPositions[nodeIndex]?.let { position ->
         if (!cloning && isDragged(nodeIndex)) position + movingDelta else position
     }
-    frame.visibleNodeIndices
-        .filter { nodes[it].id in selectedNodeIds }
-        .forEach { nodeIndex -> centerOf(nodeIndex)?.let { center -> drawSelectionHalo(center, camera.zoom) } }
     val centers = frame.visibleNodeIndices.mapNotNull { index -> centerOf(index)?.let { nodes[index] to it } }
     val scene = DrawnScene(camera, projection, viewportSize, textMeasurer, free) {
         frame.visibleEdges.mapNotNull { edge ->
@@ -61,6 +60,9 @@ internal fun DrawScope.drawScene(
         }
     }
     drawEffects(effects, centers, scene)
+    frame.visibleNodeIndices
+        .filter { nodes[it].id in selectedNodeIds }
+        .forEach { nodeIndex -> centerOf(nodeIndex)?.let { center -> drawSelectionHalo(center, camera.zoom) } }
     if (cloning) {
         frame.visibleNodeIndices.filter(::isDragged).forEach { nodeIndex ->
             frame.screenPositions[nodeIndex]?.let { position -> drawNodeCopy(position + movingDelta, camera.zoom) }
@@ -110,16 +112,19 @@ private fun DrawScope.drawNodeCopy(center: Offset, zoom: Float) {
     )
 }
 
+/**
+ * A faint disc around [center], ringed by a light line between two dark ones:
+ * whatever the effects drew below, one of the two tones stands out.
+ * It grows with the [zoom], as the nodes do, but never shrinks below its size with no zoom.
+ */
 private fun DrawScope.drawSelectionHalo(center: Offset, zoom: Float) {
+    val scale = max(1f, zoom)
     drawCircle(
         color = CanvasAccent.copy(alpha = 0.20f),
-        radius = SELECTED_NODE_RADIUS.dp.toPx() * zoom,
+        radius = SELECTED_NODE_RADIUS.dp.toPx() * scale,
         center = center,
     )
-    drawCircle(
-        color = CanvasAccent,
-        radius = SELECTED_NODE_INNER_RADIUS.dp.toPx() * zoom,
-        center = center,
-        style = Stroke(width = 2.dp.toPx() * zoom),
-    )
+    val ring = SELECTED_NODE_INNER_RADIUS.dp.toPx() * scale
+    drawCircle(color = Color.Black, radius = ring, center = center, style = Stroke(width = 4.dp.toPx()))
+    drawCircle(color = Color.White, radius = ring, center = center, style = Stroke(width = 2.dp.toPx()))
 }

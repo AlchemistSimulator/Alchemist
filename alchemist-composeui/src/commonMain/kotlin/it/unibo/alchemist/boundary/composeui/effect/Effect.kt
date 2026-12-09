@@ -12,9 +12,12 @@ package it.unibo.alchemist.boundary.composeui.effect
 import it.unibo.alchemist.boundary.modelview.NodeRequest
 
 /**
- * Something drawn in the viewport from the snapshots of the simulation.
+ * Something drawn in the viewport from the snapshots of the simulation:
+ * a [NodeEffect] draws each node, a [SceneEffect] the whole scene.
+ * On the JVM, the UI offers every public, `@Serializable` effect on the classpath
+ * that can be made without arguments, as when every parameter has a default.
  */
-internal interface Effect : Stackable<Effect> {
+interface Effect : Stackable<Effect> {
     /** What each node drawn must carry for this effect: by default, its position only. */
     val nodeRequest: NodeRequest
         get() = NodeRequest()

@@ -14,7 +14,7 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 /**
  * An effect drawn once over the whole scene.
  */
-internal interface SceneEffect : Effect {
+interface SceneEffect : Effect {
     /** Draws over [scene], with [opacity] from 0 (invisible) to 1. */
     fun DrawScope.draw(scene: ScreenScene, opacity: Float)
 }

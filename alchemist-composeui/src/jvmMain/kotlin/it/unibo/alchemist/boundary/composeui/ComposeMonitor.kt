@@ -24,6 +24,8 @@ import androidx.compose.ui.window.rememberWindowState
 import it.unibo.alchemist.boundary.OutputMonitor
 import it.unibo.alchemist.boundary.composeui.SimulationControlsConfig.MAX_UI_FPS
 import it.unibo.alchemist.boundary.composeui.SimulationControlsConfig.MIN_UI_FPS
+import it.unibo.alchemist.boundary.composeui.effect.ClassPathEffects
+import it.unibo.alchemist.boundary.composeui.effect.EffectCatalog
 import it.unibo.alchemist.boundary.composeui.model.AlchemistUiState
 import it.unibo.alchemist.boundary.composeui.model.QuickJumps
 import it.unibo.alchemist.boundary.composeui.model.SimulationControlsState
@@ -143,6 +145,8 @@ class ComposeMonitor<T, P : Position<P>> @JvmOverloads constructor(
         if (windowStarted.compareAndSet(false, true)) {
             Thread {
                 val screenSize = Toolkit.getDefaultToolkit().screenSize
+                // Scanned here, off the simulation thread, so the user's effects can be added too.
+                val catalog = EffectCatalog.BUILT_IN + ClassPathEffects.types()
                 application {
                     val close = {
                         throttle.wakeUp()
@@ -164,9 +168,8 @@ class ComposeMonitor<T, P : Position<P>> @JvmOverloads constructor(
                         ),
                     ) {
                         app(
-                            remember {
-                                engineController(environment)
-                            },
+                            controller = remember { engineController(environment) },
+                            catalog = catalog,
                         )
                     }
                 }

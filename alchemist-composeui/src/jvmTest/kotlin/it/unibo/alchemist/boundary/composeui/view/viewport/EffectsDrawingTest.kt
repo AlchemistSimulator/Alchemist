@@ -13,9 +13,12 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Canvas
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.font.createFontFamilyResolver
 import androidx.compose.ui.text.intl.LocaleList
@@ -30,10 +33,12 @@ import it.unibo.alchemist.boundary.composeui.effect.ScreenLink
 import it.unibo.alchemist.boundary.composeui.effect.ScreenScene
 import it.unibo.alchemist.boundary.composeui.effect.SimpleEffectGroup
 import it.unibo.alchemist.boundary.composeui.util.TestSnapshots.node
+import it.unibo.alchemist.boundary.composeui.util.TestSnapshots.stateOf
 import it.unibo.alchemist.boundary.modelview.NodeSnapshot
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 class EffectsDrawingTest {
     @Test
@@ -86,6 +91,26 @@ class EffectsDrawingTest {
         assertNull(scene.toWorld(Offset.Zero))
     }
 
+    @Test
+    fun `the halo of a selected node shows both a light and a dark line, whatever the effects draw below`() {
+        for (effects in listOf(EffectConfiguration.DEFAULT, filled(Color.White), filled(Color.Black))) {
+            val ring = haloPixels(effects)
+            assertTrue(ring.any { it.luminance() > LIGHT } && ring.any { it.luminance() < DARK }, "$ring")
+        }
+    }
+
+    private data class Fill(
+        val color: Color,
+        override val name: String = "Fill",
+        override val enabled: Boolean = true,
+    ) : SceneEffect {
+        override fun DrawScope.draw(scene: ScreenScene, opacity: Float) = drawRect(color)
+
+        override fun withEnabled(enabled: Boolean) = copy(enabled = enabled)
+
+        override fun withName(name: String) = copy(name = name)
+    }
+
     private class OnNodes(
         override val name: String,
         private val drawn: MutableList<String>,
@@ -115,6 +140,10 @@ class EffectsDrawingTest {
     }
 
     private companion object {
+        const val DARK = 0.2f
+        const val LIGHT = 0.8f
+        const val SIDE = 64
+
         // A fixed locale, so that the tests do not depend on the machine running them.
         val textMeasurer = TextMeasurer(createFontFamilyResolver(), LocaleList("en"), Density(1f), LayoutDirection.Ltr)
 
@@ -126,6 +155,38 @@ class EffectsDrawingTest {
             CanvasDrawScope().draw(Density(1f), LayoutDirection.Ltr, Canvas(ImageBitmap(4, 4)), Size(4f, 4f)) {
                 drawEffects(effects, nodes, scene)
             }
+        }
+
+        /** Effects filling the scene with [color]. */
+        fun filled(color: Color) = EffectConfiguration(listOf(SimpleEffectGroup("Fill", listOf(Fill(color)))))
+
+        /** The pixels from the center of a selected node rightwards, through its halo, drawn over [effects]. */
+        fun haloPixels(effects: EffectConfiguration): List<Color> {
+            val size = IntSize(SIDE, SIDE)
+            val snapshot = stateOf(node(1, 0.0, 0.0)).snapshot
+            val nodes = checkNotNull(snapshot).nodes
+            val projection = EuclideanProjection.fitting(nodes, size)
+            val camera = ViewportCameraState()
+            val frame = buildViewportFrame(buildViewportSceneCache(snapshot, size, projection), size, camera)
+            val image = ImageBitmap(SIDE, SIDE)
+            val side = SIDE.toFloat()
+            CanvasDrawScope().draw(Density(1f), LayoutDirection.Ltr, Canvas(image), Size(side, side)) {
+                drawScene(
+                    nodes = nodes,
+                    effects = effects,
+                    frame = frame,
+                    camera = camera,
+                    selectedNodeIds = setOf(1),
+                    drag = ViewportDrag.None,
+                    viewportSize = size,
+                    projection = projection,
+                    textMeasurer = textMeasurer,
+                    free = Rect(0f, 0f, side, side),
+                )
+            }
+            val center = checkNotNull(frame.screenPositions[0])
+            val pixels = image.toPixelMap()
+            return (center.x.toInt() until SIDE).map { x -> pixels[x, center.y.toInt()] }
         }
 
         /** A 100×100 scene, panned by 5 and zoomed by 2, showing 10 pixels per world unit. */

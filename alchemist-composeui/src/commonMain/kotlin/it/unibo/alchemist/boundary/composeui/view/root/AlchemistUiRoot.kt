@@ -29,6 +29,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.unit.dp
+import it.unibo.alchemist.boundary.composeui.effect.EffectCatalog
 import it.unibo.alchemist.boundary.composeui.model.AlchemistUiState
 import it.unibo.alchemist.boundary.composeui.view.effects.EffectEditorActions
 import it.unibo.alchemist.boundary.composeui.view.effects.EffectsBar
@@ -52,7 +53,7 @@ private val helpMargin = 8.dp
  * Main shared screen for the simulator UI: the viewport fills the window, and the other controls float over it.
  */
 @Composable
-internal fun AlchemistUiRoot(state: AlchemistUiState, controller: ComposeUiController) {
+internal fun AlchemistUiRoot(state: AlchemistUiState, controller: ComposeUiController, catalog: EffectCatalog) {
     val coroutineScope = rememberCoroutineScope()
     val transport = controller.session.transport
     LaunchedEffect(controller) { controller.sync() }
@@ -72,6 +73,7 @@ internal fun AlchemistUiRoot(state: AlchemistUiState, controller: ComposeUiContr
                     val inspectorSpace = shownInspectorWidth(inspectorWidth, inspectorRoom) + OverlayMargin
                     var barHeight by remember { mutableStateOf(0.dp) }
                     var effectsWidth by remember { mutableStateOf(0.dp) }
+                    var effectsOpen by remember { mutableStateOf(false) }
                     var dockVisible by remember { mutableStateOf(true) }
                     var helpVisible by remember { mutableStateOf(false) }
                     Box(
@@ -92,10 +94,7 @@ internal fun AlchemistUiRoot(state: AlchemistUiState, controller: ComposeUiContr
                             onToggleHelp = { helpVisible = !helpVisible },
                             onToggleControls = { dockVisible = !dockVisible },
                             modifier = Modifier.fillMaxSize(),
-                            cornerPadding = PaddingValues(
-                                end = inspectorSpace * inspectorShare,
-                                bottom = barHeight * inspectorShare,
-                            ),
+                            cornerPadding = PaddingValues(end = inspectorSpace * inspectorShare),
                             covered = PaddingValues(
                                 start = effectsWidth,
                                 end = inspectorSpace * inspectorShare,
@@ -106,6 +105,9 @@ internal fun AlchemistUiRoot(state: AlchemistUiState, controller: ComposeUiContr
                             EffectsBar(
                                 effects = state.effects,
                                 actions = EffectEditorActions.of(controller.edits.effects),
+                                catalog = catalog,
+                                open = effectsOpen,
+                                onOpenChange = { open -> effectsOpen = open },
                                 onWidthChanged = { width -> effectsWidth = width },
                             )
                             ControlsOverlay(
@@ -117,6 +119,8 @@ internal fun AlchemistUiRoot(state: AlchemistUiState, controller: ComposeUiContr
                                 onBarHeightChanged = { height -> barHeight = height },
                                 helpVisible = helpVisible,
                                 onToggleHelp = { helpVisible = !helpVisible },
+                                effectsOpen = effectsOpen,
+                                onToggleEffects = { effectsOpen = !effectsOpen },
                                 modifier = Modifier
                                     .weight(1f)
                                     .fillMaxHeight()

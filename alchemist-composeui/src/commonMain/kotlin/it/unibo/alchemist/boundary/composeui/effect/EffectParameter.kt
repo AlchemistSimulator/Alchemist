@@ -16,11 +16,17 @@ import androidx.compose.ui.graphics.Color
  * A setting of an effect, for the editor: its [label], its value, and the effect with the value changed.
  */
 @Immutable
-internal sealed interface EffectParameter {
+sealed interface EffectParameter {
     /** The name shown to the user. */
     val label: String
 
-    /** One of [options], the [selected] one; [set] gives the effect with another selected, by index. */
+    /**
+     * One of [options], the [selected] one; [set] gives the effect with another selected, by index.
+     *
+     * @property selected the index of the option chosen.
+     * @property options the names of the options.
+     * @property set the effect with the option at an index chosen.
+     */
     class Choice(
         override val label: String,
         val selected: Int,
@@ -31,6 +37,11 @@ internal sealed interface EffectParameter {
     /**
      * A number, usually in [range], the range of its slider; one typed beyond it widens the slider,
      * as long as it is within [bounds]. [set] gives the effect with another.
+     *
+     * @property value the number.
+     * @property range the range of the slider.
+     * @property bounds the range of the numbers allowed.
+     * @property set the effect with another number.
      */
     class Number(
         override val label: String,
@@ -46,14 +57,24 @@ internal sealed interface EffectParameter {
         }
     }
 
-    /** A color; [set] gives the effect with another. */
+    /**
+     * A color; [set] gives the effect with another.
+     *
+     * @property value the color.
+     * @property set the effect with another color.
+     */
     class Paint(
         override val label: String,
         val value: Color,
         val set: (Color) -> Effect,
     ) : EffectParameter
 
-    /** Whether something holds; [set] gives the effect with the other value. */
+    /**
+     * Whether something holds; [set] gives the effect with the other value.
+     *
+     * @property value whether it holds.
+     * @property set the effect with another value.
+     */
     class Toggle(
         override val label: String,
         val value: Boolean,

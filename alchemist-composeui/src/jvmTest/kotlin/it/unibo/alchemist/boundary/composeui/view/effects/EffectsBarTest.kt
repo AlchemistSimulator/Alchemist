@@ -11,6 +11,9 @@ package it.unibo.alchemist.boundary.composeui.view.effects
 
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.test.ComposeUiTest
@@ -23,6 +26,7 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.v2.runComposeUiTest
 import it.unibo.alchemist.boundary.composeui.effect.Backdrop
 import it.unibo.alchemist.boundary.composeui.effect.Effect
+import it.unibo.alchemist.boundary.composeui.effect.EffectCatalog
 import it.unibo.alchemist.boundary.composeui.effect.EffectConfiguration
 import it.unibo.alchemist.boundary.composeui.effect.EffectConfiguration.Companion.DEFAULT_LOOK
 import it.unibo.alchemist.boundary.composeui.effect.EffectGroup
@@ -110,7 +114,14 @@ class EffectsBarTest {
             val actions = EffectEditorActions.of(EffectEdits(store))
             setContent {
                 val state by store.stateFlow.collectAsState()
-                EffectsBar(effects = state.effects, actions = actions)
+                var open by remember { mutableStateOf(false) }
+                EffectsBar(
+                    effects = state.effects,
+                    actions = actions,
+                    catalog = EffectCatalog.BUILT_IN,
+                    open = open,
+                    onOpenChange = { open = it },
+                )
             }
             return store
         }

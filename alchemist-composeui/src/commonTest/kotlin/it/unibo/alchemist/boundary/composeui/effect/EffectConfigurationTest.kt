@@ -105,7 +105,7 @@ class EffectConfigurationTest {
                 ),
             ),
         )
-        val json = EffectFormats.json
+        val json = EffectCatalog.BUILT_IN.json
         val serializer = EffectConfiguration.serializer()
         assertEquals(effects, json.decodeFromString(serializer, json.encodeToString(serializer, effects)))
     }

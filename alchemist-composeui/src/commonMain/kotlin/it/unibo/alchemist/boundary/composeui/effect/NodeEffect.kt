@@ -16,7 +16,7 @@ import it.unibo.alchemist.boundary.modelview.NodeSnapshot
 /**
  * An effect drawn on each visible node.
  */
-internal interface NodeEffect : Effect {
+interface NodeEffect : Effect {
     /** Draws [node] at [center], scaled by [zoom], with [opacity] from 0 (invisible) to 1. */
     fun DrawScope.draw(node: NodeSnapshot, center: Offset, zoom: Float, opacity: Float)
 }

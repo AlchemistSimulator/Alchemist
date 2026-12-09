@@ -13,7 +13,7 @@ package it.unibo.alchemist.boundary.composeui.effect
  * Something drawn over what comes before it, named, and shown or hidden: an effect, or a group of effects.
  * Changing it gives another [L].
  */
-internal interface Stackable<out L : Stackable<L>> {
+interface Stackable<out L : Stackable<L>> {
     /** Whether it is drawn. */
     val enabled: Boolean
 

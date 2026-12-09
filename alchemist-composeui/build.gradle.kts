@@ -29,10 +29,11 @@ kotlin {
     sourceSets {
         commonMain {
             dependencies {
-                implementation(alchemist("immutable-model-view"))
-                implementation(libs.bundles.compose)
+                // The effects written by users implement types that use these.
+                api(alchemist("immutable-model-view"))
+                api(libs.bundles.compose)
+                api(libs.kotlinx.serialization.json)
                 implementation(libs.kotlinx.collections.immutable)
-                implementation(libs.kotlinx.serialization.json)
             }
         }
         commonTest {
@@ -43,6 +44,7 @@ kotlin {
         jvmMain {
             dependencies {
                 implementation(alchemist("euclidean-geometry"))
+                implementation(alchemist("implementationbase"))
                 implementation(compose.desktop.currentOs)
                 implementation(libs.kotlin.coroutines.swing)
                 implementation(libs.slf4j)

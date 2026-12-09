@@ -16,7 +16,7 @@ import androidx.compose.ui.text.TextMeasurer
 /**
  * The scene as it is on screen, for the scene effects.
  */
-internal interface ScreenScene {
+interface ScreenScene {
     /** The part of the viewport that the other controls leave free, where effects fixed on screen go. */
     val free: Rect
 

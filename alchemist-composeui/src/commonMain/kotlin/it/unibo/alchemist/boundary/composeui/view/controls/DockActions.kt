@@ -26,5 +26,7 @@ internal class DockActions(
     val onJumpStepBy: (Long) -> Unit,
     val onPacingInputChanged: (String) -> Unit,
     val onPacingModeChanged: (PacingMode) -> Unit,
+    val onToggleEffects: () -> Unit,
     val onToggleSettings: () -> Unit,
+    val onToggleHelp: () -> Unit,
 )

@@ -45,6 +45,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.round
+import it.unibo.alchemist.boundary.composeui.effect.EffectCatalog
 import it.unibo.alchemist.boundary.composeui.effect.EffectConfiguration
 import it.unibo.alchemist.boundary.composeui.effect.EffectPlace
 import it.unibo.alchemist.boundary.composeui.view.inspector.INSPECTOR_SLIDE_MILLIS
@@ -60,18 +61,21 @@ private val panelSpacing = 8.dp
 /**
  * The effects, in a drawer at the left edge, as tall as the window, like the inspector at the right one.
  * Closed, only a thin bar shows; open, the groups take its place, with a thin bar on their left that closes them.
+ * Whether it is [open] is up to the caller, told by [onOpenChange].
  * Choosing a group shows its effects beside them, to tune, and to drag onto a group or before an effect,
- * moving them there, or copying them with Ctrl or Alt.
+ * moving them there, or copying them with Ctrl or Alt. New effects come from [catalog].
  * [onWidthChanged] gets the width taken, so the effects fixed on screen keep clear of it.
  */
 @Composable
 internal fun EffectsBar(
     effects: EffectConfiguration,
     actions: EffectEditorActions,
+    catalog: EffectCatalog,
+    open: Boolean,
+    onOpenChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
     onWidthChanged: (Dp) -> Unit = {},
 ) {
-    var open by remember { mutableStateOf(false) }
     var chosen by remember { mutableStateOf<Int?>(null) }
     var origin by remember { mutableStateOf(Offset.Zero) }
     val effectDrag = remember { DragState<EffectPlace>() }
@@ -95,7 +99,7 @@ internal fun EffectsBar(
         if (!open) {
             EdgeHandle(
                 description = "Show the effect groups",
-                onClick = { open = true },
+                onClick = { onOpenChange(true) },
                 modifier = Modifier.align(Alignment.CenterStart),
             )
         }
@@ -110,7 +114,7 @@ internal fun EffectsBar(
                 modifier = Modifier.fillMaxHeight().padding(OverlayMargin),
                 horizontalArrangement = Arrangement.spacedBy(panelSpacing),
             ) {
-                DrawerPanel(onClose = { open = false }) {
+                DrawerPanel(onClose = { onOpenChange(false) }) {
                     EffectGroupList(
                         effects = effects,
                         chosen = chosen,
@@ -123,7 +127,7 @@ internal fun EffectsBar(
                 chosen?.let { index ->
                     effects.groups.getOrNull(index)?.let { group ->
                         DrawerPanel(onClose = null) {
-                            GroupEffects(index = index, group = group, drag = effectDrag, actions = tracking)
+                            GroupEffects(index, group, effectDrag, tracking, catalog)
                         }
                     }
                 }

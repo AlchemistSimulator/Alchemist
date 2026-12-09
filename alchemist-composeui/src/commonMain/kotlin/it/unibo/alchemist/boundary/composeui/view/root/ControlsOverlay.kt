@@ -18,13 +18,10 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -43,8 +40,6 @@ import it.unibo.alchemist.boundary.composeui.view.controls.ControlDock
 import it.unibo.alchemist.boundary.composeui.view.controls.SettingsPanel
 import it.unibo.alchemist.boundary.composeui.view.state.ComposeUiController
 import it.unibo.alchemist.boundary.composeui.view.theme.Hud
-import it.unibo.alchemist.boundary.composeui.view.viewport.HelpButton
-import it.unibo.alchemist.boundary.composeui.view.viewport.HelpButtonSize
 import it.unibo.alchemist.boundary.composeui.view.viewport.ViewportGestureHint
 import it.unibo.alchemist.boundary.composeui.view.viewport.clickableKeepingShortcuts
 import kotlinx.coroutines.launch
@@ -57,11 +52,10 @@ private val handleThickness = 4.dp
 private val settingsGap = 8.dp
 
 /**
- * The controls at the bottom of the window: the help, and the control dock.
- * The help panels open above, so they never cover the dock.
- * A handle line above the dock hides or shows it, and the ⚙ button of the dock opens the settings above it.
- * [onBarHeightChanged] gets the height of the bottom bar, the help button beside the handle and the dock,
- * which shrinks while the dock is hidden.
+ * The control dock at the bottom of the window, whose last buttons show or hide the effect groups,
+ * the settings, which open above it, and the help, which opens above them, never covering the dock.
+ * A handle line above the dock hides or shows it.
+ * [onBarHeightChanged] gets the height of the handle and the dock, which shrinks while the dock is hidden.
  */
 @Composable
 internal fun ControlsOverlay(
@@ -73,6 +67,8 @@ internal fun ControlsOverlay(
     onBarHeightChanged: (Dp) -> Unit = {},
     helpVisible: Boolean,
     onToggleHelp: () -> Unit,
+    effectsOpen: Boolean,
+    onToggleEffects: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val coroutineScope = rememberCoroutineScope()
@@ -84,58 +80,57 @@ internal fun ControlsOverlay(
     val density = LocalDensity.current
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.Bottom)) {
         ViewportGestureHint(hasNodes = nodeCount > 0, expanded = helpVisible)
-        Row(
+        Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .onSizeChanged { size -> onBarHeightChanged(with(density) { size.height.toDp() }) },
-            verticalAlignment = Alignment.Bottom,
+            contentAlignment = Alignment.BottomCenter,
         ) {
-            HelpButton(expanded = helpVisible, onToggle = onToggleHelp)
-            Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.BottomCenter) {
-                // As wide as the dock, so the settings panel lines up with its right end.
-                Column(horizontalAlignment = Alignment.End) {
+            // As wide as the dock, so the settings panel lines up with its right end.
+            Column(horizontalAlignment = Alignment.End) {
+                AnimatedVisibility(
+                    visible = dockVisible && settingsOpen,
+                    enter = expandVertically() + fadeIn(),
+                    exit = shrinkVertically() + fadeOut(),
+                ) {
+                    SettingsPanel(
+                        controls = controls,
+                        onFpsInputChanged = edits.frameRate::setInput,
+                        onFpsSubmit = edits.frameRate::apply,
+                        modifier = Modifier.padding(bottom = settingsGap),
+                    )
+                }
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    DockHandle(dockVisible = dockVisible, onToggle = onToggleDock)
                     AnimatedVisibility(
-                        visible = dockVisible && settingsOpen,
+                        visible = dockVisible,
                         enter = expandVertically() + fadeIn(),
                         exit = shrinkVertically() + fadeOut(),
                     ) {
-                        SettingsPanel(
+                        ControlDock(
                             controls = controls,
-                            onFpsInputChanged = edits.frameRate::setInput,
-                            onFpsSubmit = edits.frameRate::apply,
-                            modifier = Modifier.padding(bottom = settingsGap),
+                            nodeCount = nodeCount,
+                            effectsOpen = effectsOpen,
+                            settingsOpen = settingsOpen,
+                            helpVisible = helpVisible,
+                            onPlay = { send(transport::play) },
+                            onPause = { send(transport::pause) },
+                            onStep = { send(transport::step) },
+                            onToTimeInputChanged = edits.jumps::setTimeInput,
+                            onToTimeSubmit = { edits.jumps.timeTarget()?.let { send { transport.runToTime(it) } } },
+                            onToStepInputChanged = edits.jumps::setStepInput,
+                            onToStepSubmit = { edits.jumps.stepTarget()?.let { send { transport.runToStep(it) } } },
+                            onJumpTimeBy = { send { transport.jumpTimeBy(it) } },
+                            onJumpStepBy = { send { transport.jumpStepBy(it) } },
+                            onPacingInputChanged = { send { pace.setRateInput(it) } },
+                            onPacingModeChanged = { send { pace.setMode(it) } },
+                            onToggleEffects = onToggleEffects,
+                            onToggleSettings = { settingsOpen = !settingsOpen },
+                            onToggleHelp = onToggleHelp,
                         )
-                    }
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        DockHandle(dockVisible = dockVisible, onToggle = onToggleDock)
-                        AnimatedVisibility(
-                            visible = dockVisible,
-                            enter = expandVertically() + fadeIn(),
-                            exit = shrinkVertically() + fadeOut(),
-                        ) {
-                            ControlDock(
-                                controls = controls,
-                                nodeCount = nodeCount,
-                                settingsOpen = settingsOpen,
-                                onPlay = { send(transport::play) },
-                                onPause = { send(transport::pause) },
-                                onStep = { send(transport::step) },
-                                onToTimeInputChanged = edits.jumps::setTimeInput,
-                                onToTimeSubmit = { edits.jumps.timeTarget()?.let { send { transport.runToTime(it) } } },
-                                onToStepInputChanged = edits.jumps::setStepInput,
-                                onToStepSubmit = { edits.jumps.stepTarget()?.let { send { transport.runToStep(it) } } },
-                                onJumpTimeBy = { send { transport.jumpTimeBy(it) } },
-                                onJumpStepBy = { send { transport.jumpStepBy(it) } },
-                                onPacingInputChanged = { send { pace.setRateInput(it) } },
-                                onPacingModeChanged = { send { pace.setMode(it) } },
-                                onToggleSettings = { settingsOpen = !settingsOpen },
-                            )
-                        }
                     }
                 }
             }
-            // Balances the help button, so the dock stays centered.
-            Spacer(modifier = Modifier.width(HelpButtonSize))
         }
     }
 }

@@ -9,16 +9,43 @@
 
 package it.unibo.alchemist.boundary.composeui.effect
 
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.modules.SerializersModule
+import kotlinx.serialization.modules.polymorphic
+import kotlinx.serialization.modules.subclass
+
 /**
- * The effects that can be added, each made with its defaults.
+ * The effects that can be added: those of [candidates], each once, in their order.
  */
-internal object EffectCatalog {
+internal class EffectCatalog(candidates: List<EffectType<*>>) {
     /** Every effect that can be added. */
-    val types: List<EffectType> = listOf(
-        EffectType { Backdrop() },
-        EffectType { Grid() },
-        EffectType { PlainLinks() },
-        EffectType { PlainNodes() },
-        EffectType { ScaleBar() },
-    )
+    val types: List<EffectType<*>> = candidates.distinctBy { it.type }
+
+    /** JSON for the configurations of these effects, with each effect and group tagged by its `type`. */
+    val json: Json = Json {
+        serializersModule = SerializersModule {
+            polymorphic(Effect::class) {
+                types.forEach { it.registerIn(this) }
+            }
+            polymorphic(EffectGroup::class) {
+                subclass(SimpleEffectGroup::class)
+            }
+        }
+    }
+
+    /** This catalog, followed by those of [others] not in it. */
+    operator fun plus(others: List<EffectType<*>>): EffectCatalog = EffectCatalog(types + others)
+
+    companion object {
+        /** The effects of this module. */
+        val BUILT_IN = EffectCatalog(
+            listOf(
+                EffectType.of { Backdrop() },
+                EffectType.of { Grid() },
+                EffectType.of { PlainLinks() },
+                EffectType.of { PlainNodes() },
+                EffectType.of { ScaleBar() },
+            ),
+        )
+    }
 }

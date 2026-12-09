@@ -66,7 +66,7 @@ private val cloneShift = 24.dp
 /**
  * The simulation viewport: draws [snapshot] through [effects],
  * and handles camera, selection and node dragging.
- * The environment button sits in the bottom-right corner, moved inwards by [cornerPadding].
+ * The environment button sits in the top-right corner, moved inwards by [cornerPadding].
  * The other controls cover the edges of the viewport by [covered]: the effects fixed on screen and the summary
  * keep clear of them.
  */
@@ -257,7 +257,7 @@ internal fun ViewportSurface(
             )
             InspectEnvironmentButton(
                 onClick = controller.edits.selection::toggleEnvironment,
-                modifier = Modifier.align(Alignment.BottomEnd).padding(cornerPadding).padding(OverlayMargin),
+                modifier = Modifier.align(Alignment.TopEnd).padding(cornerPadding).padding(OverlayMargin),
             )
         }
     }

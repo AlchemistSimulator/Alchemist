@@ -42,13 +42,22 @@ internal val Ink = Color(0xFF0B1220)
 /** Panels raised over other panels. */
 internal val InkRaised = Color(0xFF142034)
 
+/** The base of the panels over a dark canvas: a lighter glass, that stands out from it. */
+internal val Slate = Color(0xFF334155)
+
+/** Panels raised over other panels, over a dark canvas. */
+internal val SlateRaised = Color(0xFF475569)
+
+/** Secondary text on the panels over a dark canvas. */
+internal val Mist = Color(0xFFCBD5E1)
+
 /** Text on the panels. */
 internal val Frost = Color(0xFFE6EDF7)
 
 /** Secondary text on the panels. */
 internal val Haze = Color(0xFF9FB0C8)
 
-/** The accent on the canvas, a deeper [Cyan] that stands out on light backgrounds: selection, dragging. */
+/** The accent on a light canvas, a deeper [Cyan] that stands out on it: selection, dragging. */
 internal val CanvasAccent = Color(0xFF0891B2)
 
 /** The space between floating panels and the window edges. */

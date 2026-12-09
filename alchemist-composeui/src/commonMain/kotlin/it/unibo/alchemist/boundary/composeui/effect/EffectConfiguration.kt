@@ -10,6 +10,8 @@
 package it.unibo.alchemist.boundary.composeui.effect
 
 import androidx.compose.runtime.Immutable
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import it.unibo.alchemist.boundary.modelview.NodeRequest
 import kotlinx.serialization.Serializable
 
@@ -25,6 +27,16 @@ internal data class EffectConfiguration(val groups: List<EffectGroup>) {
     /** What each node drawn must carry for the effects shown. */
     val nodeRequest: NodeRequest
         get() = groups.flatMap(EffectGroup::shown).map(Effect::nodeRequest).fold(NodeRequest(), NodeRequest::plus)
+
+    /**
+     * The color of the canvas, with the backdrops of the scene effects shown, each as opaque as its group,
+     * over [base].
+     */
+    fun canvasOver(base: Color): Color = groups.fold(base) { canvas, group ->
+        group.shown.filterIsInstance<SceneEffect>().mapNotNull { it.backdrop }.fold(canvas) { below, backdrop ->
+            backdrop.copy(alpha = backdrop.alpha * group.opacity).compositeOver(below)
+        }
+    }
 
     /** This configuration, with the group at [index] changed by [change]. */
     fun withGroup(index: Int, change: (EffectGroup) -> EffectGroup): EffectConfiguration =

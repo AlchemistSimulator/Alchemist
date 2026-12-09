@@ -12,10 +12,11 @@ package it.unibo.alchemist.boundary.composeui.view.theme
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 
 /**
- * The colors of the panels floating over the canvas.
- * They are provided by [AlchemistTheme], so that they can follow the color of the canvas.
+ * The colors of the panels floating over the canvas, and of what the UI draws on the canvas.
+ * They are provided by [AlchemistTheme], and follow the color of the canvas through [over].
  *
  * @property panel the background of panels.
  * @property panelRaised the background of panels over other panels, such as cards, tooltips and dialogs.
@@ -29,6 +30,8 @@ import androidx.compose.ui.graphics.Color
  * @property danger errors and destructive actions.
  * @property text the text.
  * @property textSecondary labels and secondary text.
+ * @property canvasAccent what the UI draws on the canvas: selection, dragging.
+ * @property onCanvas text straight on the canvas.
  */
 @Immutable
 internal data class HudColors(
@@ -44,7 +47,27 @@ internal data class HudColors(
     val danger: Color = Rose,
     val text: Color = Frost,
     val textSecondary: Color = Haze,
-)
+    val canvasAccent: Color = CanvasAccent,
+    val onCanvas: Color = Ink,
+) {
+    companion object {
+        private const val DARK_CANVAS = 0.18f
+
+        /** Dark glass over a light [canvas]; lighter glass, and a brighter accent on the canvas, over a dark one. */
+        fun over(canvas: Color): HudColors = when {
+            canvas.luminance() < DARK_CANVAS -> HudColors(
+                panel = Slate.copy(alpha = 0.86f),
+                panelRaised = SlateRaised.copy(alpha = 0.94f),
+                panelSoft = Slate.copy(alpha = 0.72f),
+                outline = Cyan.copy(alpha = 0.5f),
+                textSecondary = Mist,
+                canvasAccent = Cyan,
+                onCanvas = Frost,
+            )
+            else -> HudColors()
+        }
+    }
+}
 
 /** The [HudColors] in use. */
 internal val LocalHudColors = staticCompositionLocalOf { HudColors() }

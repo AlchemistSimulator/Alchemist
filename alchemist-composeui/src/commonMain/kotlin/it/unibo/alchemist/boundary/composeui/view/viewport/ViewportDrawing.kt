@@ -22,7 +22,6 @@ import it.unibo.alchemist.boundary.composeui.effect.NodeEffect
 import it.unibo.alchemist.boundary.composeui.effect.SceneEffect
 import it.unibo.alchemist.boundary.composeui.effect.ScreenLink
 import it.unibo.alchemist.boundary.composeui.effect.ScreenScene
-import it.unibo.alchemist.boundary.composeui.view.theme.CanvasAccent
 import it.unibo.alchemist.boundary.composeui.view.theme.NODE_RADIUS
 import it.unibo.alchemist.boundary.composeui.view.theme.SELECTED_NODE_INNER_RADIUS
 import it.unibo.alchemist.boundary.composeui.view.theme.SELECTED_NODE_RADIUS
@@ -33,6 +32,7 @@ import kotlin.math.max
  * Draws the [effects], then a halo around each selected node, over them so that no effect hides it,
  * moving the nodes being dragged along with the pointer;
  * when cloning, the nodes stay, and translucent copies follow the pointer.
+ * The halos and the copies are tinted with [accent].
  */
 internal fun DrawScope.drawScene(
     nodes: List<NodeSnapshot>,
@@ -41,6 +41,7 @@ internal fun DrawScope.drawScene(
     camera: ViewportCameraState,
     selectedNodeIds: Set<Int>,
     drag: ViewportDrag,
+    accent: Color,
     viewportSize: IntSize,
     projection: WorldProjection?,
     textMeasurer: TextMeasurer,
@@ -62,10 +63,10 @@ internal fun DrawScope.drawScene(
     drawEffects(effects, centers, scene)
     frame.visibleNodeIndices
         .filter { nodes[it].id in selectedNodeIds }
-        .forEach { nodeIndex -> centerOf(nodeIndex)?.let { center -> drawSelectionHalo(center, camera.zoom) } }
+        .forEach { nodeIndex -> centerOf(nodeIndex)?.let { center -> drawSelectionHalo(center, camera.zoom, accent) } }
     if (cloning) {
         frame.visibleNodeIndices.filter(::isDragged).forEach { nodeIndex ->
-            frame.screenPositions[nodeIndex]?.let { position -> drawNodeCopy(position + movingDelta, camera.zoom) }
+            frame.screenPositions[nodeIndex]?.let { drawNodeCopy(it + movingDelta, camera.zoom, accent) }
         }
     }
 }
@@ -91,21 +92,21 @@ internal fun DrawScope.drawEffects(
     }
 }
 
-/** Draws the selection box. */
-internal fun DrawScope.drawSelection(rect: Rect) {
-    drawRect(color = CanvasAccent.copy(alpha = 0.14f), topLeft = rect.topLeft, size = rect.size)
+/** Draws the selection box, tinted with [accent]. */
+internal fun DrawScope.drawSelection(rect: Rect, accent: Color) {
+    drawRect(color = accent.copy(alpha = 0.14f), topLeft = rect.topLeft, size = rect.size)
     drawRect(
-        color = CanvasAccent.copy(alpha = 0.75f),
+        color = accent.copy(alpha = 0.75f),
         topLeft = rect.topLeft,
         size = rect.size,
         style = Stroke(width = 1.5.dp.toPx()),
     )
 }
 
-private fun DrawScope.drawNodeCopy(center: Offset, zoom: Float) {
-    drawCircle(color = CanvasAccent.copy(alpha = 0.35f), radius = NODE_RADIUS.dp.toPx() * zoom, center = center)
+private fun DrawScope.drawNodeCopy(center: Offset, zoom: Float, accent: Color) {
+    drawCircle(color = accent.copy(alpha = 0.35f), radius = NODE_RADIUS.dp.toPx() * zoom, center = center)
     drawCircle(
-        color = CanvasAccent.copy(alpha = 0.6f),
+        color = accent.copy(alpha = 0.6f),
         radius = NODE_RADIUS.dp.toPx() * zoom,
         center = center,
         style = Stroke(width = 1.dp.toPx()),
@@ -117,10 +118,10 @@ private fun DrawScope.drawNodeCopy(center: Offset, zoom: Float) {
  * whatever the effects drew below, one of the two tones stands out.
  * It grows with the [zoom], as the nodes do, but never shrinks below its size with no zoom.
  */
-private fun DrawScope.drawSelectionHalo(center: Offset, zoom: Float) {
+private fun DrawScope.drawSelectionHalo(center: Offset, zoom: Float, accent: Color) {
     val scale = max(1f, zoom)
     drawCircle(
-        color = CanvasAccent.copy(alpha = 0.20f),
+        color = accent.copy(alpha = 0.20f),
         radius = SELECTED_NODE_RADIUS.dp.toPx() * scale,
         center = center,
     )

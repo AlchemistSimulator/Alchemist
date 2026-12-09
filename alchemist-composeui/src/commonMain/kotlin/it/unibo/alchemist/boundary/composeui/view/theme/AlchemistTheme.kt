@@ -21,7 +21,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 
 /**
- * The look of the Alchemist UI, around [content]: dark panels with glowing borders over the canvas,
+ * The look of the Alchemist UI, around [content]: translucent panels in [colors] with glowing borders,
  * like the heads-up display of a game, with numbers in fixed-width digits.
  */
 @Composable

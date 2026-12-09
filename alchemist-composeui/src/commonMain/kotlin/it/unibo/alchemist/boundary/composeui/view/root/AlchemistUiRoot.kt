@@ -39,6 +39,8 @@ import it.unibo.alchemist.boundary.composeui.view.inspector.ValueEditorOverlay
 import it.unibo.alchemist.boundary.composeui.view.inspector.shownInspectorWidth
 import it.unibo.alchemist.boundary.composeui.view.state.ComposeUiController
 import it.unibo.alchemist.boundary.composeui.view.theme.AlchemistTheme
+import it.unibo.alchemist.boundary.composeui.view.theme.Background
+import it.unibo.alchemist.boundary.composeui.view.theme.HudColors
 import it.unibo.alchemist.boundary.composeui.view.theme.OverlayMargin
 import it.unibo.alchemist.boundary.composeui.view.viewport.LocalViewportFocus
 import it.unibo.alchemist.boundary.composeui.view.viewport.ViewportSurface
@@ -57,7 +59,8 @@ internal fun AlchemistUiRoot(state: AlchemistUiState, controller: ComposeUiContr
     val coroutineScope = rememberCoroutineScope()
     val transport = controller.session.transport
     LaunchedEffect(controller) { controller.sync() }
-    AlchemistTheme {
+    // The panels follow the canvas, under the effects.
+    AlchemistTheme(colors = remember(state.effects) { HudColors.over(state.effects.canvasOver(Background)) }) {
         ScaledToWindow(Modifier.fillMaxSize()) {
             CompositionLocalProvider(LocalViewportFocus provides remember { FocusRequester() }) {
                 state.controls.dialog?.let { ErrorDialog(it, onDismiss = controller.edits.dialogs::dismiss) }

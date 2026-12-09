@@ -34,6 +34,7 @@ import it.unibo.alchemist.boundary.composeui.effect.ScreenScene
 import it.unibo.alchemist.boundary.composeui.effect.SimpleEffectGroup
 import it.unibo.alchemist.boundary.composeui.util.TestSnapshots.node
 import it.unibo.alchemist.boundary.composeui.util.TestSnapshots.stateOf
+import it.unibo.alchemist.boundary.composeui.view.theme.CanvasAccent
 import it.unibo.alchemist.boundary.modelview.NodeSnapshot
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -178,6 +179,7 @@ class EffectsDrawingTest {
                     camera = camera,
                     selectedNodeIds = setOf(1),
                     drag = ViewportDrag.None,
+                    accent = CanvasAccent,
                     viewportSize = size,
                     projection = projection,
                     textMeasurer = textMeasurer,

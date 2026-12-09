@@ -77,6 +77,16 @@ class EffectConfigurationTest {
     }
 
     @Test
+    fun `the canvas has the color of the backdrops shown, each as opaque as its group`() {
+        assertEquals(Backdrop().backdrop, EffectConfiguration.DEFAULT.canvasOver(Color.Red))
+        val black = SimpleEffectGroup("Dark", listOf(Backdrop(top = Color.Black, bottom = Color.Black)))
+        assertEquals(Color.Red, EffectConfiguration(listOf(black.withEnabled(false))).canvasOver(Color.Red))
+        val grey = EffectConfiguration(listOf(black.withOpacity(0.5f))).canvasOver(Color.White)
+        assertEquals(0.5f, grey.red, absoluteTolerance = 0.01f)
+        assertEquals(1f, grey.alpha)
+    }
+
+    @Test
     fun `an effect hidden in a shown group is not drawn`() {
         val group = SimpleEffectGroup("Nodes", listOf(PlainNodes(), PlainLinks()))
         val hidden = group.withEffect(1, group.effects[1].withEnabled(false))

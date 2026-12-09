@@ -13,6 +13,7 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.lerp
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
@@ -30,6 +31,9 @@ internal data class Backdrop(
     @Serializable(with = ColorSerializer::class)
     val bottom: Color = DEFAULT_BOTTOM,
 ) : SceneEffect {
+    /** The color halfway between [top] and [bottom]. */
+    override val backdrop: Color get() = lerp(top, bottom, HALFWAY)
+
     override val parameters: List<EffectParameter>
         get() = listOf(
             EffectParameter.Paint("Top", top) { copy(top = it) },
@@ -45,6 +49,8 @@ internal data class Backdrop(
     override fun withName(name: String): Effect = copy(name = name)
 
     companion object {
+        private const val HALFWAY = 0.5f
+
         /** The default color at the top, light. */
         val DEFAULT_TOP = Color(0xFFF0F2F4)
 

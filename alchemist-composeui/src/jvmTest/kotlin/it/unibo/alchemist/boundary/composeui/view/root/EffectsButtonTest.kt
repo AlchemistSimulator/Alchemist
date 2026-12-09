@@ -9,10 +9,13 @@
 
 package it.unibo.alchemist.boundary.composeui.view.root
 
-import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.v2.runComposeUiTest
 import it.unibo.alchemist.boundary.composeui.model.AlchemistUiState
 import it.unibo.alchemist.boundary.composeui.session.NoOpSession
@@ -20,16 +23,24 @@ import it.unibo.alchemist.boundary.composeui.view.app
 import it.unibo.alchemist.boundary.composeui.view.state.ComposeUiController
 import kotlin.test.Test
 
-@OptIn(ExperimentalTestApi::class)
 class EffectsButtonTest {
     @Test
     fun `the ✦ button of the dock opens and closes the effect groups, as the bar at the edge does`() =
         runComposeUiTest {
             setContent { app(ComposeUiController(AlchemistUiState()) { NoOpSession }) }
-            onNodeWithContentDescription("Show the effects").performClick()
+            onNodeWithContentDescription("Show the effects (G)").performClick()
             onNodeWithText("Effect groups").assertExists()
-            onNodeWithContentDescription("Hide the effects").performClick()
+            onNodeWithContentDescription("Hide the effects (G)").performClick()
             onNodeWithText("Effect groups").assertDoesNotExist()
             onNodeWithContentDescription("Show the effect groups").assertExists()
         }
+
+    @Test
+    fun `G opens and closes the effect groups`() = runComposeUiTest {
+        setContent { app(ComposeUiController(AlchemistUiState()) { NoOpSession }) }
+        onRoot().performKeyInput { pressKey(Key.G) }
+        onNodeWithText("Effect groups").assertExists()
+        onRoot().performKeyInput { pressKey(Key.G) }
+        onNodeWithText("Effect groups").assertDoesNotExist()
+    }
 }

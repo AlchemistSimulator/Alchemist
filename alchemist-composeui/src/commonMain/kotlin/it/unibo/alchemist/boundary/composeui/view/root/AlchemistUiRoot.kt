@@ -96,6 +96,7 @@ internal fun AlchemistUiRoot(state: AlchemistUiState, controller: ComposeUiContr
                             controller = controller,
                             onToggleHelp = { helpVisible = !helpVisible },
                             onToggleControls = { dockVisible = !dockVisible },
+                            onToggleEffects = { effectsOpen = !effectsOpen },
                             modifier = Modifier.fillMaxSize(),
                             cornerPadding = PaddingValues(end = inspectorSpace * inspectorShare),
                             covered = PaddingValues(

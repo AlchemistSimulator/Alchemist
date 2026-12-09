@@ -80,6 +80,7 @@ internal fun ViewportSurface(
     controller: ComposeUiController,
     onToggleHelp: () -> Unit,
     onToggleControls: () -> Unit,
+    onToggleEffects: () -> Unit,
     modifier: Modifier = Modifier,
     cornerPadding: PaddingValues = PaddingValues(0.dp),
     covered: PaddingValues = PaddingValues(0.dp),
@@ -195,6 +196,7 @@ internal fun ViewportSurface(
                         },
                         onToggleHelp = onToggleHelp,
                         onToggleControls = onToggleControls,
+                        onToggleEffects = onToggleEffects,
                     )
                     .onPointerEvent(PointerEventType.Press) { event ->
                         focusRequester.requestFocus()

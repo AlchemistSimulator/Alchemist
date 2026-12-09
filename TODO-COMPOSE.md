@@ -64,7 +64,7 @@ Direction: a simulation-first sandbox, in the style of Universe Sandbox: a full-
 - [x] "To Step" defaults to the current step + 1; "To Time" defaults to the current time + 1. Keep them in sync while the simulation runs, unless the user is editing the field.
 - [x] All controls in the bottom bar have the same height, and sit in one row.
 - [x] Scale the whole UI (bottom bar included) with the window size, so it looks right at any screen size and density. Sizes come from the window, not from fixed `dp` values tuned on one screen.
-- [x] Shortcuts help (bottom left): shown or hidden by the **?** button at the right end of the bottom bar, or by pressing H. Beside it, ✦ shows or hides the effect groups, and ⚙ the settings.
+- [x] Shortcuts help (bottom left): shown or hidden by the **?** button at the right end of the bottom bar, or by pressing H. Beside it, ✦ or G shows or hides the effect groups, and ⚙ the settings.
 - [x] The viewport fills the window: no card frame or outer margins. The other controls float over it as translucent panels.
 - [x] A handle line above the bottom bar, or the C key, hides it, leaving only the line, and shows it again. It starts visible.
 - [x] Replace the bottom bar with one thin strip (about 48 dp), centred at the bottom, with the same height for every control:

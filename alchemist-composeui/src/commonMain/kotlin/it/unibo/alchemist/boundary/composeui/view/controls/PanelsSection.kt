@@ -50,7 +50,7 @@ private val gearSize = 20.dp
 internal fun PanelsSection(effectsOpen: Boolean, settingsOpen: Boolean, helpVisible: Boolean, actions: DockActions) {
     Row(horizontalArrangement = Arrangement.spacedBy(stripItemSpacing)) {
         PanelToggle(
-            label = if (effectsOpen) "Hide the effects" else "Show the effects",
+            label = if (effectsOpen) "Hide the effects (G)" else "Show the effects (G)",
             open = effectsOpen,
             onClick = actions.onToggleEffects,
         ) {

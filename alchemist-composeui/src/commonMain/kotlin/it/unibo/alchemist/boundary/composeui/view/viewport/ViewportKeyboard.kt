@@ -26,7 +26,7 @@ private const val NANOS_PER_SECOND = 1e9f
 /**
  * Keyboard controls: arrows or WASD pan while held, Enter or E select the node nearest to the pointer and open it,
  * Backspace clears the selection, Delete deletes it, Ctrl+D clones it,
- * H shows or hides the shortcuts, C shows or hides the controls.
+ * H shows or hides the shortcuts, C the controls, G the effects.
  * [onPanKey] gets each pan direction as it is pressed or released; the other callbacks return whether they
  * handled the key.
  */
@@ -38,6 +38,7 @@ internal fun Modifier.viewportKeyboard(
     onCloneSelection: () -> Boolean,
     onToggleHelp: () -> Unit,
     onToggleControls: () -> Unit,
+    onToggleEffects: () -> Unit,
 ): Modifier = onPreviewKeyEvent { event ->
     val panDirection = PanDirection.of(event.key)
     when {
@@ -57,6 +58,10 @@ internal fun Modifier.viewportKeyboard(
         }
         event.key == Key.C -> {
             onToggleControls()
+            true
+        }
+        event.key == Key.G -> {
+            onToggleEffects()
             true
         }
         else -> false

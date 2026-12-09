@@ -24,11 +24,9 @@ open class HeterogeneousPedestrian<T, S, A>(randomGenerator: RandomGenerator, no
         randomGenerator,
         node,
     ) where S : Vector<S>, A : Transformation<S> {
-    private val human by lazy { node.capability<T, HumanCapability<T, S, A>>() }
+    private val human by lazy(LazyThreadSafetyMode.NONE) { node.capability<T, HumanCapability<T, S, A>>() }
 
     override val walkingSpeed: Double get() = human.speed.walking
 
     override val runningSpeed: Double get() = human.speed.running
-
-    override fun toString() = "HeterogenousPedestrian${node.id}"
 }

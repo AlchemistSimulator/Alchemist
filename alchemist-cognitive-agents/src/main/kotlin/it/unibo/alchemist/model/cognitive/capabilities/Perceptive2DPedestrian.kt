@@ -13,6 +13,7 @@ import it.unibo.alchemist.model.Node
 import it.unibo.alchemist.model.physics.FieldOfView2D
 import it.unibo.alchemist.model.physics.InfluenceSphere2D
 import it.unibo.alchemist.model.physics.environments.Physics2DEnvironment
+import it.unibo.alchemist.util.KClasses.nonNullSimpleName
 
 /**
  * A [PerceptiveCapability] in a 2D space, perceiving through a [fieldOfView] in front of the pedestrian.
@@ -33,6 +34,8 @@ constructor(
         node,
         FieldOfView2D(environment, node, DEFAULT_FIELD_OF_VIEW_DEPTH, DEFAULT_FIELD_OF_VIEW_APERTURE),
     )
+
+    override fun toString(): String = "${this::class.nonNullSimpleName}[fieldOfView=$fieldOfView]"
 
     /**
      * Contains the default values for the field of view.

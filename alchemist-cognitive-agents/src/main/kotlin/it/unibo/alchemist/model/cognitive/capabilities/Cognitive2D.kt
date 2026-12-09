@@ -13,6 +13,7 @@ import it.unibo.alchemist.model.Molecule
 import it.unibo.alchemist.model.Node
 import it.unibo.alchemist.model.cognitive.CognitiveModel
 import it.unibo.alchemist.model.physics.environments.Physics2DEnvironment
+import it.unibo.alchemist.util.KClasses.nonNullSimpleName
 
 /**
  * The node's [CognitiveModel].
@@ -29,4 +30,6 @@ constructor(
      * The molecule associated with danger in the environment.
      */
     danger: Molecule? = null,
-) : CognitiveCapability<T> by Cognitive(environment, node, danger)
+) : CognitiveCapability<T> by Cognitive(environment, node, danger) {
+    override fun toString(): String = "${this::class.nonNullSimpleName}[dangerMolecule=$danger]"
+}

@@ -89,7 +89,7 @@ Direction: a simulation-first sandbox, in the style of Universe Sandbox: a full-
 - [x] Color the canvas through the effect system: a background scene effect (flat color or gradient), light by default, so that screenshots and image sequences choose it. `Backdrop` is a vertical gradient, flat if its two colors match, in a group of its own drawn first.
 - [x] Panels that follow the canvas: a scene effect may tell the color it covers the canvas with (`SceneEffect.backdrop`, set by `Backdrop`), `EffectConfiguration.canvasOver` composes those shown, and `HudColors.over` picks dark glass over a light canvas, lighter glass over a dark one. The accent on the canvas (selection, dragging, halos) and the text on it follow too.
 - [x] Show the capabilities of the nodes in the inspector, as a "Capabilities" section: each by its type, with its description when it says more; for a group, each type with how many of the nodes have it. In the model view, `CapabilitySnapshot(type, text)` and `NodeSnapshot.capabilities` replace the `properties` text, and `NodeRequest.properties` becomes `capabilities`: nothing on our side is called "properties".
-- [ ] Give the main capabilities a `toString` with their parameters, as for time distributions: most print only their class name, so the inspector shows only their type.
+- [x] Give the main capabilities a `toString` with their parameters, as for time distributions (`Type[name=value, …]`): those delegating with `by` and the data classes, which printed an identity hash or the whole node, the pedestrians, the social groups, the fields of view and the AIS vessels. `ProtelisDevice` still prints `PtDevice<id>`.
 
 ### Pacing
 

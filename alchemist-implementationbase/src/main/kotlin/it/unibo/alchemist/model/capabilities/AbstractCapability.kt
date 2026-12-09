@@ -11,7 +11,7 @@ package it.unibo.alchemist.model.capabilities
 
 import it.unibo.alchemist.model.Capability
 import it.unibo.alchemist.model.Node
-import kotlin.reflect.jvm.jvmName
+import it.unibo.alchemist.util.KClasses.nonNullSimpleName
 
 /**
  * Base class for [Capability] implementations, attached to [node].
@@ -20,5 +20,5 @@ import kotlin.reflect.jvm.jvmName
 abstract class AbstractCapability<T>(override val node: Node<T>) : Capability<T> {
     abstract override fun cloneOnNewNode(node: Node<T>): Capability<T>
 
-    override fun toString(): String = with(this::class) { simpleName ?: qualifiedName ?: jvmName }
+    override fun toString(): String = this::class.nonNullSimpleName
 }

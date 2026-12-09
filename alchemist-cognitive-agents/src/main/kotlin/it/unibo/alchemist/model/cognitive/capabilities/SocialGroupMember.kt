@@ -14,6 +14,7 @@ import it.unibo.alchemist.model.capabilities.AbstractCapability
 import it.unibo.alchemist.model.cognitive.Group
 import it.unibo.alchemist.model.cognitive.groups.Alone
 import it.unibo.alchemist.model.cognitive.groups.GenericGroup
+import it.unibo.alchemist.util.KClasses.nonNullSimpleName
 
 /**
  * A pedestrian belonging to a [group], [Alone] by default.
@@ -27,5 +28,5 @@ constructor(
     Social<T> {
     override fun cloneOnNewNode(node: Node<T>) = SocialGroupMember(node, GenericGroup(listOf(node)))
 
-    override fun toString(): String = "${super.toString()}$group"
+    override fun toString(): String = "${super.toString()}[group=${group::class.nonNullSimpleName}, size=${group.size}]"
 }

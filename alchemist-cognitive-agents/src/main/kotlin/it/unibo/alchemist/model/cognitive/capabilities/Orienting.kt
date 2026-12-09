@@ -110,7 +110,7 @@ constructor(
      */
     abstract override fun createLandmarkIn(area: N): L
 
-    override fun toString() = "${super.toString()}[knoledgeDegree=$knowledgeDegree]"
+    override fun toString() = "${super.toString()}[knowledgeDegree=$knowledgeDegree]"
 
     /**
      * Utility methods for [Graph]s.

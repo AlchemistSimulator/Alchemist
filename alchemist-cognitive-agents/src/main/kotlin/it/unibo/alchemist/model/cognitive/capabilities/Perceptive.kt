@@ -20,4 +20,6 @@ data class Perceptive<T>(override val node: Node<T>, override val fieldOfView: I
     AbstractCapability<T>(node),
     PerceptiveCapability<T> {
     override fun cloneOnNewNode(node: Node<T>) = Perceptive(node, fieldOfView)
+
+    override fun toString(): String = "${super.toString()}[fieldOfView=$fieldOfView]"
 }

@@ -171,6 +171,9 @@ class AISVessel<T>(
         *normalizerArgs,
     )
 
+    override fun toString(): String =
+        "${super.toString()}[path=$path, normalizer=$normalizer(${normalizerArgs.contentToString()})]"
+
     private class TraceRef(val path: String, val normalizer: String, vararg val args: Any?) {
         private val hash by lazy { Objects.hash(path, normalizer, args.contentDeepHashCode()) }
 

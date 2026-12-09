@@ -24,4 +24,6 @@ constructor(
 ) : AbstractCapability<T>(node),
     WalkingPedestrianCapability<T> {
     override fun cloneOnNewNode(node: Node<T>) = WalkingPedestrian(node, walkingSpeed)
+
+    override fun toString(): String = "${super.toString()}[walkingSpeed=$walkingSpeed]"
 }

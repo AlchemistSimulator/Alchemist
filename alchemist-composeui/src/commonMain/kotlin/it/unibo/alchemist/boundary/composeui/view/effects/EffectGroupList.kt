@@ -26,7 +26,8 @@ import it.unibo.alchemist.boundary.composeui.view.inspector.GlyphButton
 import it.unibo.alchemist.boundary.composeui.view.theme.Hud
 import it.unibo.alchemist.boundary.composeui.view.viewport.clickableKeepingShortcuts
 
-private val listWidth = 280.dp
+/** The width of the list of the groups. */
+internal val EffectListWidth = 280.dp
 
 /**
  * The groups of [effects], the one drawn last on top, each [chosen] with a click to show its effects,
@@ -43,7 +44,7 @@ internal fun EffectGroupList(
     effectDrag: DragState<EffectPlace>,
     actions: EffectEditorActions,
 ) {
-    Row(modifier = Modifier.width(listWidth), verticalAlignment = Alignment.CenterVertically) {
+    Row(modifier = Modifier.width(EffectListWidth), verticalAlignment = Alignment.CenterVertically) {
         Text(
             text = "Effect groups",
             modifier = Modifier.weight(1f),
@@ -64,7 +65,7 @@ internal fun EffectGroupList(
         val open = index == chosen
         DropTarget(place = index + 1, drag = groupDrag) {
             DropTarget(place = EffectPlace(index, group.effects.size), drag = effectDrag) {
-                Row(modifier = Modifier.width(listWidth), verticalAlignment = Alignment.CenterVertically) {
+                Row(modifier = Modifier.width(EffectListWidth), verticalAlignment = Alignment.CenterVertically) {
                     DragHandle(name = group.name, place = index, drag = groupDrag, onDrop = actions.groups::move)
                     Text(
                         text = "${group.name} ${if (open) "‹" else "›"}",

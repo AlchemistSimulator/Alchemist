@@ -34,6 +34,7 @@ import it.unibo.alchemist.boundary.composeui.model.SimulationControlsState
 import it.unibo.alchemist.boundary.composeui.resources.Res
 import it.unibo.alchemist.boundary.composeui.resources.alchemist_logo
 import it.unibo.alchemist.boundary.composeui.view.app
+import it.unibo.alchemist.boundary.composeui.view.effects.DialogEffectFiles
 import it.unibo.alchemist.boundary.composeui.view.state.ComposeUiController
 import it.unibo.alchemist.boundary.composeui.view.state.ComposeUiStateStore
 import it.unibo.alchemist.boundary.modelview.SnapshotMonitor
@@ -86,6 +87,9 @@ class ComposeMonitor<T, P : Position<P>> @JvmOverloads constructor(
     // Scanned on first use: when effects are given, while loading, so a broken file stops the simulation at once.
     private val catalog by lazy { EffectCatalog.BUILT_IN + ClassPathEffects.types() }
     private val initialEffects = effects?.takeIf { headAttached }?.let { SavedEffects.read(it, catalog) }
+
+    // Saving and loading start from the file of the effects, if they come from one.
+    private val effectFiles = DialogEffectFiles(scenario, effects?.let(SavedEffects::fileAt))
     private val currentUiState by lazy {
         ComposeUiStateStore(
             AlchemistUiState(
@@ -180,6 +184,7 @@ class ComposeMonitor<T, P : Position<P>> @JvmOverloads constructor(
                         app(
                             controller = remember { engineController(environment) },
                             catalog = effectCatalog,
+                            files = effectFiles,
                         )
                     }
                 }

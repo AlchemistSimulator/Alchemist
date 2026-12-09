@@ -34,6 +34,7 @@ kotlin {
                 api(libs.bundles.compose)
                 api(libs.kotlinx.serialization.json)
                 implementation(libs.kotlinx.collections.immutable)
+                implementation(libs.kotlinx.io.core)
             }
         }
         commonTest {

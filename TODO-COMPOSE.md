@@ -231,9 +231,9 @@ Five layers, each depending only on those above it:
 - [x] Effect editor generated from the parameter descriptors. Edits apply live. Numbers have a slider and a box to type them: a number typed beyond the slider widens it, within the hard limits of the parameter. Colors are chosen in a chooser like KColorChooser: hue and saturation in a field, value and alpha in strips, basic colors, and the code typed.
 - [x] Effects of the users offered too (see Extensibility).
 - [ ] Molecule pickers populated from molecules observed in the simulation.
-- [ ] Save/load the configuration:
-  - desktop: file dialog;
-  - browser: download/upload.
+- [ ] Save/load the configuration, at the bottom of the list of the groups: the path of the file, typed or chosen in a dialog, and **Load** and **Save**; errors in a dialog. `EffectFiles` names files by path:
+  - [x] desktop: the file dialog of the system (`DialogEffectFiles`), shown off the UI thread, from anywhere to anywhere. The path starts as the file given to `ComposeMonitor`, if any; otherwise as a new file in `~/.alchemist`, named after the scenario, or `alchemist-effects-<date>` without one, with `-1`, `-2`, … if the name is taken. Saving makes the folders missing;
+  - [ ] browser: download/upload, once the browser UI shows real simulations.
 - [ ] Keyboard toggles for the first 9 groups (`1`–`9`).
 - [ ] Legend: per group, a colour summary of each effect (Swing's colour chips, but readable).
 

@@ -9,6 +9,7 @@
 package it.unibo.alchemist.boundary.composeui.view.state.edits
 
 import it.unibo.alchemist.boundary.composeui.effect.Effect
+import it.unibo.alchemist.boundary.composeui.effect.EffectConfiguration
 import it.unibo.alchemist.boundary.composeui.effect.EffectGroup
 import it.unibo.alchemist.boundary.composeui.effect.EffectPlace
 import it.unibo.alchemist.boundary.composeui.effect.EffectStacking
@@ -25,6 +26,12 @@ internal class EffectEdits(private val store: ComposeUiStateStore) {
 
     /** The effects, by group and index. */
     val effects: StackEdits<EffectPlace, Effect> = StoreStackEdits(store, EffectStacking)
+
+    /** The effects drawn now. */
+    val configuration: EffectConfiguration get() = store.state.effects
+
+    /** Draws [configuration] in place of the effects drawn. */
+    fun replaceAll(configuration: EffectConfiguration) = store.update { it.copy(effects = configuration) }
 
     /** Replaces the effect at [place] with [effect], as tuned through its parameters. */
     fun replaceEffect(place: EffectPlace, effect: Effect) = store.update {

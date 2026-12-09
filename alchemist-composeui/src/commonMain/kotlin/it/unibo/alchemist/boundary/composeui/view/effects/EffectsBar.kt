@@ -21,7 +21,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -49,6 +51,7 @@ import it.unibo.alchemist.boundary.composeui.effect.EffectCatalog
 import it.unibo.alchemist.boundary.composeui.effect.EffectConfiguration
 import it.unibo.alchemist.boundary.composeui.effect.EffectPlace
 import it.unibo.alchemist.boundary.composeui.view.inspector.INSPECTOR_SLIDE_MILLIS
+import it.unibo.alchemist.boundary.composeui.view.state.edits.EffectFileEdits
 import it.unibo.alchemist.boundary.composeui.view.theme.Hud
 import it.unibo.alchemist.boundary.composeui.view.theme.OverlayMargin
 
@@ -64,6 +67,7 @@ private val panelSpacing = 8.dp
  * Whether it is [open] is up to the caller, told by [onOpenChange].
  * Choosing a group shows its effects beside them, to tune, and to drag onto a group or before an effect,
  * moving them there, or copying them with Ctrl or Alt. New effects come from [catalog].
+ * The effects are saved and loaded through [files], if given.
  * [onWidthChanged] gets the width taken, so the effects fixed on screen keep clear of it.
  */
 @Composable
@@ -73,6 +77,7 @@ internal fun EffectsBar(
     catalog: EffectCatalog,
     open: Boolean,
     onOpenChange: (Boolean) -> Unit,
+    files: EffectFileEdits? = null,
     modifier: Modifier = Modifier,
     onWidthChanged: (Dp) -> Unit = {},
 ) {
@@ -114,7 +119,10 @@ internal fun EffectsBar(
                 modifier = Modifier.fillMaxHeight().padding(OverlayMargin),
                 horizontalArrangement = Arrangement.spacedBy(panelSpacing),
             ) {
-                DrawerPanel(onClose = { onOpenChange(false) }) {
+                DrawerPanel(
+                    onClose = { onOpenChange(false) },
+                    footer = files?.let { { EffectFileSection(it) } },
+                ) {
                     EffectGroupList(
                         effects = effects,
                         chosen = chosen,
@@ -159,9 +167,13 @@ private fun DraggedName(name: String?, drag: DragState<*>, origin: Offset) {
     }
 }
 
-/** A panel of the drawer, as tall as it, scrolling once taller; [onClose], if any, closes it from its left edge. */
+/** A panel of the drawer, showing [content] and the [footer], if any; [onClose], if any, closes the drawer. */
 @Composable
-private fun DrawerPanel(onClose: (() -> Unit)?, content: @Composable ColumnScope.() -> Unit) {
+private fun DrawerPanel(
+    onClose: (() -> Unit)?,
+    footer: (@Composable () -> Unit)? = null,
+    content: @Composable ColumnScope.() -> Unit,
+) {
     Surface(
         modifier = Modifier.fillMaxHeight(),
         color = Hud.colors.panel,
@@ -178,13 +190,21 @@ private fun DrawerPanel(onClose: (() -> Unit)?, content: @Composable ColumnScope
                 )
             }
             Column(
-                modifier = Modifier
-                    .fillMaxHeight()
-                    .verticalScroll(rememberScrollState())
-                    .padding(panelPadding),
-                verticalArrangement = Arrangement.spacedBy(panelSpacing),
-                content = content,
-            )
+                modifier = Modifier.fillMaxHeight().padding(panelPadding),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Column(
+                    modifier = Modifier
+                        .weight(1f)
+                        .verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(panelSpacing),
+                    content = content,
+                )
+                footer?.let {
+                    Spacer(Modifier.height(panelSpacing))
+                    it()
+                }
+            }
         }
     }
 }

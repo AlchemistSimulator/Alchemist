@@ -32,12 +32,14 @@ import androidx.compose.ui.unit.dp
 import it.unibo.alchemist.boundary.composeui.effect.EffectCatalog
 import it.unibo.alchemist.boundary.composeui.model.AlchemistUiState
 import it.unibo.alchemist.boundary.composeui.view.effects.EffectEditorActions
+import it.unibo.alchemist.boundary.composeui.view.effects.EffectFiles
 import it.unibo.alchemist.boundary.composeui.view.effects.EffectsBar
 import it.unibo.alchemist.boundary.composeui.view.inspector.INSPECTOR_SLIDE_MILLIS
 import it.unibo.alchemist.boundary.composeui.view.inspector.InspectorPanel
 import it.unibo.alchemist.boundary.composeui.view.inspector.ValueEditorOverlay
 import it.unibo.alchemist.boundary.composeui.view.inspector.shownInspectorWidth
 import it.unibo.alchemist.boundary.composeui.view.state.ComposeUiController
+import it.unibo.alchemist.boundary.composeui.view.state.edits.EffectFileEdits
 import it.unibo.alchemist.boundary.composeui.view.theme.AlchemistTheme
 import it.unibo.alchemist.boundary.composeui.view.theme.Background
 import it.unibo.alchemist.boundary.composeui.view.theme.HudColors
@@ -55,8 +57,18 @@ private val helpMargin = 8.dp
  * Main shared screen for the simulator UI: the viewport fills the window, and the other controls float over it.
  */
 @Composable
-internal fun AlchemistUiRoot(state: AlchemistUiState, controller: ComposeUiController, catalog: EffectCatalog) {
+internal fun AlchemistUiRoot(
+    state: AlchemistUiState,
+    controller: ComposeUiController,
+    catalog: EffectCatalog,
+    files: EffectFiles? = null,
+) {
     val coroutineScope = rememberCoroutineScope()
+    val fileEdits = files?.let {
+        remember(it, catalog, controller) {
+            EffectFileEdits(it, catalog, controller.edits.effects, controller.edits.dialogs)
+        }
+    }
     val transport = controller.session.transport
     LaunchedEffect(controller) { controller.sync() }
     // The panels follow the canvas, under the effects.
@@ -109,6 +121,7 @@ internal fun AlchemistUiRoot(state: AlchemistUiState, controller: ComposeUiContr
                             EffectsBar(
                                 effects = state.effects,
                                 actions = EffectEditorActions.of(controller.edits.effects),
+                                files = fileEdits,
                                 catalog = catalog,
                                 open = effectsOpen,
                                 onOpenChange = { open -> effectsOpen = open },

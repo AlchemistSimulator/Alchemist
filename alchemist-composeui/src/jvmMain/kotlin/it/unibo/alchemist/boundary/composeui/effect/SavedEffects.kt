@@ -19,8 +19,11 @@ internal object SavedEffects {
      * It fails if there is no such file or resource, or if it does not hold effects of [catalog].
      */
     fun read(source: String, catalog: EffectCatalog): EffectConfiguration {
-        val url = File(source).takeIf(File::isFile)?.toURI()?.toURL() ?: ResourceLoader.getResource(source)
+        val url = fileAt(source)?.toURI()?.toURL() ?: ResourceLoader.getResource(source)
         requireNotNull(url) { "No file ${File(source).absolutePath} or classpath resource $source holds the effects" }
         return catalog.read(url.readText())
     }
+
+    /** The file at [source], if it is a file rather than a classpath resource. */
+    fun fileAt(source: String): File? = File(source).takeIf(File::isFile)
 }

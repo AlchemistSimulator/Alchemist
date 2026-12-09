@@ -25,12 +25,13 @@ import kotlinx.serialization.Serializable
 /**
  * Each node as a dot of one [color], fading from its center.
  *
+ * @property color the color of the dots.
  * @property radius the radius of the dot, in dp, with no zoom.
  */
 @Immutable
 @Serializable
 @SerialName("PlainNodes")
-internal data class PlainNodes(
+data class PlainNodes(
     override val name: String = "Plain nodes",
     override val enabled: Boolean = true,
     @Serializable(with = ColorSerializer::class)
@@ -65,6 +66,7 @@ internal data class PlainNodes(
 
     override fun withName(name: String): Effect = copy(name = name)
 
+    /** The defaults. */
     companion object {
         /** The opacity of the rim of the gradient, relative to its center. */
         private const val FADED_ALPHA = 0.45f

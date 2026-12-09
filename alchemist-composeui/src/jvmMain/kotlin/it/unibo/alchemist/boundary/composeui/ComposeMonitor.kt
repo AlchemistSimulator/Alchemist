@@ -28,6 +28,7 @@ import it.unibo.alchemist.boundary.composeui.effect.ClassPathEffects
 import it.unibo.alchemist.boundary.composeui.effect.EffectCatalog
 import it.unibo.alchemist.boundary.composeui.effect.EffectConfiguration
 import it.unibo.alchemist.boundary.composeui.effect.SavedEffects
+import it.unibo.alchemist.boundary.composeui.effect.effectGroups
 import it.unibo.alchemist.boundary.composeui.model.AlchemistUiState
 import it.unibo.alchemist.boundary.composeui.model.QuickJumps
 import it.unibo.alchemist.boundary.composeui.model.SimulationControlsState
@@ -59,7 +60,8 @@ import org.slf4j.LoggerFactory
  * @param timeJumps the time quick jumps, by default 10, 100 and 1000 time units.
  * @param stepJumps the step quick jumps, by default one, two and ten steps per node.
  * @param scenario the name of the scenario, shown in the window title.
- * @param effects the effects drawn at startup, as saved by the UI: a file path, or else a classpath resource.
+ * @param effects the effects drawn at startup: the path of a file, or else of a classpath resource, as saved by
+ * the UI; the same content written in the simulation file; or [effectGroups], from Kotlin.
  * By default, the default look.
  */
 class ComposeMonitor<T, P : Position<P>> @JvmOverloads constructor(
@@ -68,7 +70,7 @@ class ComposeMonitor<T, P : Position<P>> @JvmOverloads constructor(
     timeJumps: List<Number> = QuickJumps().time,
     stepJumps: List<Number>? = null,
     scenario: String? = null,
-    effects: String? = null,
+    effects: Any? = null,
 ) : OutputMonitor<T, P> {
     private val headAttached = !GraphicsEnvironment.isHeadless()
     private val maxUiFps = MAX_UI_FPS

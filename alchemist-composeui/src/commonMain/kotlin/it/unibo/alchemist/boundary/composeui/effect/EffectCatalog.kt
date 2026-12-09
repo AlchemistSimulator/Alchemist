@@ -10,9 +10,9 @@
 package it.unibo.alchemist.boundary.composeui.effect
 
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.modules.SerializersModule
 import kotlinx.serialization.modules.polymorphic
-import kotlinx.serialization.modules.subclass
 
 /**
  * The effects that can be added: those of [candidates], each once, in their order.
@@ -21,15 +21,13 @@ internal class EffectCatalog(candidates: List<EffectType<*>>) {
     /** Every effect that can be added. */
     val types: List<EffectType<*>> = candidates.distinctBy { it.type }
 
-    /** JSON for the configurations of these effects, with each effect and group tagged by its `type`. */
+    /** JSON for the configurations of these effects, with each effect tagged by its [EFFECT_TYPE]. */
     val json: Json = Json {
         prettyPrint = true
+        classDiscriminator = EFFECT_TYPE
         serializersModule = SerializersModule {
             polymorphic(Effect::class) {
                 types.forEach { it.registerIn(this) }
-            }
-            polymorphic(EffectGroup::class) {
-                subclass(SimpleEffectGroup::class)
             }
         }
     }
@@ -41,13 +39,20 @@ internal class EffectCatalog(candidates: List<EffectType<*>>) {
      * The configuration saved in [text] by [write].
      * It fails if [text] is not such a configuration, uses effects not in this catalog, or is in a newer format.
      */
-    fun read(text: String): EffectConfiguration = json.decodeFromString(EffectFile.serializer(), text).toConfiguration()
+    fun read(text: String): EffectConfiguration = read(json.parseToJsonElement(text))
+
+    /** The configuration in [element], as [read] from text. */
+    fun read(element: JsonElement): EffectConfiguration =
+        json.decodeFromJsonElement(EffectFile.serializer(), element).toConfiguration()
 
     /** [configuration] as JSON text, in the current version of the format. */
     fun write(configuration: EffectConfiguration): String =
         json.encodeToString(EffectFile.serializer(), EffectFile.of(configuration))
 
     companion object {
+        /** The key telling the type of each effect saved; not `type`, which simulation files use to build objects. */
+        const val EFFECT_TYPE = "effectType"
+
         /** The effects of this module. */
         val BUILT_IN = EffectCatalog(
             listOf(

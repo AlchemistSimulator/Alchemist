@@ -36,6 +36,41 @@ class SavedEffectsTest {
     }
 
     @Test
+    fun `the effects are read from maps and lists, as a simulation file writes them`() {
+        val written = mapOf(
+            "version" to 1,
+            "groups" to listOf(
+                mapOf(
+                    "name" to "Night",
+                    "opacity" to 0.5,
+                    "effects" to listOf(mapOf("effectType" to "PlainNodes", "color" to "#22D3EE", "radius" to 9)),
+                ),
+            ),
+        )
+        val nodes = PlainNodes(color = Color(0xFF22D3EE), radius = 9f)
+        val expected = EffectConfiguration(listOf(SimpleEffectGroup("Night", listOf(nodes), opacity = 0.5f)))
+        assertEquals(expected, SavedEffects.read(written, catalog))
+    }
+
+    @Test
+    fun `the effects are described in Kotlin, drawn in the order written`() {
+        val described = effectGroups {
+            group("Back") { +Backdrop(top = Color.Black, bottom = Color.Black) }
+            group("Front", enabled = false) {
+                +Grid()
+                +PlainNodes()
+            }
+        }
+        val expected = EffectConfiguration(
+            listOf(
+                SimpleEffectGroup("Back", listOf(Backdrop(top = Color.Black, bottom = Color.Black))),
+                SimpleEffectGroup("Front", listOf(Grid(), PlainNodes()), enabled = false),
+            ),
+        )
+        assertEquals(expected, SavedEffects.read(described, catalog))
+    }
+
+    @Test
     fun `a source that is neither a file nor a resource is refused, naming it`() {
         val error = assertFailsWith<IllegalArgumentException> { SavedEffects.read("nowhere/effects.json", catalog) }
         assertContains(error.message.orEmpty(), "nowhere/effects.json")

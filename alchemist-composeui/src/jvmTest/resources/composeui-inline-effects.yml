@@ -1,0 +1,22 @@
+incarnation: sapere
+
+monitors:
+  type: ComposeMonitor
+  parameters:
+    failOnHeadless: false
+    effects:
+      version: 1
+      groups:
+        - name: Night
+          effects:
+            # Colors are quoted: an unquoted # starts a comment.
+            - effectType: Backdrop
+              top: "#000000"
+              bottom: "#101820"
+            - effectType: PlainNodes
+              color: "#22D3EE"
+              radius: 9
+
+deployments:
+  type: Point
+  parameters: [0, 0]

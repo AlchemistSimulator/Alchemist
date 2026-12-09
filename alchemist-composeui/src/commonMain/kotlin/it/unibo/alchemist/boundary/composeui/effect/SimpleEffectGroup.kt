@@ -10,7 +10,6 @@
 package it.unibo.alchemist.boundary.composeui.effect
 
 import androidx.compose.runtime.Immutable
-import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 /**
@@ -18,7 +17,6 @@ import kotlinx.serialization.Serializable
  */
 @Immutable
 @Serializable
-@SerialName("EffectGroup")
 internal data class SimpleEffectGroup(
     override val name: String,
     override val effects: List<Effect>,

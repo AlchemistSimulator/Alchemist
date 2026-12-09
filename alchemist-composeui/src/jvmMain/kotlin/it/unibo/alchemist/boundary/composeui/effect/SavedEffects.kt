@@ -9,21 +9,27 @@
 
 package it.unibo.alchemist.boundary.composeui.effect
 
+import it.unibo.alchemist.boundary.composeui.util.JsonValues
 import java.io.File
 import org.kaikikm.threadresloader.ResourceLoader
 
-/** Reads the effects saved by the UI. */
+/** Reads effects given to the UI, with the effects of a catalog. */
 internal object SavedEffects {
     /**
-     * The effects saved at [source], a file path or else a classpath resource, with the effects of [catalog].
+     * The effects in [source]: the path of a file or else of a classpath resource, as saved by the UI;
+     * the same content as maps and lists, as written in a simulation file; or [EffectGroups], from Kotlin.
      * It fails if there is no such file or resource, or if it does not hold effects of [catalog].
      */
-    fun read(source: String, catalog: EffectCatalog): EffectConfiguration {
-        val url = fileAt(source)?.toURI()?.toURL() ?: ResourceLoader.getResource(source)
-        requireNotNull(url) { "No file ${File(source).absolutePath} or classpath resource $source holds the effects" }
-        return catalog.read(url.readText())
+    fun read(source: Any, catalog: EffectCatalog): EffectConfiguration = when (source) {
+        is EffectGroups -> source.configuration
+        is String -> {
+            val url = fileAt(source)?.toURI()?.toURL() ?: ResourceLoader.getResource(source)
+            requireNotNull(url) { "No file ${File(source).absolutePath} or classpath resource $source holds effects" }
+            catalog.read(url.readText())
+        }
+        else -> catalog.read(JsonValues.of(source))
     }
 
-    /** The file at [source], if it is a file rather than a classpath resource. */
-    fun fileAt(source: String): File? = File(source).takeIf(File::isFile)
+    /** The file at [source], if it is the path of a file. */
+    fun fileAt(source: Any): File? = (source as? String)?.let(::File)?.takeIf(File::isFile)
 }

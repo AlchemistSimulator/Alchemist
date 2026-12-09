@@ -22,6 +22,7 @@ import kotlin.test.assertIs
 import kotlin.test.assertTrue
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 
 class EffectConfigurationTest {
@@ -125,10 +126,15 @@ class EffectConfigurationTest {
     }
 
     @Test
-    fun `configurations are saved with the version of their format, and newer versions are refused`() {
+    fun `configurations are saved with their format version and effect types, and newer versions are refused`() {
         val catalog = EffectCatalog.BUILT_IN
         val saved = catalog.json.parseToJsonElement(catalog.write(EffectConfiguration.DEFAULT)).jsonObject
         assertEquals(JsonPrimitive(EffectFile.VERSION), saved["version"])
+        // Not "type", which simulation files take for a class to build.
+        val group = saved.getValue("groups").jsonArray.single().jsonObject
+        assertEquals(setOf("name", "effects"), group.keys)
+        val backdrop = group.getValue("effects").jsonArray.first().jsonObject
+        assertEquals(JsonPrimitive("Backdrop"), backdrop[EffectCatalog.EFFECT_TYPE])
         val newer = JsonObject(saved + ("version" to JsonPrimitive(EffectFile.VERSION + 1)))
         val error = assertFailsWith<IllegalArgumentException> { catalog.read(newer.toString()) }
         assertContains(error.message.orEmpty(), "version ${EffectFile.VERSION + 1}")

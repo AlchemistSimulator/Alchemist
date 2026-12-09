@@ -2,11 +2,10 @@
     "version": 1,
     "groups": [
         {
-            "type": "EffectGroup",
             "name": "Night",
             "effects": [
-                { "type": "Backdrop", "top": "#000000", "bottom": "#101820" },
-                { "type": "PlainNodes", "color": "#22D3EE" }
+                { "effectType": "Backdrop", "top": "#000000", "bottom": "#101820" },
+                { "effectType": "PlainNodes", "color": "#22D3EE" }
             ]
         }
     ]

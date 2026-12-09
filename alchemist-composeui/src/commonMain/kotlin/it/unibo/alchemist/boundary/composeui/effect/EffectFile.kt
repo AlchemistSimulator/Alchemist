@@ -18,7 +18,7 @@ import kotlinx.serialization.Serializable
  * @property groups the groups, in drawing order.
  */
 @Serializable
-internal data class EffectFile(val version: Int, val groups: List<EffectGroup>) {
+internal data class EffectFile(val version: Int, val groups: List<SimpleEffectGroup>) {
     /** The configuration saved, if this file is in a format that can be read. */
     fun toConfiguration(): EffectConfiguration {
         require(version in 1..VERSION) {
@@ -32,6 +32,9 @@ internal data class EffectFile(val version: Int, val groups: List<EffectGroup>) 
         const val VERSION = 1
 
         /** [configuration], to be saved in the current format. */
-        fun of(configuration: EffectConfiguration): EffectFile = EffectFile(VERSION, configuration.groups)
+        fun of(configuration: EffectConfiguration): EffectFile = EffectFile(
+            VERSION,
+            configuration.groups.map { SimpleEffectGroup(it.name, it.effects, it.enabled, it.opacity) },
+        )
     }
 }

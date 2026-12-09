@@ -32,12 +32,14 @@ import kotlinx.serialization.Serializable
  * Its length is a round number, 1, 2 or 5 times a power of ten, as long as fits in [width];
  * ticks mark its start, its half and its end, the last two numbered.
  *
+ * @property color the color of the bar and of its label.
+ * @property corner the corner the bar is in.
  * @property width the longest the bar gets, in dp, if the free part of the viewport is wide enough.
  */
 @Immutable
 @Serializable
 @SerialName("ScaleBar")
-internal data class ScaleBar(
+data class ScaleBar(
     override val name: String = "Scale bar",
     override val enabled: Boolean = true,
     @Serializable(with = ColorSerializer::class)
@@ -97,6 +99,7 @@ internal data class ScaleBar(
 
     override fun withName(name: String): Effect = copy(name = name)
 
+    /** The defaults. */
     companion object {
         /** The default longest length of the bar, in dp. */
         const val DEFAULT_WIDTH = 120f

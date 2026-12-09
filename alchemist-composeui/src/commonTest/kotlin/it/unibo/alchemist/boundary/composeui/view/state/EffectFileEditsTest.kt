@@ -41,7 +41,8 @@ class EffectFileEditsTest {
 
     @Test
     fun `effects that cannot be read are told, and those drawn stay`() = runTest {
-        files.saved["broken.json"] = """{ "version": 1, "groups": [ { "type": "Nothing like this" } ] }"""
+        files.saved["broken.json"] =
+            """{ "version": 1, "groups": [ { "name": "G", "effects": [ { "effectType": "Nothing like this" } ] } ] }"""
         edits.load("broken.json")
         assertEquals(EffectConfiguration.DEFAULT, store.state.effects)
         assertEquals("Effects not loaded", store.state.controls.dialog?.title)

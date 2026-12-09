@@ -28,6 +28,8 @@ import kotlinx.serialization.Serializable
  * otherwise, they are at round world coordinates, 1, 2 or 5 times a power of ten, at least [spacing] dp apart,
  * and [thickness] dp thick.
  *
+ * @property color the color of the lines.
+ * @property axisColor the color of the axes.
  * @property spacing how far apart the lines are, in the world, or how close they may get, in dp.
  * @property thickness how thick the lines are, in the world or in dp; the axes are thicker.
  * @property worldUnits whether [spacing] and [thickness] are in the units of the world, rather than in dp.
@@ -35,7 +37,7 @@ import kotlinx.serialization.Serializable
 @Immutable
 @Serializable
 @SerialName("Grid")
-internal data class Grid(
+data class Grid(
     override val name: String = "Grid",
     override val enabled: Boolean = true,
     @Serializable(with = ColorSerializer::class)
@@ -124,6 +126,7 @@ internal data class Grid(
 
     override fun withName(name: String): Effect = copy(name = name)
 
+    /** The defaults. */
     companion object {
         /** The default spacing of the lines, in dp. */
         const val DEFAULT_SPACING = 48f

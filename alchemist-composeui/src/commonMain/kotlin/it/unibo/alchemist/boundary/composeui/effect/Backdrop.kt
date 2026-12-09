@@ -19,11 +19,14 @@ import kotlinx.serialization.Serializable
 
 /**
  * The background of the canvas, from [top] to [bottom]: flat if they are the same color.
+ *
+ * @property top the color at the top.
+ * @property bottom the color at the bottom.
  */
 @Immutable
 @Serializable
 @SerialName("Backdrop")
-internal data class Backdrop(
+data class Backdrop(
     override val name: String = "Background",
     override val enabled: Boolean = true,
     @Serializable(with = ColorSerializer::class)
@@ -48,6 +51,7 @@ internal data class Backdrop(
 
     override fun withName(name: String): Effect = copy(name = name)
 
+    /** The defaults. */
     companion object {
         private const val HALFWAY = 0.5f
 

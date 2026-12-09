@@ -47,6 +47,9 @@ internal class EffectFileEdits(
             files.save(path, catalog.write(edits.configuration))
         } catch (failure: IOException) {
             dialogs.show("Effects not saved", failure.message.orEmpty())
+        } catch (failure: IllegalArgumentException) {
+            // What kotlinx.serialization throws for effects that cannot be saved, such as those given from Kotlin.
+            dialogs.show("Effects not saved", failure.message.orEmpty())
         }
     }
 }

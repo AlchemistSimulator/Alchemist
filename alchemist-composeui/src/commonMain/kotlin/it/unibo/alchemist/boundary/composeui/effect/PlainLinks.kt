@@ -23,12 +23,13 @@ import kotlinx.serialization.Serializable
 /**
  * Each link as a line of one [color].
  *
+ * @property color the color of the lines.
  * @property width the width of the lines, in dp, whatever the zoom.
  */
 @Immutable
 @Serializable
 @SerialName("PlainLinks")
-internal data class PlainLinks(
+data class PlainLinks(
     override val name: String = "Plain links",
     override val enabled: Boolean = true,
     @Serializable(with = ColorSerializer::class)
@@ -60,6 +61,7 @@ internal data class PlainLinks(
 
     override fun withName(name: String): Effect = copy(name = name)
 
+    /** The defaults. */
     companion object {
         /** The default color of the links. */
         val DEFAULT_LINK_COLOR = Cyan.copy(alpha = 0.4f)

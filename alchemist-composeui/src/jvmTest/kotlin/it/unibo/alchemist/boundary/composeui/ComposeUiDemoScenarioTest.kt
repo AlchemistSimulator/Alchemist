@@ -33,6 +33,13 @@ class ComposeUiDemoScenarioTest {
     }
 
     @Test
+    fun `a simulation file can write the effects in place`() {
+        val scenario = assertNotNull(javaClass.classLoader.getResource("composeui-inline-effects.yml"))
+        val simulation = LoadAlchemist.from(scenario).getDefault<Any, Euclidean2DPosition>()
+        assertTrue(simulation.outputMonitors.any { it is ComposeMonitor })
+    }
+
+    @Test
     fun `a simulation file can set the quick jumps with whole and decimal numbers`() {
         val scenario = assertNotNull(javaClass.classLoader.getResource("composeui-quick-jumps.yml"))
         val simulation = LoadAlchemist.from(scenario).getDefault<Any, Euclidean2DPosition>()

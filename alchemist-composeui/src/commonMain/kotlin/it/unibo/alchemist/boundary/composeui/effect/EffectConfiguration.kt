@@ -13,7 +13,6 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
 import it.unibo.alchemist.boundary.modelview.NodeRequest
-import kotlinx.serialization.Serializable
 
 /**
  * What the viewport draws: groups of effects, in drawing order, each over the previous ones.
@@ -22,7 +21,6 @@ import kotlinx.serialization.Serializable
  * @property groups the groups, in drawing order.
  */
 @Immutable
-@Serializable
 internal data class EffectConfiguration(val groups: List<EffectGroup>) {
     /** What each node drawn must carry for the effects shown. */
     val nodeRequest: NodeRequest

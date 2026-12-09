@@ -23,6 +23,7 @@ internal class EffectCatalog(candidates: List<EffectType<*>>) {
 
     /** JSON for the configurations of these effects, with each effect and group tagged by its `type`. */
     val json: Json = Json {
+        prettyPrint = true
         serializersModule = SerializersModule {
             polymorphic(Effect::class) {
                 types.forEach { it.registerIn(this) }
@@ -35,6 +36,16 @@ internal class EffectCatalog(candidates: List<EffectType<*>>) {
 
     /** This catalog, followed by those of [others] not in it. */
     operator fun plus(others: List<EffectType<*>>): EffectCatalog = EffectCatalog(types + others)
+
+    /**
+     * The configuration saved in [text] by [write].
+     * It fails if [text] is not such a configuration, uses effects not in this catalog, or is in a newer format.
+     */
+    fun read(text: String): EffectConfiguration = json.decodeFromString(EffectFile.serializer(), text).toConfiguration()
+
+    /** [configuration] as JSON text, in the current version of the format. */
+    fun write(configuration: EffectConfiguration): String =
+        json.encodeToString(EffectFile.serializer(), EffectFile.of(configuration))
 
     companion object {
         /** The effects of this module. */

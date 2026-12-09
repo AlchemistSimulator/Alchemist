@@ -212,7 +212,7 @@ Five layers, each depending only on those above it:
 
 ### Configuration
 
-- [ ] JSON format (kotlinx.serialization) usable on all targets. `EffectCatalog.json` reads and writes configurations, each effect and group tagged by its `type`, colors as `#RRGGBBAA`; the format still needs a version.
+- [x] JSON format (kotlinx.serialization) usable on all targets. `EffectCatalog.read` and `write` turn configurations into text and back, as an `EffectFile`: the `version` of the format and the groups, each effect and group tagged by its `type`, colors as `#RRGGBBAA`. Newer versions are refused; older ones will be migrated when there are any.
 - [ ] `ComposeMonitor` parameter `effects: <path or classpath resource>`, mirroring `SwingGUI`'s `graphics`.
 - [ ] Inline definition in the simulation YAML / Kotlin DSL under the monitor's parameters.
 - [x] Default configuration when none is given: one group, "Nodes", with a plain node effect, plus a "Links" group that is off by default, drawn under the nodes.

@@ -31,8 +31,6 @@ class ClassPathEffectsTest {
     @Test
     fun `the effects found are saved and read back with the built-in ones`() {
         val effects = EffectConfiguration(listOf(SimpleEffectGroup("Mine", listOf(Grid(), Halo(radius = 3f)))))
-        val json = catalog.json
-        val serializer = EffectConfiguration.serializer()
-        assertEquals(effects, json.decodeFromString(serializer, json.encodeToString(serializer, effects)))
+        assertEquals(effects, catalog.read(catalog.write(effects)))
     }
 }

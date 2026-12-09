@@ -15,9 +15,14 @@ import it.unibo.alchemist.boundary.modelview.MoleculeRequest
 import it.unibo.alchemist.boundary.modelview.NodeRequest
 import it.unibo.alchemist.boundary.modelview.RegionRequest
 import kotlin.test.Test
+import kotlin.test.assertContains
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertIs
 import kotlin.test.assertTrue
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.jsonObject
 
 class EffectConfigurationTest {
     @Test
@@ -115,9 +120,18 @@ class EffectConfigurationTest {
                 ),
             ),
         )
-        val json = EffectCatalog.BUILT_IN.json
-        val serializer = EffectConfiguration.serializer()
-        assertEquals(effects, json.decodeFromString(serializer, json.encodeToString(serializer, effects)))
+        val catalog = EffectCatalog.BUILT_IN
+        assertEquals(effects, catalog.read(catalog.write(effects)))
+    }
+
+    @Test
+    fun `configurations are saved with the version of their format, and newer versions are refused`() {
+        val catalog = EffectCatalog.BUILT_IN
+        val saved = catalog.json.parseToJsonElement(catalog.write(EffectConfiguration.DEFAULT)).jsonObject
+        assertEquals(JsonPrimitive(EffectFile.VERSION), saved["version"])
+        val newer = JsonObject(saved + ("version" to JsonPrimitive(EffectFile.VERSION + 1)))
+        val error = assertFailsWith<IllegalArgumentException> { catalog.read(newer.toString()) }
+        assertContains(error.message.orEmpty(), "version ${EffectFile.VERSION + 1}")
     }
 
     private data class Reading(

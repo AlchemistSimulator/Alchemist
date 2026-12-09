@@ -26,6 +26,8 @@ import it.unibo.alchemist.boundary.composeui.SimulationControlsConfig.MAX_UI_FPS
 import it.unibo.alchemist.boundary.composeui.SimulationControlsConfig.MIN_UI_FPS
 import it.unibo.alchemist.boundary.composeui.effect.ClassPathEffects
 import it.unibo.alchemist.boundary.composeui.effect.EffectCatalog
+import it.unibo.alchemist.boundary.composeui.effect.EffectConfiguration
+import it.unibo.alchemist.boundary.composeui.effect.SavedEffects
 import it.unibo.alchemist.boundary.composeui.model.AlchemistUiState
 import it.unibo.alchemist.boundary.composeui.model.QuickJumps
 import it.unibo.alchemist.boundary.composeui.model.SimulationControlsState
@@ -56,6 +58,8 @@ import org.slf4j.LoggerFactory
  * @param timeJumps the time quick jumps, by default 10, 100 and 1000 time units.
  * @param stepJumps the step quick jumps, by default one, two and ten steps per node.
  * @param scenario the name of the scenario, shown in the window title.
+ * @param effects the effects drawn at startup, as saved by the UI: a file path, or else a classpath resource.
+ * By default, the default look.
  */
 class ComposeMonitor<T, P : Position<P>> @JvmOverloads constructor(
     targetFps: Int = 30,
@@ -63,6 +67,7 @@ class ComposeMonitor<T, P : Position<P>> @JvmOverloads constructor(
     timeJumps: List<Number> = QuickJumps().time,
     stepJumps: List<Number>? = null,
     scenario: String? = null,
+    effects: String? = null,
 ) : OutputMonitor<T, P> {
     private val headAttached = !GraphicsEnvironment.isHeadless()
     private val maxUiFps = MAX_UI_FPS
@@ -77,6 +82,10 @@ class ComposeMonitor<T, P : Position<P>> @JvmOverloads constructor(
     private val snapshots = SnapshotMonitor<T, P>()
     private val throttle = SimulationThrottle()
     private val windowTitle = "Alchemist Simulator" + scenario?.let { " ($it)" }.orEmpty()
+
+    // Scanned on first use: when effects are given, while loading, so a broken file stops the simulation at once.
+    private val catalog by lazy { EffectCatalog.BUILT_IN + ClassPathEffects.types() }
+    private val initialEffects = effects?.takeIf { headAttached }?.let { SavedEffects.read(it, catalog) }
     private val currentUiState by lazy {
         ComposeUiStateStore(
             AlchemistUiState(
@@ -86,6 +95,7 @@ class ComposeMonitor<T, P : Position<P>> @JvmOverloads constructor(
                     maxUiFps = maxUiFps,
                     quickJumps = quickJumps,
                 ),
+                effects = initialEffects ?: EffectConfiguration.DEFAULT,
             ),
         )
     }
@@ -145,8 +155,8 @@ class ComposeMonitor<T, P : Position<P>> @JvmOverloads constructor(
         if (windowStarted.compareAndSet(false, true)) {
             Thread {
                 val screenSize = Toolkit.getDefaultToolkit().screenSize
-                // Scanned here, off the simulation thread, so the user's effects can be added too.
-                val catalog = EffectCatalog.BUILT_IN + ClassPathEffects.types()
+                // Scanned here, if not before, off the simulation thread and before the window shows.
+                val effectCatalog = catalog
                 application {
                     val close = {
                         throttle.wakeUp()
@@ -169,7 +179,7 @@ class ComposeMonitor<T, P : Position<P>> @JvmOverloads constructor(
                     ) {
                         app(
                             controller = remember { engineController(environment) },
-                            catalog = catalog,
+                            catalog = effectCatalog,
                         )
                     }
                 }

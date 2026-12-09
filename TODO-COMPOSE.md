@@ -213,7 +213,7 @@ Five layers, each depending only on those above it:
 ### Configuration
 
 - [x] JSON format (kotlinx.serialization) usable on all targets. `EffectCatalog.read` and `write` turn configurations into text and back, as an `EffectFile`: the `version` of the format and the groups, each effect and group tagged by its `type`, colors as `#RRGGBBAA`. Newer versions are refused; older ones will be migrated when there are any.
-- [ ] `ComposeMonitor` parameter `effects: <path or classpath resource>`, mirroring `SwingGUI`'s `graphics`.
+- [x] `ComposeMonitor` parameter `effects: <path or classpath resource>`, mirroring `SwingGUI`'s `graphics`: a file, if one has that path, or else a classpath resource, read while loading, so a missing or broken one stops the simulation at once.
 - [ ] Inline definition in the simulation YAML / Kotlin DSL under the monitor's parameters.
 - [x] Default configuration when none is given: one group, "Nodes", with a plain node effect, plus a "Links" group that is off by default, drawn under the nodes.
 - [x] Once links are an effect, remove the ad-hoc link state from the UI model. `AlchemistUiState.showLinks` is gone: the settings show a switch per group, until the effects panel. Links are no longer sampled, so the notice of sampled links is gone.

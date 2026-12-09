@@ -45,8 +45,8 @@ kotlin {
             dependencies {
                 implementation(alchemist("euclidean-geometry"))
                 implementation(alchemist("implementationbase"))
-                implementation(compose.desktop.currentOs)
                 implementation(libs.kotlin.coroutines.swing)
+                implementation(libs.resourceloader)
                 implementation(libs.slf4j)
             }
         }

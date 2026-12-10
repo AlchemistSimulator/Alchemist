@@ -115,7 +115,7 @@ Direction: a simulation-first sandbox, in the style of Universe Sandbox: a full-
 A way to look at the UI while developing, for both the developer and the agent.
 
 - [x] **Snapshot renderer (JVM, headless).** A Gradle task, e.g. `alchemist-composeui:renderSnapshots`, that:
-  - loads a set of scenario files from `src/jvmTest/resources/snapshots/*.alchemist.kts`;
+  - loads a set of scenario files from `src/jvmSnapshots/scenarios/*.alchemist.kts`, in a compilation of its own, so changing the tests does not run it again; it is not part of `check`, and renders each snapshot only until the UI stops changing;
   - runs each for a fixed number of steps with a fixed seed;
   - renders the full UI offscreen (`ImageComposeScene`) at a few sizes: wide, compact, and an inspector/effects panel open;
   - writes PNGs to `alchemist-composeui/build/ui-snapshots/<scenario>-<size>.png`.
@@ -234,7 +234,7 @@ Five layers, each depending only on those above it:
 - [ ] Save/load the configuration, at the bottom of the list of the groups: the path of the file, typed or chosen in a dialog, and **Load** and **Save**; errors in a dialog. `EffectFiles` names files by path:
   - [x] desktop: the file dialog of the system (`DialogEffectFiles`), shown off the UI thread, from anywhere to anywhere. The path starts as the file given to `ComposeMonitor`, if any; otherwise as a new file in `~/.alchemist`, named after the scenario, or `alchemist-effects-<date>` without one, with `-1`, `-2`, … if the name is taken. Saving makes the folders missing;
   - [ ] browser: download/upload, once the browser UI shows real simulations.
-- [ ] Keyboard toggles for the first 9 groups (`1`–`9`).
+- [x] Keyboard toggles for the first 9 groups (`1`–`9`, also on the keypad), listed in the shortcuts.
 - [ ] Legend: per group, a colour summary of each effect (Swing's colour chips, but readable).
 
 ### Tools
@@ -311,6 +311,7 @@ One step per effect: extractor (JVM), renderer (common), descriptor, snapshot sc
 - [ ] **Smartcam:** physical shape with heading, and camera field-of-view arc.
 - [ ] **Layers:** gradient (sampled N×N) and isolines (move the CONREC finder into a shared module or port it), with linear/log distribution and value labels. Generalise beyond `BidimensionalGaussianLayer` where layers expose sampling.
 - [ ] **Image background** for `ImageEnvironment`, if used by scenarios.
+- [ ] **Recent changes** ([#19](https://github.com/AlchemistSimulator/Alchemist/issues/19)): highlight the nodes whose value of a molecule (by default, the output of their program) changed in the last N rounds, and leave stable ones as they are. Each node needs the history of that value, kept by the UI across snapshots or sent with them. Close #19 when it ships.
 
 ---
 

@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2010-2024, Danilo Pianini and contributors
+ * Copyright (C) 2010-2026, Danilo Pianini and contributors
  * listed, for each module, in the respective subproject's build.gradle.kts file.
  *
  * This file is part of Alchemist, and is distributed under the terms of the
@@ -44,6 +44,22 @@ constructor(
     private val teardownOnSimulationTermination: Boolean = true,
     private val serverDispatcher: CoroutineDispatcher = Dispatchers.Default,
 ) : OutputMonitor<Any, Nothing> {
+
+    @JvmOverloads
+    constructor(
+        environment: Environment<T, P>,
+        host: String,
+        port: String,
+        teardownOnSimulationTermination: Boolean = true,
+        serverDispatcher: CoroutineDispatcher = Dispatchers.Default,
+    ) : this(
+        environment,
+        host,
+        requireNotNull(port.toIntOrNull()) { "Port must be an integer: $port" },
+        teardownOnSimulationTermination,
+        serverDispatcher,
+    )
+
     private val subscriptionMonitor = EnvironmentSubscriptionMonitor<Any, Nothing>()
     private lateinit var server: EmbeddedServer<NettyApplicationEngine, NettyApplicationEngine.Configuration>
 

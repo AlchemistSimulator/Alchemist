@@ -19,36 +19,28 @@ import org.danilopianini.jirf.Factory
 import org.slf4j.LoggerFactory
 
 /**
- * A [JVMConstructor] whose parameters are named
- * and hence stored in a [parametersMap]
+ * A [JVMConstructor] whose parameters are named, and hence stored in a [parametersMap]
  * (no pure Java class works with named parameters now, Kotlin-only).
+ * Each name goes to the parameter called the same, ignoring case and word separators;
+ * the parameters not named take their default value, or the object of the context of their type.
  */
-internal class NamedParametersConstructor(type: String, val parametersMap: Map<*, *> = emptyMap<Any?, Any?>()) :
-    JVMConstructor(type) {
+internal class NamedParametersConstructor(
+    type: String,
+    val parametersMap: Map<*, *> = emptyMap<Any?, Any?>(),
+) : JVMConstructor(type) {
     override val hasParameters: Boolean = parametersMap.isNotEmpty()
 
-    private fun List<OrderedParameters>.description() = joinToString(prefix = "\n- ", separator = "\n- ") {
-        it.namedParametersDescriptor()
-    }
+    private val providedNames = parametersMap.keys.map { it.toString() }
 
-    private inline infix fun Boolean.and(then: () -> Boolean): Boolean = if (this) then() else false
-
-    private fun List<String>.allLowerCase() = map { it.lowercase() }
-
-    private fun String?.couldBeInterpretedAs(name: String?): Boolean =
-        equals(name, ignoreCase = true) || this?.splitToWords()?.allLowerCase() == name?.splitToWords()?.allLowerCase()
-
-    override fun <T : Any> parametersFor(target: KClass<T>, factory: Factory): List<*> {
-        val providedNames = parametersMap.map { it.key.toString() }
-        val singletons = factory.singletonObjects.keys
-        val constructorsWithOrderedParameters =
-            target.constructors.map { constructor ->
-                constructor.valueParameters.filterNot { it.type.jvmErasure.java in singletons }.sortedBy { it.index }
-            }
+    override fun <T : Any> instantiate(target: KClass<T>, factory: Factory): T {
         // Provided names that could be interpreted as more than one parameter of the same constructor
+        // Alchemist supports also kebab-case, so my-parameter, myParameter, and MyParameter cannot be told apart
         val ambiguousNames: Map<String, Set<String?>> = providedNames.associateWith { providedName ->
-            constructorsWithOrderedParameters.flatMap { parameters ->
-                parameters.filter { it.name.couldBeInterpretedAs(providedName) }.takeIf { it.size > 1 }.orEmpty()
+            target.constructors.flatMap { constructor ->
+                constructor.valueParameters
+                    .filter { it.name.couldBeInterpretedAs(providedName) }
+                    .takeIf { it.size > 1 }
+                    .orEmpty()
             }.map { it.name }.toSet()
         }.filterValues { it.isNotEmpty() }
         require(ambiguousNames.isEmpty()) {
@@ -62,106 +54,140 @@ internal class NamedParametersConstructor(type: String, val parametersMap: Map<*
             |or build the simulation with the Kotlin DSL.
             """.trimMargin()
         }
-        val usableConstructors: Map<OrderedParameters, Map<String, String>> =
-            constructorsWithOrderedParameters
-                .mapNotNull { parameters ->
-                    if (providedNames.size <= parameters.size) {
-                        // Parameter count must be compatible (as many or less parameters provided)
-                        val (optional, mandatory) = parameters.partition { it.isOptional }
-                        val mandatoryNames = mandatory.map { it.name }
-                        val requiredOptionals by lazy {
-                            optional
-                                .take(
-                                    providedNames.size - mandatory.size,
-                                ).map { it.name }
-                        }
-
-                        fun verifyParameterMatch(matchMethod: (List<String>).(List<String?>) -> Boolean) =
-                            providedNames.matchMethod(mandatoryNames) and
-                                { providedNames.matchMethod(requiredOptionals) }
-                        // Check for exact name match
-                        val exactMatch = verifyParameterMatch(List<String>::containsAll)
-                        if (exactMatch) {
-                            parameters to emptyMap()
-                        } else {
-                            // Check for similar-enough non-ambiguous matches: kebab-case, snake_case, etc.
-                            // convertedNames is a map between the actual parameter name and the provided name
-                            val convertedNames =
-                                providedNames
-                                    .mapNotNull { providedName ->
-                                        parameters
-                                            .filter { it.name.couldBeInterpretedAs(providedName) }
-                                            .takeIf { it.size == 1 }
-                                            ?.first()
-                                            ?.name
-                                            ?.let { it to providedName }
-                                    }.toMap()
-                            val worksIfNamesAreReplaced =
-                                convertedNames.keys.containsAll(mandatoryNames) and {
-                                    convertedNames.keys.containsAll(requiredOptionals)
-                                }
-                            if (worksIfNamesAreReplaced) {
-                                parameters to convertedNames.filter { it.key != it.value }
-                            } else {
-                                null
-                            }
-                        }
-                    } else {
-                        null
-                    }
-                }.toMap()
-        // If at least one constructor is a perfect match, discard the ones requiring name replacement.
-        val preferredMatch =
-            usableConstructors
-                .filterValues { replacements -> replacements.isEmpty() }
-                .takeIf { it.isNotEmpty() }
-                ?: usableConstructors
-        require(preferredMatch.isNotEmpty()) {
-            """
-            No constructor available for ${target.simpleName} with named parameters $providedNames.
-            Note: Due to the way Kotlin's @JvmOverloads works, all the optional parameters that precede the ones
-            §of interest must be provided.
-            Available constructors have the following *named* parameters:
-            """.trimIndent().replace(Regex("\\R§"), " ") +
-                constructorsWithOrderedParameters.description()
+        val attempts = target.constructors.associateWith { bind(it, factory) }
+        val bindings = attempts.values.mapNotNull { it.getOrNull() }
+        /*
+         * As Kotlin does with overloads, prefer the constructors taking the names as they are,
+         * then those converting fewer values, then those filling in fewer default values.
+         */
+        val preferred = bindings.filter { it.exact }.ifEmpty { bindings }
+            .fewest { it.conversions }
+            .fewest { it.defaults }
+        if (preferred.isEmpty()) {
+            val reasons = attempts.mapNotNull { (constructor, binding) ->
+                binding.exceptionOrNull()?.let { constructor.valueParameters.namedParametersDescriptor() to it }
+            }
+            throw failure(target, factory, reasons.toMap())
         }
-        require(preferredMatch.size == 1) {
+        require(preferred.size == 1) {
             """
             |Ambiguous constructors resolution for ${target.simpleName} with named parameters $providedNames.
-            |${ usableConstructors.keys.joinToString("\n|") { "Match: ${it.namedParametersDescriptor()}" } }
+            |${ preferred.joinToString("\n|") {
+                "Match: ${it.constructor.valueParameters.namedParametersDescriptor()}"
+            } }
             |Available constructors have the following *named* parameters:
-            """.trimMargin() + constructorsWithOrderedParameters.description()
+            """.trimMargin() + target.constructors.description()
         }
-        val (selectedConstructor, replacements) = preferredMatch.toList().first()
-        if (replacements.isNotEmpty()) {
+        val binding = preferred.single()
+        if (!binding.exact) {
             logger.warn(
-                "Alchemist had to replace some parameter names to match the constructor signature or {}: {}",
+                "Alchemist had to replace some parameter names to match the constructor signature of {}: {}",
                 target.simpleName,
-                replacements,
+                binding.names.entries.associate { (parameter, name) -> name to parameter.name },
             )
         }
-        return selectedConstructor
-            .filter { parametersMap.containsKey(replacements.getOrDefault(it.name, it.name)) }
-            .map { parametersMap[replacements.getOrDefault(it.name, it.name)] }
+        logger.debug("Building a {} with {}", target.simpleName, parametersMap)
+        return runCatching { binding.constructor.callBy(binding.arguments) }.getOrElse { problem ->
+            val constructor = binding.constructor.valueParameters.namedParametersDescriptor()
+            throw failure(target, factory, mapOf(constructor to problem))
+        }
+    }
+
+    override fun toString(): String = "$typeName($parametersMap)"
+
+    /**
+     * How [constructor] takes the parameters provided, if it takes all of them, each as a value of the type of its
+     * parameter, and leaves out only optional parameters and the objects of the context; otherwise, why it does not.
+     */
+    private fun <T> bind(constructor: KFunction<T>, factory: Factory): Result<Binding<T>> {
+        val names: Map<KParameter, String> = buildMap {
+            for (parameter in constructor.valueParameters) {
+                providedNames.firstOrNull { parameter.name.couldBeInterpretedAs(it) }?.let { put(parameter, it) }
+            }
+        }
+        val unknown = providedNames - names.values.toSet()
+        val missing = constructor.valueParameters.filterNot { it in names || it.isOptional || it.isImplicitIn(factory) }
+        return runCatching {
+            require(unknown.isEmpty()) { "It has no parameter named like $unknown" }
+            require(missing.isEmpty()) { "It needs ${missing.map { it.name }}, which are not provided" }
+            val conversions = names.count { (parameter, name) -> parameter.needsConverting(parametersMap[name]) }
+            Binding(constructor, names, arguments(constructor, names, factory), conversions)
+        }
     }
 
     /**
-     * Named parameters are not aligned with the last ones of the constructor, as trailing optional parameters
-     * can be omitted: the [index]-th provided parameter is the [index]-th one of the constructor that was named.
-     * Constructors lacking some of the named parameters receive none of them.
+     * The arguments of [constructor]: the parameters provided, by their [names], built or converted for the type of
+     * their parameter, and the objects of the context for the parameters not provided and not optional.
      */
-    override fun KFunction<*>.parameterIndexOrNull(provided: List<*>, index: Int): Int? = valueParameters.withIndex()
-        .filter { (_, parameter) -> parametersMap.keys.any { parameter.name.couldBeInterpretedAs(it.toString()) } }
-        .takeIf { it.size == provided.size }
-        ?.getOrNull(index)
-        ?.index
+    private fun arguments(
+        constructor: KFunction<*>,
+        names: Map<KParameter, String>,
+        factory: Factory,
+    ): Map<KParameter, Any?> = constructor.valueParameters
+        .filter { it in names || !it.isOptional }
+        .associateWith { parameter ->
+            val type = parameter.type.jvmErasure
+            when (val name = names[parameter]) {
+                null -> factory.singletonObjects[type.java]
+                else -> {
+                    val value = parametersMap[name]
+                    when {
+                        value is JVMConstructor -> value.buildOrFind(type.java, factory).getOrElse { problem ->
+                            throw IllegalArgumentException("Could not build '${parameter.name}' from $value", problem)
+                        }
+                        value == null || type.isInstance(value) -> value
+                        // Conversions may be registered for primitive types, or for their wrappers
+                        else -> listOf(type.java, type.javaObjectType)
+                            .firstNotNullOfOrNull { factory.convert(it, value).orElse(null) }
+                            ?: throw IllegalArgumentException(
+                                "Could not convert $value into a ${type.simpleName} for '${parameter.name}'",
+                            )
+                    }
+                }
+            }
+        }
+
+    private fun Collection<KFunction<*>>.description() = joinToString(prefix = "\n- ", separator = "\n- ") {
+        it.valueParameters.namedParametersDescriptor()
+    }
+
+    private fun List<String>.allLowerCase() = map { it.lowercase() }
+
+    private fun String?.couldBeInterpretedAs(name: String?): Boolean =
+        equals(name, ignoreCase = true) || this?.splitToWords()?.allLowerCase() == name?.splitToWords()?.allLowerCase()
+
+    private fun KParameter.isImplicitIn(factory: Factory): Boolean = type.jvmErasure.java in factory.singletonObjects
+
+    private fun KParameter.needsConverting(value: Any?): Boolean =
+        value != null && value !is JVMConstructor && !type.jvmErasure.isInstance(value)
+
+    /** The elements with the lowest [count]: all of them, if they tie. */
+    private fun <T> List<T>.fewest(count: (T) -> Int): List<T> {
+        val lowest = minOfOrNull(count)
+        return filter { count(it) == lowest }
+    }
 
     private fun Collection<KParameter>.namedParametersDescriptor() = "$size-ary constructor: " +
         filter { it.name != null }.joinToString {
             "${it.name}:${it.type.jvmErasure.simpleName}${if (it.isOptional) "<optional>" else "" }"
         }
 
-    override fun toString(): String = "$typeName($parametersMap)"
+    /**
+     * How [constructor] takes the parameters provided: each parameter in [names] receives the one with that name,
+     * and the [arguments] are ready for the constructor, after converting [conversions] of the values provided.
+     */
+    private class Binding<T>(
+        val constructor: KFunction<T>,
+        val names: Map<KParameter, String>,
+        val arguments: Map<KParameter, Any?>,
+        val conversions: Int,
+    ) {
+        /** How many optional parameters take their default value. */
+        val defaults: Int = constructor.valueParameters.count { it.isOptional && it !in names }
+
+        /** Whether every name provided is the name of its parameter, with no replacement. */
+        val exact: Boolean = names.all { (parameter, name) -> parameter.name == name }
+    }
 
     private companion object {
         @JvmStatic

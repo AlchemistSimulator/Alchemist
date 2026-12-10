@@ -1,0 +1,7 @@
+incarnation: protelis
+
+layers:
+  - molecule: level
+    type: another.location.ParsedLevelLayer
+    parameters:
+      level: "3"

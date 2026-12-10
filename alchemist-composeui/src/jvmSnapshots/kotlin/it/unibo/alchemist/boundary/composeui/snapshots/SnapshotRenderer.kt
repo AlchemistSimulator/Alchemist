@@ -39,8 +39,12 @@ import org.jetbrains.skia.EncodedImageFormat
 /** Steps each scenario runs before its snapshots. */
 private const val STEPS = 2_000L
 
-/** Frames rendered before and after the scripted input, so that layout and animations settle. */
-private const val SETTLE_FRAMES = 60
+/**
+ * Frames rendered before and after the scripted input, so that layout and animations settle:
+ * at least the fewest, so that the state given reaches the UI, and then until nothing changes, up to the most.
+ */
+private const val FEWEST_SETTLE_FRAMES = 3
+private const val MOST_SETTLE_FRAMES = 60
 private const val FRAME_NANOS = 16_666_667L
 
 /** The extension of the scenarios, written with the Kotlin DSL. */
@@ -89,11 +93,10 @@ private fun AlchemistUiState.render(spec: SnapshotSpec): ByteArray {
     val controller = ComposeUiController(this) { NoOpSession }
     val scene = ImageComposeScene(width = spec.width, height = spec.height, density = Density(1f)) { app(controller) }
     return try {
-        repeat(SETTLE_FRAMES) { frame -> scene.render(frame * FRAME_NANOS).close() }
+        val beforeInput = scene.settle(first = 0)
         scene.play(spec)
         controller.store.update(spec::applyTo)
-        repeat(SETTLE_FRAMES) { frame -> scene.render((SETTLE_FRAMES + frame) * FRAME_NANOS).close() }
-        val image = scene.render(2L * SETTLE_FRAMES * FRAME_NANOS)
+        val image = scene.render(scene.settle(first = beforeInput) * FRAME_NANOS)
         try {
             checkNotNull(image.encodeToData(EncodedImageFormat.PNG)) { "Cannot encode the snapshot as PNG" }.bytes
         } finally {
@@ -101,6 +104,20 @@ private fun AlchemistUiState.render(spec: SnapshotSpec): ByteArray {
         }
     } finally {
         scene.close()
+    }
+}
+
+/**
+ * Renders frames from [first] until the UI settles, as [FEWEST_SETTLE_FRAMES] and [MOST_SETTLE_FRAMES] say,
+ * and returns the next frame.
+ */
+private tailrec fun ImageComposeScene.settle(first: Int, frame: Int = first): Int {
+    val rendered = frame - first
+    return if (rendered >= MOST_SETTLE_FRAMES || rendered >= FEWEST_SETTLE_FRAMES && !hasInvalidations()) {
+        frame
+    } else {
+        render(frame * FRAME_NANOS).close()
+        settle(first, frame + 1)
     }
 }
 

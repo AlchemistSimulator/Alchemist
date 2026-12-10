@@ -23,10 +23,19 @@ import kotlinx.coroutines.isActive
 
 private const val NANOS_PER_SECOND = 1e9f
 
+private val GROUP_KEYS = listOf(
+    Key.One, Key.Two, Key.Three, Key.Four, Key.Five, Key.Six, Key.Seven, Key.Eight, Key.Nine,
+)
+
+private val NUMPAD_GROUP_KEYS = listOf(
+    Key.NumPad1, Key.NumPad2, Key.NumPad3, Key.NumPad4, Key.NumPad5,
+    Key.NumPad6, Key.NumPad7, Key.NumPad8, Key.NumPad9,
+)
+
 /**
  * Keyboard controls: arrows or WASD pan while held, Enter or E select the node nearest to the pointer and open it,
  * Backspace clears the selection, Delete deletes it, Ctrl+D clones it,
- * H shows or hides the shortcuts, C the controls, G the effects.
+ * H shows or hides the shortcuts, C the controls, G the effects, 1 to 9 the first nine groups of effects.
  * [onPanKey] gets each pan direction as it is pressed or released; the other callbacks return whether they
  * handled the key.
  */
@@ -39,8 +48,10 @@ internal fun Modifier.viewportKeyboard(
     onToggleHelp: () -> Unit,
     onToggleControls: () -> Unit,
     onToggleEffects: () -> Unit,
+    onToggleGroup: (index: Int) -> Boolean,
 ): Modifier = onPreviewKeyEvent { event ->
     val panDirection = PanDirection.of(event.key)
+    val group = GROUP_KEYS.indexOf(event.key).takeIf { it >= 0 } ?: NUMPAD_GROUP_KEYS.indexOf(event.key)
     when {
         // Before the pan keys, as D also pans right.
         event.isCtrlPressed && event.key == Key.D -> event.type != KeyEventType.KeyDown || onCloneSelection()
@@ -64,6 +75,7 @@ internal fun Modifier.viewportKeyboard(
             onToggleEffects()
             true
         }
+        group >= 0 -> onToggleGroup(group)
         else -> false
     }
 }

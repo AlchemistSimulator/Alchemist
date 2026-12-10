@@ -22,6 +22,7 @@ import it.unibo.alchemist.boundary.composeui.session.NoOpSession
 import it.unibo.alchemist.boundary.composeui.view.app
 import it.unibo.alchemist.boundary.composeui.view.state.ComposeUiController
 import kotlin.test.Test
+import kotlin.test.assertEquals
 
 class EffectsButtonTest {
     @Test
@@ -42,5 +43,19 @@ class EffectsButtonTest {
         onNodeWithText("Effect groups").assertExists()
         onRoot().performKeyInput { pressKey(Key.G) }
         onNodeWithText("Effect groups").assertDoesNotExist()
+    }
+
+    @Test
+    fun `the number keys hide and show the group they count to, if there is one`() = runComposeUiTest {
+        val controller = ComposeUiController(AlchemistUiState()) { NoOpSession }
+        setContent { app(controller) }
+        fun enabled() = controller.store.state.effects.groups.map { it.enabled }
+        val before = enabled()
+        onRoot().performKeyInput { pressKey(Key.One) }
+        assertEquals(listOf(!before.first()) + before.drop(1), enabled())
+        onRoot().performKeyInput { pressKey(Key.NumPad1) }
+        assertEquals(before, enabled())
+        onRoot().performKeyInput { pressKey(Key.Nine) }
+        assertEquals(before, enabled())
     }
 }

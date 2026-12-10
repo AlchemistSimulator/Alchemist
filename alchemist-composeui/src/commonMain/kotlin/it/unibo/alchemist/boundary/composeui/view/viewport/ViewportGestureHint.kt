@@ -41,6 +41,7 @@ private val shortcuts = listOf(
     "Space" to "Play / pause",
     "C" to "Show or hide the controls",
     "G" to "Show or hide the effects",
+    "1 … 9" to "Show or hide a group of effects",
     "H" to "Show or hide this help",
     "Ctrl + Q" to "Quit",
 )

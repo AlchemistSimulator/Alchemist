@@ -141,9 +141,6 @@ delete the corresponding entry from the cache directory.
 
 ### Other parameters
 
-In YAML, named parameters must include all the optional parameters preceding the last one provided
-(hence `variable: null` in the example above); the Kotlin DSL has no such restriction.
-
 * `variable`: the variable to read in the downloaded files,
   auto-detected when they hold only one (as in `GridsFromDirectory`);
 * `providerTimeout`: how long, in ISO-8601, to wait for the data store to prepare the data

@@ -9,6 +9,7 @@
 
 package it.unibo.alchemist.test
 
+import it.unibo.alchemist.model.layers.BidimensionalGaussianLayer
 import it.unibo.alchemist.model.positions.Euclidean2DPosition
 import it.unibo.alchemist.test.AlchemistTesting.loadAlchemistFromResource
 import kotlin.test.Test
@@ -25,6 +26,54 @@ class TestNestedNamedParameters {
         val layer = environment.layers.values.single()
         // level (3) times scale (2), plus the default offset (0)
         assertEquals(6.0, layer.currentValueAt(Euclidean2DPosition(0.0, 0.0)))
+    }
+
+    @Test
+    fun `named parameters may leave out optional parameters that precede others`() {
+        val environment = loadAlchemistFromResource("regression/named-parameters-skipping-an-optional.yml")
+            .getDefault<Any, Euclidean2DPosition>()
+            .environment
+        val layer = environment.layers.values.single()
+        // level (3) times the default scale (1), plus offset (1)
+        assertEquals(4.0, layer.currentValueAt(Euclidean2DPosition(0.0, 0.0)))
+    }
+
+    @Test
+    fun `named parameters may leave out the first parameter, if optional`() {
+        val environment = loadAlchemistFromResource("regression/named-parameters-omitting-the-first-optional.yml")
+            .getDefault<Any, Euclidean2DPosition>()
+            .environment
+        val layer = environment.layers.values.single()
+        // The same layer, with the default baseline that the scenario leaves out
+        val expected = BidimensionalGaussianLayer<Euclidean2DPosition>(
+            centerX = 30.0,
+            centerY = 30.0,
+            norm = 30.0,
+            sigmaX = 15.0,
+            sigmaY = 12.0,
+        )
+        val position = Euclidean2DPosition(20.0, 25.0)
+        assertEquals(expected.currentValueAt(position), layer.currentValueAt(position))
+    }
+
+    @Test
+    fun `named parameters go to the constructor that takes their values`() {
+        val environment = loadAlchemistFromResource("regression/named-parameters-choosing-by-type.yml")
+            .getDefault<Any, Euclidean2DPosition>()
+            .environment
+        val layer = environment.layers.values.single()
+        // The text "3" goes to the constructor taking text, which doubles it, not to the one taking a number
+        assertEquals(6.0, layer.currentValueAt(Euclidean2DPosition(0.0, 0.0)))
+    }
+
+    @Test
+    fun `named parameters go to the constructor converting fewer of their values`() {
+        val environment = loadAlchemistFromResource("regression/named-parameters-choosing-the-fewest-conversions.yml")
+            .getDefault<Any, Euclidean2DPosition>()
+            .environment
+        val layer = environment.layers.values.single()
+        // The number 3.0 could also be turned into text, but it goes to the constructor taking a number as it is
+        assertEquals(3.0, layer.currentValueAt(Euclidean2DPosition(0.0, 0.0)))
     }
 
     @Test

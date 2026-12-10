@@ -197,6 +197,11 @@ internal fun ViewportSurface(
                         onToggleHelp = onToggleHelp,
                         onToggleControls = onToggleControls,
                         onToggleEffects = onToggleEffects,
+                        onToggleGroup = { index ->
+                            (index < effects.groups.size).also { exists ->
+                                if (exists) controller.edits.effects.groups.toggle(index)
+                            }
+                        },
                     )
                     .onPointerEvent(PointerEventType.Press) { event ->
                         focusRequester.requestFocus()

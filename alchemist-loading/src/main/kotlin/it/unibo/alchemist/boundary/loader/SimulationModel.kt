@@ -333,7 +333,7 @@ internal object SimulationModel {
                         )
                     }
                 }
-            }?.buildAny(context.factory)
+            }?.buildOrFind(context.factory)
 
     private fun <T> Iterable<T>.deepFlatten(): List<*> = flatMap {
         when (it) {
@@ -518,7 +518,7 @@ internal object SimulationModel {
                     context,
                     root,
                 )?.takeIf { TypeSearch.typeNamed<DependentVariable<Any>>(it.typeName).subOptimalMatches.isNotEmpty() }
-                    ?.buildAny<DependentVariable<Any>>(context.factory)
+                    ?.buildOrFind<DependentVariable<Any>>(context.factory)
                     ?.onFailure { logger.debug("Unable to build a dependent variable named {} from {}", name, root) }
         }
     }

@@ -9,7 +9,7 @@
 package it.unibo.alchemist.boundary.composeui.effect
 
 /**
- * Groups of effects described in Kotlin, such as the `effects` of a `ComposeMonitor`:
+ * Groups of effects described in Kotlin, such as the `effects` of a `ComposeMonitor`.
  *
  * ```kotlin
  * effectGroups {

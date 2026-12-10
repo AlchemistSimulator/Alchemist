@@ -105,16 +105,18 @@ Since Java 11 does not support named arguments,
 this special invocation type is built around the Kotlin reflection,
 thus, the concrete class whose constructor is being invoked **MUST** be written in Kotlin.
 
-When using named arguments,
-if at least one optional parameter is specified,
-then all the previous optional parameters **MUST** be specified as well.
-This limitation is due to the fact that Alchemist supports loading of JVM classes regardless of their origin language,
-and, thus, the simulator must leverage constructor overloading to emulate optional parameters.
-In the case of Kotlin classes, because of the way
-[`@JvmOverloads`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.jvm/-jvm-overloads/)
-works, only a (reasonable) subset of all possible overloads gets generated, and they differ by parameter count.
+When using named arguments, any optional parameter **MAY** be left out, wherever it is in the list:
+it takes its default value.
+Names are matched ignoring case and word separators, so `sigma-x`, `sigma_x`, and `sigmaX` are the same name.
+If the class has more than one constructor,
+the one used is the one taking all the parameters provided, each as a value of the type it expects.
+If more than one does, as Kotlin does with overloads, Alchemist prefers the constructors whose parameter names
+are written exactly as provided, then those converting fewer values, then those filling in fewer default values;
+if this still leaves more than one, loading fails.
 
-Instantiation is delegated to the [Java Implicit Reflective Factory](https://github.com/DanySK/jirf/).
+With a List, instantiation is delegated to the [Java Implicit Reflective Factory](https://github.com/DanySK/jirf/),
+which picks the constructor; with a Map, the constructor is picked as described above.
+Either way, values are converted as the Java Implicit Reflective Factory does, e.g., from integers to decimals.
 
 #### Examples
 
@@ -122,14 +124,9 @@ Instantiation is delegated to the [Java Implicit Reflective Factory](https://git
     {{<code path="src/test/resources/website-snippets/deployment-in-point.yml" >}}
 * Construction of variables with named parameters
     {{<code path="src/test/resources/website-snippets/named-parameters.yml" >}}
-
-#### Counter-examples
-
-* The following simulation **fails on loading**, as
-  {{% api package="model.layers" class="BidimensionalGaussianLayer" %}}
-  has the *first* and *last* parameters marked as optional:
-  in order to provide the latter, the designer must also provide the former.
-    {{< code path="alchemist-loading/src/test/resources/guidedTour/optional-named-arguments.yml" >}}
+* Construction of a {{% api package="model.layers" class="BidimensionalGaussianLayer" %}}
+  leaving out its *first* parameter, `baseline`, which is optional, while providing the *last* one, `sigmaY`
+    {{< code path="alchemist-loading/src/test/resources/regression/named-parameters-omitting-the-first-optional.yml" >}}
 
 ---
 

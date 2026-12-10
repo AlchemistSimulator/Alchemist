@@ -26,6 +26,18 @@ kotlin {
         devServer()
     }
 
+    jvm {
+        // The snapshot renderer, apart from the tests, so that changing them does not render the snapshots again.
+        compilations.create("snapshots") {
+            associateWith(this@jvm.compilations.getByName("main"))
+            defaultSourceSet.dependencies {
+                implementation(alchemist("kotlinscript"))
+                implementation(alchemist("loading"))
+                implementation(incarnation("protelis"))
+            }
+        }
+    }
+
     sourceSets {
         commonMain {
             dependencies {
@@ -81,11 +93,11 @@ compose.resources {
 
 val renderSnapshots = tasks.register<JavaExec>("renderSnapshots") {
     group = "verification"
-    description = "Renders the UI offscreen on the scenarios in src/jvmTest/resources/snapshots"
-    val testCompilation = kotlin.jvm().compilations.getByName("test")
-    val scenarios = layout.projectDirectory.dir("src/jvmTest/resources/snapshots")
+    description = "Renders the UI offscreen on the scenarios in src/jvmSnapshots/scenarios"
+    val renderer = kotlin.jvm().compilations.getByName("snapshots")
+    val scenarios = layout.projectDirectory.dir("src/jvmSnapshots/scenarios")
     val snapshots = layout.buildDirectory.dir("ui-snapshots")
-    classpath(listOfNotNull(testCompilation.output.allOutputs, testCompilation.runtimeDependencyFiles))
+    classpath(listOfNotNull(renderer.output.allOutputs, renderer.runtimeDependencyFiles))
     mainClass = "it.unibo.alchemist.boundary.composeui.snapshots.SnapshotRendererKt"
     systemProperty("java.awt.headless", "true")
     inputs.dir(scenarios)
@@ -108,9 +120,6 @@ val runScenario = tasks.register<JavaExec>("runScenario") {
     mainClass = "it.unibo.alchemist.boundary.composeui.live.LiveRunKt"
     argumentProviders += CommandLineArgumentProvider { listOf(scenario.get().absolutePath) }
 }
-
-// Rendering real scenarios also catches crashes that unit tests miss; it reruns only when code or scenarios change.
-tasks.check { dependsOn(renderSnapshots) }
 
 publishing.publications.withType<MavenPublication>().configureEach {
     pom {

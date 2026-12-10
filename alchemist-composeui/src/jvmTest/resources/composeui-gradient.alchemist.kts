@@ -13,12 +13,7 @@
  * Nodes drift slowly, so the gradient keeps adapting.
  * Try it from the inspector: set "source" to true on a far node, or to false on the current one.
  */
-import androidx.compose.ui.graphics.Color
 import it.unibo.alchemist.boundary.composeui.ComposeMonitor
-import it.unibo.alchemist.boundary.composeui.effect.Backdrop
-import it.unibo.alchemist.boundary.composeui.effect.PlainLinks
-import it.unibo.alchemist.boundary.composeui.effect.PlainNodes
-import it.unibo.alchemist.boundary.composeui.effect.effectGroups
 import it.unibo.alchemist.model.positionfilters.Rectangle
 
 val gradient = """
@@ -33,17 +28,7 @@ val gradient = """
 simulation2D(ProtelisIncarnation()) {
     scenarioSeed(0)
     simulationSeed(0)
-    monitor(
-        ComposeMonitor(
-            effects = effectGroups {
-                group("Night") {
-                    +Backdrop(top = Color.Black, bottom = Color(0xFF101820))
-                    +PlainLinks(color = Color(0x6622D3EE))
-                    +PlainNodes(color = Color(0xFF22D3EE))
-                }
-            },
-        ),
-    )
+    monitor(ComposeMonitor())
     environment {
         networkModel(connectWithinDistance(0.8))
         deployments {

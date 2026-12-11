@@ -13,9 +13,9 @@ monitors:
             - effectType: Backdrop
               top: "#000000"
               bottom: "#101820"
-            - effectType: PlainNodes
-              color: "#22D3EE"
-              radius: 9
+            - effectType: Nodes
+              color: { fixed: "#22D3EE" }
+              radius: { fixed: 9 }
 
 deployments:
   type: Point

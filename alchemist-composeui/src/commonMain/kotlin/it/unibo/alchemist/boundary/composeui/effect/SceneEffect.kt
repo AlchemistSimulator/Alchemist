@@ -22,6 +22,15 @@ interface SceneEffect : Effect {
      */
     val backdrop: Color? get() = null
 
+    /** How far back in the time of the simulation this effect looks, through [ScreenScene.trails]; 0 by default. */
+    val lookBack: Double get() = 0.0
+
+    /** How many moments of each node, at most, this effect needs over its [lookBack]; 0, the default, if no limit. */
+    val samples: Int get() = 0
+
+    /** What this effect draws in the corners of the [scene], such as keys, with [opacity]; nothing by default. */
+    fun DrawScope.cornerDrawings(scene: ScreenScene, opacity: Float): List<CornerDrawing> = emptyList()
+
     /** Draws over [scene], with [opacity] from 0 (invisible) to 1. */
     fun DrawScope.draw(scene: ScreenScene, opacity: Float)
 }

@@ -44,9 +44,9 @@ data class Grid(
     val color: Color = DEFAULT_LINE_COLOR,
     @Serializable(with = ColorSerializer::class)
     val axisColor: Color = DEFAULT_AXIS_COLOR,
-    val spacing: Float = DEFAULT_SPACING,
-    val thickness: Float = DEFAULT_THICKNESS,
-    val worldUnits: Boolean = false,
+    val spacing: Float = WORLD_SPACING,
+    val thickness: Float = WORLD_THICKNESS,
+    val worldUnits: Boolean = true,
 ) : SceneEffect {
     init {
         require(spacing > 0f) { "The spacing of the grid must be positive: $spacing" }
@@ -61,7 +61,7 @@ data class Grid(
             EffectParameter.Toggle("World units", worldUnits) { world ->
                 when {
                     world -> copy(worldUnits = true, spacing = WORLD_SPACING, thickness = WORLD_THICKNESS)
-                    else -> copy(worldUnits = false, spacing = DEFAULT_SPACING, thickness = DEFAULT_THICKNESS)
+                    else -> copy(worldUnits = false, spacing = SCREEN_SPACING, thickness = SCREEN_THICKNESS)
                 }
             },
             EffectParameter.Number(
@@ -129,15 +129,15 @@ data class Grid(
     /** The defaults. */
     companion object {
         /** The default spacing of the lines, in dp. */
-        const val DEFAULT_SPACING = 48f
+        const val SCREEN_SPACING = 48f
 
         /** The default thickness of the lines, in dp. */
-        const val DEFAULT_THICKNESS = 1f
+        const val SCREEN_THICKNESS = 1f
 
-        /** The default spacing of the lines in the units of the world. */
+        /** The default spacing of the lines in the units of the world, the units by default. */
         const val WORLD_SPACING = 1f
 
-        /** The default thickness of the lines in the units of the world. */
+        /** The default thickness of the lines in the units of the world, the units by default. */
         const val WORLD_THICKNESS = 0.02f
 
         private const val AXIS_SCALE = 1.5f

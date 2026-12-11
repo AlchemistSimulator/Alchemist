@@ -58,6 +58,16 @@ class SnapshotRequestTest {
     }
 
     @Test
+    fun `properties asked for by either are asked for`() {
+        val first = NodeRequest(properties = setOf(PropertyRequest("a", "p")))
+        val second = NodeRequest(properties = setOf(PropertyRequest("a", "q"), PropertyRequest("a", "p")))
+        assertEquals(
+            NodeRequest(properties = setOf(PropertyRequest("a", "p"), PropertyRequest("a", "q"))),
+            first + second,
+        )
+    }
+
+    @Test
     fun `the empty request adds nothing`() {
         val request = SnapshotRequest(
             region = RegionRequest(box, NodeRequest(reactions = true)),

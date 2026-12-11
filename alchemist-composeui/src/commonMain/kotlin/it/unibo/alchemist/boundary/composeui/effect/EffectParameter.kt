@@ -58,6 +58,18 @@ sealed interface EffectParameter {
     }
 
     /**
+     * The name of a molecule; [set] gives the effect with another.
+     *
+     * @property value the name of the molecule, empty if none is chosen.
+     * @property set the effect with another molecule.
+     */
+    class Molecule(
+        override val label: String,
+        val value: String,
+        val set: (String) -> Effect,
+    ) : EffectParameter
+
+    /**
      * A color; [set] gives the effect with another.
      *
      * @property value the color.
@@ -67,6 +79,18 @@ sealed interface EffectParameter {
         override val label: String,
         val value: Color,
         val set: (Color) -> Effect,
+    ) : EffectParameter
+
+    /**
+     * A text; [set] gives the effect with another.
+     *
+     * @property value the text.
+     * @property set the effect with another text.
+     */
+    class Text(
+        override val label: String,
+        val value: String,
+        val set: (String) -> Effect,
     ) : EffectParameter
 
     /**

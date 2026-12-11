@@ -11,6 +11,7 @@ package it.unibo.alchemist.boundary.composeui.effect
 
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
@@ -60,40 +61,45 @@ data class ScaleBar(
             EffectParameter.Number("Width", width, WIDTHS, EffectParameter.Number.POSITIVE) { copy(width = it) },
         )
 
-    override fun DrawScope.draw(scene: ScreenScene, opacity: Float) {
+    override fun DrawScope.cornerDrawings(scene: ScreenScene, opacity: Float): List<CornerDrawing> {
         val tint = color.copy(alpha = color.alpha * opacity)
         val free = scene.free
-        val margin = OverlayMargin.toPx()
-        val longest = min(width.dp.toPx(), free.width - 2 * margin)
+        val longest = maxOf(0f, min(width.dp.toPx(), free.width - 2 * OverlayMargin.toPx()))
         val tick = TICK_HEIGHT.dp.toPx()
         val stroke = STROKE_WIDTH.dp.toPx()
+        val gap = LABEL_GAP.dp.toPx()
         val style = TextStyle(color = tint, fontSize = LABEL_SIZE.sp)
         val labelHeight = scene.textMeasurer.measure("0", style).size.height
-        val y = when {
-            corner.top -> free.top + margin + labelHeight + LABEL_GAP.dp.toPx() + tick
-            else -> free.bottom - margin - tick
-        }
-        val left = if (corner.left) free.left + margin else free.right - margin - longest
-        val world = if (longest > 0f) scene.distance(Offset(left, y), Offset(left + longest, y)) else null
-        val length = world?.let(RoundLengths::atMost)
-        if (world != null && length != null) {
-            val pixels = (longest * length / world).toFloat()
-            val start = Offset(if (corner.left) left else left + longest - pixels, y)
-            val up = Offset(0f, tick)
-            fun line(from: Offset, to: Offset) =
-                drawLine(color = tint, start = from, end = to, strokeWidth = stroke, cap = StrokeCap.Round)
-            line(start, start + Offset(pixels, 0f))
-            line(start - up, start + up)
-            // The half and the whole length, each numbered above its tick, within the free part of the viewport.
-            listOf(1, 2).forEach { halves ->
-                val mark = start + Offset(pixels * halves / 2, 0f)
-                line(mark - up, mark + up)
-                val label = scene.textMeasurer.measure((length * halves / 2).formatSignificant(), style)
-                val labelLeft = maxOf(free.left, minOf(mark.x - label.size.width / 2f, free.right - label.size.width))
-                drawText(label, topLeft = Offset(labelLeft, y - tick - LABEL_GAP.dp.toPx() - label.size.height))
+        val drawing = CornerDrawing(corner, Size(longest, labelHeight + gap + 2 * tick)) { topLeft ->
+            val y = topLeft.y + labelHeight + gap + tick
+            val left = topLeft.x
+            val world = if (longest > 0f) scene.distance(Offset(left, y), Offset(left + longest, y)) else null
+            val length = world?.let(RoundLengths::atMost)
+            if (world != null && length != null) {
+                val pixels = (longest * length / world).toFloat()
+                val start = Offset(if (corner.left) left else left + longest - pixels, y)
+                val up = Offset(0f, tick)
+                fun line(from: Offset, to: Offset) =
+                    drawLine(color = tint, start = from, end = to, strokeWidth = stroke, cap = StrokeCap.Round)
+                line(start, start + Offset(pixels, 0f))
+                line(start - up, start + up)
+                // The half and the whole length, each numbered above its tick, within the free part of the viewport.
+                listOf(1, 2).forEach { halves ->
+                    val mark = start + Offset(pixels * halves / 2, 0f)
+                    line(mark - up, mark + up)
+                    val label = scene.textMeasurer.measure((length * halves / 2).formatSignificant(), style)
+                    val labelLeft = (mark.x - label.size.width / 2f)
+                        .coerceAtMost(free.right - label.size.width)
+                        .coerceAtLeast(free.left)
+                    drawText(label, topLeft = Offset(labelLeft, y - tick - gap - label.size.height))
+                }
             }
         }
+        return listOf(drawing)
     }
+
+    // Everything is drawn in its corner.
+    override fun DrawScope.draw(scene: ScreenScene, opacity: Float) = Unit
 
     override fun withEnabled(enabled: Boolean): Effect = copy(enabled = enabled)
 

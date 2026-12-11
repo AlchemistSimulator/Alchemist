@@ -15,6 +15,7 @@ import kotlinx.serialization.Serializable
  * What a [NodeSnapshot] holds, besides the id and position of the node.
  *
  * @property molecules the molecules sent, with their concentrations.
+ * @property properties the numbers the incarnation reads from the node.
  * @property reactions whether its reactions are sent.
  * @property capabilities whether its capabilities are sent.
  * @property links whether its links are sent.
@@ -22,6 +23,7 @@ import kotlinx.serialization.Serializable
 @Serializable
 data class NodeRequest(
     val molecules: MoleculeRequest = MoleculeRequest.NONE,
+    val properties: Set<PropertyRequest> = emptySet(),
     val reactions: Boolean = false,
     val capabilities: Boolean = false,
     val links: Boolean = false,
@@ -29,6 +31,7 @@ data class NodeRequest(
     /** What either this or [other] asks a node to carry. */
     operator fun plus(other: NodeRequest): NodeRequest = NodeRequest(
         molecules = molecules + other.molecules,
+        properties = properties + other.properties,
         reactions = reactions || other.reactions,
         capabilities = capabilities || other.capabilities,
         links = links || other.links,

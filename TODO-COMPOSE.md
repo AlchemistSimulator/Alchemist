@@ -158,7 +158,7 @@ Five layers, each depending only on those above it:
 - [x] **Module.** Kotlin Multiplatform (JVM, JS, wasm), `@Serializable` types in `commonMain`, depending on nothing of Alchemist there; the snapshot builder in `jvmMain`, depending on `alchemist-api`.
 - [ ] **Types**: a snapshot holding
   - [x] time, step, status (mirrored until Phase 8);
-  - [x] nodes: id and position, plus what was asked for them (`NodeRequest`): some or all of their molecules with their concentrations, the properties as text, and the reactions with their type, next occurrence, whether they can run, mean delay, time distribution, and their conditions and actions as text;
+  - [x] nodes: id and position, plus what was asked for them (`NodeRequest`): some or all of their molecules with their concentrations, the numbers the incarnation reads from a molecule given a property (`PropertyRequest`, through `Incarnation.readConcentration`), the properties as text, and the reactions with their type, next occurrence, whether they can run, mean delay, time distribution, and their conditions and actions as text;
   - [x] the links of the nodes asking for them;
   - [x] the environment's own reactions (`Environment` is a `ReactionHost`), as `ReactionSnapshot`s, `null` unless asked for;
   - [ ] environment-level primitives: layers, obstacles, polygons, polylines, raster grids, markers, with the effects that draw them (Phase 3 and 6);
@@ -182,7 +182,7 @@ Five layers, each depending only on those above it:
 - [x] **Session abstraction** in `commonMain`: a `SimulationSession` with `snapshots: StateFlow<…>`, what to include (selection, effect requirements), commands (play, pause, step, go to time/step, move/clone/delete nodes, set concentrations, set pacing), and the active effect configuration (Phase 3). The UI derives its `SnapshotRequest` from the selection, the effects shown, and the inspector, and folds each snapshot into its state (`ComposeUiController.sync`). Dialogs and the pace still go to the UI store: `RemoteSession` will need them as results or state of their own.
   - [x] `LocalSession` (JVM): in memory, on the engine commands and a `SnapshotMonitor`, fed by `ComposeMonitor` at the steps its frame schedule picks.
   - `RemoteSession` (common): through a service, in Phase 4.
-- [x] **Environment inspector.** Show the environment's reactions, read-only, like those of a node: in an inspector panel opened when no node is selected, or from a control in the bottom bar. The snapshot carries them only while the panel is open. A small see-through "Inspect Environment" button, right of the scale legend, opens it in place of any selected nodes, or closes it if shown. While the inspector is open, the legend and the button move left of it and above the dock, so neither covers them.
+- [x] **Environment inspector.** Show the environment's reactions, read-only, like those of a node: in an inspector panel opened when no node is selected, or from a control in the bottom bar. The snapshot carries them only while the panel is open. A small see-through "Inspect Environment" button, right of the scale legend, opens it in place of any selected nodes, or closes it if shown; so does Z. The environment inspector has no subtitle. While the inspector is open, the legend and the button move left of it and above the dock, so neither covers them.
 - [x] The engine monitor and the demo produce snapshots; the view reads them. Commands wait for a fresh snapshot, so a jump or Step shows the nodes where it paused. composeui's own link sampling (`EdgeSnapshot`, `EdgeKey`) and adapters are gone; the inspector shows the node properties.
 - [x] The UI state keeps the last snapshot as it came, beside its own state (selection, links shown, summary): `ViewportScene` and `ViewportNode` are gone, and the viewport, the inspector and the value editor read the nodes of the snapshot. `compose-stability.conf` tells Compose that snapshots never change.
 - [x] **Projection abstraction**: `WorldProjection` maps world positions to the screen, with no pan and no zoom; `EuclideanProjection` now, Web Mercator in Phase 5. Drawing, hit-testing and selection work on the positions it gives; drags move nodes through it, and the scale legend measures a grid step at the viewport center through it, since on maps the scale changes from place to place.
@@ -195,18 +195,18 @@ Five layers, each depending only on those above it:
 ### Model (`commonMain`, `@Serializable`)
 
 - [x] `Effect`: `name`, `enabled`, plus the parameters of its type, as properties. Ids come with the effects panel, if editing needs them.
-  - [x] **Node effects** are applied to each visible node. `PlainNodes` draws each node as a dot, as the viewport did before effects.
+  - [x] **Node effects** are applied to each visible node. `Nodes` draws each node as a disc, a ring, a square, a diamond, a triangle or a cross, of one color or colored by a molecule.
   - [ ] **Scene effects** are drawn once per frame: obstacles, layers, graphs. `PlainLinks` is the first: links are a scene effect, and `ScreenScene` gives scene effects the links on screen, worked out only if one draws them.
   - [x] **Effects fixed on screen.** Scene effects already draw over the whole viewport in screen pixels, but `ScreenScene` gives them only the links and the zoom. Give it the distance in the world between two points on screen (through the projection, so it holds on maps too), and a `TextMeasurer` created once by the viewport, since `draw` is not composable.
   - [x] **Scale bar as an effect.** `ScaleBar` replaces the `ViewportGridLegend` panel: a bar with its world length, in a corner of the canvas, with configurable color, corner and size. Drawn on the canvas, it follows its colors and shows in screenshots and image sequences.
-  - [x] **Grid as an effect.** The background grid (`drawGrid`) becomes a `Grid` effect, with lines at round world coordinates and the axes through the world origin. It has a group of its own, drawn first, under the nodes, while the scale bar has its own group, drawn last, over them.
+  - [x] **Grid as an effect.** The background grid (`drawGrid`) becomes a `Grid` effect, with lines one world unit apart by default, or at round world coordinates at least some dp apart, and the axes through the world origin. It has a group of its own, drawn first, under the nodes, while the scale bar has its own group, drawn last, over them.
 - [x] `EffectGroup`: `name`, `enabled`, `opacity`, and an ordered list of effects. The UI shows an ordered list of groups. Toggling a group shows or hides a whole visualisation in one click; toggling an effect within a group fine-tunes it.
 - [ ] **Data requirements.** So far, each effect declares what each node drawn carries (`Effect.nodeRequest`), and the UI asks the region drawn for the sum of those of the effects shown. Each effect declares what it needs, for example "concentration of molecule `x`", "property `p` of molecule `x`" (DrawShape semantics through `Incarnation.getProperty`), "obstacles", "layer `L` sampled at N×N", "navigation graph". The requirements are part of the snapshot request (layer 2): the builder collects only the union of those of enabled effects. Disabled groups cost nothing.
 - [x] **Rendering.** A common renderer draws effects through `DrawScope`, in group order and effect order within a group, applying group opacity. The UI state holds the configuration, `EffectConfiguration.DEFAULT` until one can be given; the selection halo stays with the viewport, under the effects.
 - [ ] **Parameter descriptors.** Each effect type exposes typed parameter descriptors: number with range, colour, enum, molecule name, boolean. The editor UI is generated from these, with no reflection.
   - [x] `EffectParameter`: numbers with a range, colors and choices, each with the effect changed; the effects bar tunes every group (shown, opacity) and effect (shown, parameters), applied as they change.
   - [x] Booleans: `Toggle`, first used by the grid, whose spacing and thickness are in world units or in dp.
-  - [ ] Molecule names, once effects need them.
+  - [x] Molecule names and text: `EffectParameter.Molecule`, typed for now, and `EffectParameter.Text`, first used by `Nodes` for the molecule and the property coloring the nodes.
 - [x] **Extensibility.** `EffectCatalog` holds the effects that can be added and their polymorphic serializers. On the JVM, `ComposeMonitor` adds to the built-in effects every public, `@Serializable` effect on the classpath that can be made without arguments, so the users of the simulator write effects in their own code, with the public effect API.
 - [ ] Browser: a public entry point taking the effects of the user, once the browser UI shows real simulations.
 
@@ -235,7 +235,7 @@ Five layers, each depending only on those above it:
   - [x] desktop: the file dialog of the system (`DialogEffectFiles`), shown off the UI thread, from anywhere to anywhere. The path starts as the file given to `ComposeMonitor`, if any; otherwise as a new file in `~/.alchemist`, named after the scenario, or `alchemist-effects-<date>` without one, with `-1`, `-2`, … if the name is taken. Saving makes the folders missing;
   - [ ] browser: download/upload, once the browser UI shows real simulations.
 - [x] Keyboard toggles for the first 9 groups (`1`–`9`, also on the keypad), listed in the shortcuts.
-- [ ] Legend: per group, a colour summary of each effect (Swing's colour chips, but readable).
+- [ ] Legend: per group, a colour summary of each effect (Swing's colour chips, but readable). `Nodes` and `Trajectories` already draw their own keys on the canvas.
 
 ### Tools
 
@@ -295,18 +295,20 @@ Five layers, each depending only on those above it:
 
 One step per effect: extractor (JVM), renderer (common), descriptor, snapshot scenario.
 
-- [ ] **Node shape** (`DrawShape` parity):
-  - ellipse/rectangle, filled or outlined;
-  - RGBA, size, aspect ratio;
-  - "only nodes containing molecule";
-  - colour from a molecule property on a chosen channel (A/R/G/B/H/S/B), with min/max/order of magnitude and reverse;
-  - "write the value".
+- [ ] **Node shape** (`DrawShape` parity), in `Nodes`:
+  - [x] filled or outlined shapes: disc, ring, square, diamond, triangle, cross; RGBA and size;
+  - [ ] aspect ratio, for ellipses and rectangles;
+  - [x] "only nodes containing molecule": once anything follows the value, the nodes without one are not drawn;
+  - [x] colour, size and rotation, each fixed or following a value of its own read from the nodes, with a key of its own (`NodeValue` inside `ColorByValue` and `NumberByValue`, through `FollowsValue`, shared with `Trajectories`), each reversible; the nodes without a value are not drawn;
+  - [x] the value: a molecule, or a property the incarnation reads from it; linear, logarithmic, square-root or square scale; range set by hand or following the finite values shown; colours from a start to an end colour (blended, around the hue wheel, or by brightness) or along the matplotlib maps viridis, plasma, inferno, magma, cividis, turbo, rainbow and coolwarm, listed in `composeResources/files/color-maps.json` (`ColorMaps`, loaded at startup), where a new map needs no code;
+  - [x] key (`ValueKey`): the colours, sizes and values, in a corner of the canvas (bottom right by default), with a shift; what effects draw in a corner (`CornerDrawing`) is stacked there, below the controls in the top corners;
+  - [ ] "write the value".
 - [x] **Links:** colour and width (`PlainLinks`); drawn whole, the region bounding their number.
 - [ ] **Animated links:** bidirectional arrows moving along each link. `ScreenScene` needs the frame time, and the viewport must keep redrawing while an animated effect is shown, even when paused.
 - [ ] **Obstacles** (`Environment2DWithObstacles`): actual shapes rather than Swing's bounding boxes; refreshed only when obstacles move.
 - [ ] **Navigation graph** (`ImageEnvironmentWithGraph`): rooms, passages, centroid links.
 - [ ] **Cognitive map** of the selected node (`OrientingCapability`).
-- [ ] **Trails** (`DrawPedestrianPath` / trajectory part of `DrawDirectedNode`): per-node trail with length and sampling frequency; fading.
+- [x] **Trails** (`DrawPedestrianPath` / trajectory part of `DrawDirectedNode`): `Trajectories` draws where each node shown has been, in the last stretch of simulation time, through the moments the UI saw (`TrailRecorder`, at most 1000 a node, kept as far back as the effects shown look); duration and width fixed or by value; colour fixed or a range (start/end or a colour map) along the age of each stretch (default) or the value; fading; 1000 time units back by default, through at most `samples` moments a node (100 by default), spread evenly over the duration.
 - [ ] **Directed node:** heading from a molecule or from physics, hue from a molecule.
 - [ ] **Smartcam:** physical shape with heading, and camera field-of-view arc.
 - [ ] **Layers:** gradient (sampled N×N) and isolines (move the CONREC finder into a shared module or port it), with linear/log distribution and value labels. Generalise beyond `BidimensionalGaussianLayer` where layers expose sampling.

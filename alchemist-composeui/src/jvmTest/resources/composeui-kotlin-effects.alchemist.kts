@@ -14,8 +14,9 @@
 import androidx.compose.ui.graphics.Color
 import it.unibo.alchemist.boundary.composeui.ComposeMonitor
 import it.unibo.alchemist.boundary.composeui.effect.Backdrop
+import it.unibo.alchemist.boundary.composeui.effect.ColorByValue
+import it.unibo.alchemist.boundary.composeui.effect.Nodes
 import it.unibo.alchemist.boundary.composeui.effect.PlainLinks
-import it.unibo.alchemist.boundary.composeui.effect.PlainNodes
 import it.unibo.alchemist.boundary.composeui.effect.effectGroups
 
 simulation2D(ProtelisIncarnation()) {
@@ -25,7 +26,7 @@ simulation2D(ProtelisIncarnation()) {
                 group("Night") {
                     +Backdrop(top = Color.Black, bottom = Color(0xFF101820))
                     +PlainLinks(color = Color(0x6622D3EE))
-                    +PlainNodes(color = Color(0xFF22D3EE))
+                    +Nodes(color = ColorByValue(Color(0xFF22D3EE)))
                 }
             },
         ),

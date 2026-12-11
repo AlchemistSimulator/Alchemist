@@ -68,8 +68,10 @@ internal object DisplayValues {
         }
     }
 
-    /** This number written out in full, with up to three significant digits: 500, 2.5, 0.02, -0.25, 0. */
+    /** This number written out in full, with up to three significant digits: 500, 2.5, 0.02, -0.25, 0, ∞, NaN. */
     fun Double.formatSignificant(): String = when {
+        isNaN() -> "NaN"
+        this == Double.POSITIVE_INFINITY -> "∞"
         this == 0.0 -> "0"
         this < 0.0 -> "-" + (-this).formatSignificant()
         else -> {

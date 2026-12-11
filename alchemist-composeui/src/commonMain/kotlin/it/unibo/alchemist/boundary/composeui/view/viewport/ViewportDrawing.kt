@@ -17,12 +17,16 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import it.unibo.alchemist.boundary.composeui.effect.CornerDrawing
 import it.unibo.alchemist.boundary.composeui.effect.EffectConfiguration
 import it.unibo.alchemist.boundary.composeui.effect.NodeEffect
 import it.unibo.alchemist.boundary.composeui.effect.SceneEffect
+import it.unibo.alchemist.boundary.composeui.effect.ScreenCorner
 import it.unibo.alchemist.boundary.composeui.effect.ScreenLink
 import it.unibo.alchemist.boundary.composeui.effect.ScreenScene
+import it.unibo.alchemist.boundary.composeui.effect.TrailPoint
 import it.unibo.alchemist.boundary.composeui.view.theme.NODE_RADIUS
+import it.unibo.alchemist.boundary.composeui.view.theme.OverlayMargin
 import it.unibo.alchemist.boundary.composeui.view.theme.SELECTED_NODE_INNER_RADIUS
 import it.unibo.alchemist.boundary.composeui.view.theme.SELECTED_NODE_RADIUS
 import it.unibo.alchemist.boundary.modelview.NodeSnapshot
@@ -46,6 +50,9 @@ internal fun DrawScope.drawScene(
     projection: WorldProjection?,
     textMeasurer: TextMeasurer,
     free: Rect,
+    time: Double? = null,
+    trails: Map<Int, List<TrailPoint>> = emptyMap(),
+    clearances: Map<ScreenCorner, Float> = emptyMap(),
 ) {
     val moving = drag as? ViewportDrag.MoveNodes
     val movingDelta = moving?.screenDelta(camera, viewportSize) ?: Offset.Zero
@@ -55,7 +62,7 @@ internal fun DrawScope.drawScene(
         if (!cloning && isDragged(nodeIndex)) position + movingDelta else position
     }
     val centers = frame.visibleNodeIndices.mapNotNull { index -> centerOf(index)?.let { nodes[index] to it } }
-    val scene = DrawnScene(camera, projection, viewportSize, textMeasurer, free) {
+    val scene = DrawnScene(camera, projection, viewportSize, textMeasurer, free, time, trails, clearances) {
         frame.visibleEdges.mapNotNull { edge ->
             centerOf(edge.fromIndex)?.let { start -> centerOf(edge.toIndex)?.let { end -> ScreenLink(start, end) } }
         }
@@ -74,20 +81,51 @@ internal fun DrawScope.drawScene(
 /**
  * Draws [effects] group by group, effect by effect, each over the previous ones:
  * node effects on the [nodes], each at its center, and scene effects over [scene].
+ * Then, over all of them, what they draw in the corners, stacked in each corner in the order of the effects.
  */
 internal fun DrawScope.drawEffects(
     effects: EffectConfiguration,
     nodes: List<Pair<NodeSnapshot, Offset>>,
     scene: ScreenScene,
 ) {
-    effects.groups.forEach { group ->
-        group.shown.forEach { effect ->
-            when (effect) {
-                is NodeEffect -> nodes.forEach { (node, center) ->
-                    with(effect) { draw(node, center, scene.zoom, group.opacity) }
+    val inCorners = buildList {
+        effects.groups.forEach { group ->
+            group.shown.forEach { effect ->
+                when (effect) {
+                    is NodeEffect -> with(effect.fittedTo(nodes.map { it.first })) {
+                        nodes.forEach { (node, center) -> draw(node, center, scene.zoom, group.opacity) }
+                        addAll(cornerDrawings(scene, group.opacity))
+                    }
+                    is SceneEffect -> with(effect) {
+                        draw(scene, group.opacity)
+                        addAll(cornerDrawings(scene, group.opacity))
+                    }
                 }
-                is SceneEffect -> with(effect) { draw(scene, group.opacity) }
             }
+        }
+    }
+    drawStacked(inCorners, scene)
+}
+
+/**
+ * Draws [drawings] in their corners of the free part of [scene], past the controls there,
+ * each one a margin away from the previous one, or from the edge, and moved inwards by its shift.
+ */
+private fun DrawScope.drawStacked(drawings: List<CornerDrawing>, scene: ScreenScene) {
+    val margin = OverlayMargin.toPx()
+    val free = scene.free
+    drawings.groupBy { it.corner }.forEach { (corner, stack) ->
+        stack.fold(scene.clearance(corner)) { reach, drawing ->
+            val x = when {
+                corner.left -> free.left + margin + drawing.shift.x
+                else -> free.right - margin - drawing.shift.x - drawing.size.width
+            }
+            val y = when {
+                corner.top -> free.top + reach + margin + drawing.shift.y
+                else -> free.bottom - reach - margin - drawing.shift.y - drawing.size.height
+            }
+            drawing.draw(this, Offset(x, y))
+            reach + margin + drawing.shift.y + drawing.size.height
         }
     }
 }

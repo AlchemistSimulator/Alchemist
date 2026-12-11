@@ -24,6 +24,14 @@ class ScaleBarTest {
     }
 
     @Test
+    fun `infinite values and NaN are written out as symbols`() {
+        assertEquals(
+            listOf("∞", "-∞", "NaN"),
+            listOf(Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY, Double.NaN).map { it.formatSignificant() },
+        )
+    }
+
+    @Test
     fun `the bar cannot be empty`() {
         assertFailsWith<IllegalArgumentException> { ScaleBar(width = 0f) }
     }

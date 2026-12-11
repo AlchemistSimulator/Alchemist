@@ -29,8 +29,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.unit.dp
+import it.unibo.alchemist.boundary.composeui.effect.ColorMaps
 import it.unibo.alchemist.boundary.composeui.effect.EffectCatalog
 import it.unibo.alchemist.boundary.composeui.model.AlchemistUiState
+import it.unibo.alchemist.boundary.composeui.view.controls.LocalTextFocus
+import it.unibo.alchemist.boundary.composeui.view.controls.TextFocus
 import it.unibo.alchemist.boundary.composeui.view.effects.EffectEditorActions
 import it.unibo.alchemist.boundary.composeui.view.effects.EffectFiles
 import it.unibo.alchemist.boundary.composeui.view.effects.EffectsBar
@@ -71,10 +74,16 @@ internal fun AlchemistUiRoot(
     }
     val transport = controller.session.transport
     LaunchedEffect(controller) { controller.sync() }
+    // The effects draw blends until the color maps are read; then, they are drawn again with the maps.
+    LaunchedEffect(ColorMaps) { ColorMaps.load() }
     // The panels follow the canvas, under the effects.
     AlchemistTheme(colors = remember(state.effects) { HudColors.over(state.effects.canvasOver(Background)) }) {
         ScaledToWindow(Modifier.fillMaxSize()) {
-            CompositionLocalProvider(LocalViewportFocus provides remember { FocusRequester() }) {
+            val textFocus = remember { TextFocus() }
+            CompositionLocalProvider(
+                LocalViewportFocus provides remember { FocusRequester() },
+                LocalTextFocus provides textFocus,
+            ) {
                 state.controls.dialog?.let { ErrorDialog(it, onDismiss = controller.edits.dialogs::dismiss) }
                 // The value editor is outside the Space shortcut, so that its text can have spaces.
                 BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
@@ -96,6 +105,7 @@ internal fun AlchemistUiRoot(
                             .fillMaxSize()
                             .playPauseOnSpace(
                                 controls = state.controls,
+                                textFocus = textFocus,
                                 onPlay = { coroutineScope.launch { transport.play() } },
                                 onPause = { coroutineScope.launch { transport.pause() } },
                             ),

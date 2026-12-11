@@ -21,7 +21,7 @@ class SavedEffectsTest {
 
     @Test
     fun `the effects saved in a file are read back`() {
-        val effects = EffectConfiguration(listOf(SimpleEffectGroup("Mine", listOf(Grid(), PlainNodes()))))
+        val effects = EffectConfiguration(listOf(SimpleEffectGroup("Mine", listOf(Grid(), Nodes()))))
         val file = File.createTempFile("effects", ".json").apply { deleteOnExit() }
         file.writeText(catalog.write(effects))
         assertEquals(effects, SavedEffects.read(file.absolutePath, catalog))
@@ -32,7 +32,7 @@ class SavedEffectsTest {
         val group = SavedEffects.read("effects/night.json", catalog).groups.single()
         assertEquals("Night", group.name)
         val backdrop = Backdrop(top = Color.Black, bottom = Color(0xFF101820))
-        assertEquals(listOf(backdrop, PlainNodes(color = Color(0xFF22D3EE))), group.effects)
+        assertEquals(listOf(backdrop, Nodes(color = ColorByValue(Color(0xFF22D3EE)))), group.effects)
     }
 
     @Test
@@ -43,11 +43,18 @@ class SavedEffectsTest {
                 mapOf(
                     "name" to "Night",
                     "opacity" to 0.5,
-                    "effects" to listOf(mapOf("effectType" to "PlainNodes", "color" to "#22D3EE", "radius" to 9)),
+                    "effects" to listOf(
+                        mapOf(
+                            "effectType" to "Nodes",
+                            "color" to mapOf("fixed" to "#22D3EE"),
+                            "radius" to mapOf("fixed" to 9),
+                        ),
+                    ),
                 ),
             ),
         )
-        val nodes = PlainNodes(color = Color(0xFF22D3EE), radius = 9f)
+        // The settings left out of a nested setting are its own defaults: here, every radius is 9.
+        val nodes = Nodes(color = ColorByValue(Color(0xFF22D3EE)), radius = NumberByValue(9f))
         val expected = EffectConfiguration(listOf(SimpleEffectGroup("Night", listOf(nodes), opacity = 0.5f)))
         assertEquals(expected, SavedEffects.read(written, catalog))
     }
@@ -58,13 +65,13 @@ class SavedEffectsTest {
             group("Back") { +Backdrop(top = Color.Black, bottom = Color.Black) }
             group("Front", enabled = false) {
                 +Grid()
-                +PlainNodes()
+                +Nodes()
             }
         }
         val expected = EffectConfiguration(
             listOf(
                 SimpleEffectGroup("Back", listOf(Backdrop(top = Color.Black, bottom = Color.Black))),
-                SimpleEffectGroup("Front", listOf(Grid(), PlainNodes()), enabled = false),
+                SimpleEffectGroup("Front", listOf(Grid(), Nodes()), enabled = false),
             ),
         )
         assertEquals(expected, SavedEffects.read(described, catalog))

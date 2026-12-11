@@ -26,6 +26,7 @@ import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -76,6 +77,15 @@ internal fun DockTextField(
 ) {
     var focused by remember { mutableStateOf(false) }
     val viewportFocus = LocalViewportFocus.current
+    val textFocus = LocalTextFocus.current
+    // Leaving the UI while focused, the box lets the shortcuts work again.
+    DisposableEffect(textFocus) {
+        onDispose {
+            if (focused) {
+                textFocus.lost()
+            }
+        }
+    }
     val following = default != null && !focused
     val shownError = error?.takeUnless { following }
     val borderColor = when {
@@ -107,8 +117,11 @@ internal fun DockTextField(
             .height(TransportButtonSize)
             .semantics { shownError?.let { error(it) } }
             .onFocusChanged { focus ->
-                if (default != null && focus.isFocused != focused) {
-                    onValueChange(if (focus.isFocused) default else "")
+                if (focus.isFocused != focused) {
+                    if (focus.isFocused) textFocus.gained() else textFocus.lost()
+                    if (default != null) {
+                        onValueChange(if (focus.isFocused) default else "")
+                    }
                 }
                 focused = focus.isFocused
             }

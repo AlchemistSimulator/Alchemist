@@ -25,10 +25,12 @@ import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
+import it.unibo.alchemist.boundary.composeui.effect.CornerDrawing
 import it.unibo.alchemist.boundary.composeui.effect.EffectConfiguration
 import it.unibo.alchemist.boundary.composeui.effect.NodeEffect
 import it.unibo.alchemist.boundary.composeui.effect.PlainLinks
 import it.unibo.alchemist.boundary.composeui.effect.SceneEffect
+import it.unibo.alchemist.boundary.composeui.effect.ScreenCorner
 import it.unibo.alchemist.boundary.composeui.effect.ScreenLink
 import it.unibo.alchemist.boundary.composeui.effect.ScreenScene
 import it.unibo.alchemist.boundary.composeui.effect.SimpleEffectGroup
@@ -54,6 +56,34 @@ class EffectsDrawingTest {
         )
         draw(effects, listOf(node(1, 0.0, 0.0) to Offset(1f, 1f), node(2, 1.0, 1.0) to Offset(2f, 2f)))
         assertEquals(listOf("a 1 0.5", "a 2 0.5", "b 1 links 0.5", "e 1 1.0", "e 2 1.0"), drawn)
+    }
+
+    @Test
+    fun `what the effects draw in a corner is stacked there, past the controls in that corner`() {
+        val placed = mutableMapOf<String, Offset>()
+        val effects = EffectConfiguration(
+            listOf(
+                SimpleEffectGroup(
+                    "keys",
+                    listOf(
+                        InCorner("a", ScreenCorner.TOP_RIGHT, placed),
+                        InCorner("b", ScreenCorner.BOTTOM_LEFT, placed, shift = Offset(5f, 5f)),
+                    ),
+                ),
+                SimpleEffectGroup("more", listOf(InCorner("c", ScreenCorner.TOP_RIGHT, placed))),
+            ),
+        )
+        val scene = DrawnScene(
+            ViewportCameraState(),
+            null,
+            IntSize(100, 100),
+            textMeasurer,
+            Rect(0f, 0f, 100f, 100f),
+            clearances = mapOf(ScreenCorner.TOP_RIGHT to 30f),
+        ) { emptyList() }
+        draw(effects, emptyList(), scene)
+        // A margin of 16 around each drawing, 20 wide and 10 tall.
+        assertEquals(mapOf("a" to Offset(64f, 46f), "c" to Offset(64f, 72f), "b" to Offset(21f, 69f)), placed)
     }
 
     @Test
@@ -110,6 +140,24 @@ class EffectsDrawingTest {
         override fun withEnabled(enabled: Boolean) = copy(enabled = enabled)
 
         override fun withName(name: String) = copy(name = name)
+    }
+
+    /** Draws a 20×10 box in [corner], moved by [shift], noting where it went in [placed]. */
+    private class InCorner(
+        override val name: String,
+        private val corner: ScreenCorner,
+        private val placed: MutableMap<String, Offset>,
+        private val shift: Offset = Offset.Zero,
+        override val enabled: Boolean = true,
+    ) : SceneEffect {
+        override fun DrawScope.cornerDrawings(scene: ScreenScene, opacity: Float) =
+            listOf(CornerDrawing(corner, Size(20f, 10f), shift) { placed[name] = it })
+
+        override fun DrawScope.draw(scene: ScreenScene, opacity: Float) = Unit
+
+        override fun withEnabled(enabled: Boolean) = InCorner(name, corner, placed, shift, enabled)
+
+        override fun withName(name: String) = InCorner(name, corner, placed, shift, enabled)
     }
 
     private class OnNodes(
@@ -201,7 +249,13 @@ class EffectsDrawingTest {
         ) { emptyList() }
 
         /** A scene with no projection, whose links are [findLinks]. */
-        fun sceneOf(findLinks: () -> List<ScreenLink>) =
-            DrawnScene(ViewportCameraState(), null, IntSize(4, 4), textMeasurer, Rect(0f, 0f, 4f, 4f), findLinks)
+        fun sceneOf(findLinks: () -> List<ScreenLink>) = DrawnScene(
+            ViewportCameraState(),
+            null,
+            IntSize(4, 4),
+            textMeasurer,
+            Rect(0f, 0f, 4f, 4f),
+            findLinks = findLinks,
+        )
     }
 }

@@ -13,6 +13,7 @@ import it.unibo.alchemist.boundary.modelview.EnvironmentSnapshot
 import it.unibo.alchemist.boundary.modelview.MoleculeRequest
 import it.unibo.alchemist.boundary.modelview.NodeRequest
 import it.unibo.alchemist.boundary.modelview.NodeSnapshot
+import it.unibo.alchemist.boundary.modelview.PropertySnapshot
 import it.unibo.alchemist.boundary.modelview.Snapshot
 import it.unibo.alchemist.boundary.modelview.SnapshotRequest
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -70,11 +71,14 @@ internal class DemoWorld(initial: Snapshot) {
             )
         }
 
-        /** This node carrying only what [request] asks for. */
+        /** This node carrying only what [request] asks for; with no incarnation, no property can be read. */
         fun NodeSnapshot.answering(request: NodeRequest): NodeSnapshot = copy(
             molecules = molecules
                 ?.filter { it.name in request.molecules }
                 ?.takeIf { request.molecules != MoleculeRequest.NONE },
+            properties = request.properties
+                .takeIf { it.isNotEmpty() }
+                ?.map { (molecule, property) -> PropertySnapshot(molecule, property, Double.NaN) },
             reactions = reactions.takeIf { request.reactions },
             capabilities = capabilities.takeIf { request.capabilities },
         )

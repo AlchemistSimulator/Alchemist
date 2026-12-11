@@ -79,7 +79,7 @@ private fun InspectorPanel(inspector: InspectorState, actions: InspectorActions,
 }
 
 @Composable
-private fun InspectorHeader(title: String, subtitle: String, onDismiss: () -> Unit) {
+private fun InspectorHeader(title: String, subtitle: String?, onDismiss: () -> Unit) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -90,11 +90,13 @@ private fun InspectorHeader(title: String, subtitle: String, onDismiss: () -> Un
                 text = title,
                 style = MaterialTheme.typography.titleMedium,
             )
-            Text(
-                text = subtitle,
-                style = MaterialTheme.typography.bodyMedium,
-                color = Hud.colors.textSecondary,
-            )
+            subtitle?.let {
+                Text(
+                    text = it,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = Hud.colors.textSecondary,
+                )
+            }
         }
         TransportButton(
             label = "Close",
@@ -182,12 +184,13 @@ private val InspectorState.title: String
             is Environment -> "Environment"
         }
 
-private val InspectorState.subtitle: String
+// The environment needs no subtitle.
+private val InspectorState.subtitle: String?
     get() =
         when (this) {
             is NodeGroup -> subtitle
             is SingleNode -> subtitle
-            is Environment -> "No node selected"
+            is Environment -> null
         }
 
 private fun Typography.scaled(factor: Float): Typography = copy(

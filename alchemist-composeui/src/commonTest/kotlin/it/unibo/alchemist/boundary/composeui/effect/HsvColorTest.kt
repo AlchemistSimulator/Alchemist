@@ -7,7 +7,7 @@
  * as described in the file LICENSE in the Alchemist distribution's top directory.
  */
 
-package it.unibo.alchemist.boundary.composeui.view.effects
+package it.unibo.alchemist.boundary.composeui.effect
 
 import androidx.compose.ui.graphics.Color
 import kotlin.test.Test

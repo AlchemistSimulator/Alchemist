@@ -36,6 +36,7 @@ import androidx.compose.ui.input.pointer.isCtrlPressed
 import androidx.compose.ui.input.pointer.isSecondaryPressed
 import androidx.compose.ui.input.pointer.isShiftPressed
 import androidx.compose.ui.input.pointer.onPointerEvent
+import androidx.compose.ui.layout.boundsInParent
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -43,6 +44,7 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import it.unibo.alchemist.boundary.composeui.effect.EffectConfiguration
+import it.unibo.alchemist.boundary.composeui.effect.ScreenCorner
 import it.unibo.alchemist.boundary.composeui.model.Labeled
 import it.unibo.alchemist.boundary.composeui.view.state.ComposeUiController
 import it.unibo.alchemist.boundary.composeui.view.theme.Background
@@ -121,6 +123,19 @@ internal fun ViewportSurface(
             right = viewportSize.width - covered.calculateRightPadding(layoutDirection).toPx(),
             bottom = viewportSize.height - covered.calculateBottomPadding().toPx(),
         )
+    }
+    // How far down the controls in the top corners reach, so that the drawings of the effects keep below them.
+    var chromeBottom by remember { mutableStateOf(0f) }
+    var environmentButtonBottom by remember { mutableStateOf(0f) }
+    val clearances = mapOf(
+        ScreenCorner.TOP_LEFT to (chromeBottom - free.top).coerceAtLeast(0f),
+        ScreenCorner.TOP_RIGHT to (environmentButtonBottom - free.top).coerceAtLeast(0f),
+    )
+    val trailRecorder = remember { TrailRecorder() }
+    // Recorded before drawing, so that the trails reach the snapshot drawn.
+    val trails = remember(snapshot, effects.lookBack, effects.sampleSpacing) {
+        trailRecorder.record(snapshot, effects.lookBack, effects.sampleSpacing)
+        trailRecorder.trails
     }
     val dragThresholdPx = with(density) { dragThreshold.toPx() }
     val selectionActions = remember(nodes, viewportFrame, selectedNodeIdSet, density) {
@@ -202,6 +217,7 @@ internal fun ViewportSurface(
                                 if (exists) controller.edits.effects.groups.toggle(index)
                             }
                         },
+                        onToggleEnvironment = controller.edits.selection::toggleEnvironment,
                     )
                     .onPointerEvent(PointerEventType.Press) { event ->
                         focusRequester.requestFocus()
@@ -251,6 +267,9 @@ internal fun ViewportSurface(
                     projection = projection,
                     textMeasurer = textMeasurer,
                     free = free,
+                    time = snapshot?.time,
+                    trails = trails,
+                    clearances = clearances,
                 )
                 selectionRect?.let { drawSelection(it, accent) }
             }
@@ -261,11 +280,16 @@ internal fun ViewportSurface(
                 modifier = Modifier
                     .align(Alignment.TopStart)
                     .padding(start = covered.calculateLeftPadding(layoutDirection))
-                    .padding(OverlayMargin),
+                    .padding(OverlayMargin)
+                    .onGloballyPositioned { chromeBottom = it.boundsInParent().bottom },
             )
             InspectEnvironmentButton(
                 onClick = controller.edits.selection::toggleEnvironment,
-                modifier = Modifier.align(Alignment.TopEnd).padding(cornerPadding).padding(OverlayMargin),
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .padding(cornerPadding)
+                    .padding(OverlayMargin)
+                    .onGloballyPositioned { environmentButtonBottom = it.boundsInParent().bottom },
             )
         }
     }

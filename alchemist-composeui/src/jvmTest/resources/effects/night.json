@@ -5,7 +5,7 @@
             "name": "Night",
             "effects": [
                 { "effectType": "Backdrop", "top": "#000000", "bottom": "#101820" },
-                { "effectType": "PlainNodes", "color": "#22D3EE" }
+                { "effectType": "Nodes", "color": { "fixed": "#22D3EE" } }
             ]
         }
     ]

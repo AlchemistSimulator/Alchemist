@@ -13,9 +13,9 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class StackingTest {
-    private val a = PlainNodes(name = "a")
-    private val b = PlainNodes(name = "b")
-    private val c = PlainNodes(name = "c")
+    private val a = Nodes(name = "a")
+    private val b = Nodes(name = "b")
+    private val c = Nodes(name = "c")
     private val one = SimpleEffectGroup("one", listOf(a, b))
     private val two = SimpleEffectGroup("two", listOf(c))
     private val effects = EffectConfiguration(listOf(one, two))

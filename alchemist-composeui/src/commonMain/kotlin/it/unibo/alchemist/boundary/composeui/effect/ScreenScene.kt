@@ -26,8 +26,23 @@ interface ScreenScene {
     /** Measures text, to draw it with `drawText`. */
     val textMeasurer: TextMeasurer
 
+    /** The time of the simulation drawn; `null` before the first snapshot. */
+    val time: Double?
+
+    /**
+     * Where each node shown was, by id, with what it carried, from the oldest moment recorded to the latest:
+     * moments are kept as far back as the effects shown look ([SceneEffect.lookBack]).
+     */
+    val trails: Map<Int, List<TrailPoint>>
+
     /** The zoom of the viewport. */
     val zoom: Float
+
+    /**
+     * How far the controls in [corner] reach into the free part of the viewport, in pixels,
+     * from its top edge for the top corners and from its bottom edge for the bottom ones; 0 if none is there.
+     */
+    fun clearance(corner: ScreenCorner): Float
 
     /** The world distance between the screen points [from] and [to]; `null` until the viewport shows the world. */
     fun distance(from: Offset, to: Offset): Double?

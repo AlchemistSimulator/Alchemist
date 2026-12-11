@@ -17,6 +17,7 @@ import kotlinx.serialization.Serializable
  * @property id the node id.
  * @property coordinates the node position.
  * @property molecules the molecules asked for that the node holds; `null` if none was asked for.
+ * @property properties the numbers the incarnation read for the properties asked for; `null` if none was.
  * @property reactions the reactions, or `null` if not asked for.
  * @property capabilities the capabilities, or `null` if not asked for.
  */
@@ -25,6 +26,7 @@ data class NodeSnapshot(
     val id: Int,
     val coordinates: List<Double>,
     val molecules: List<MoleculeSnapshot>? = null,
+    val properties: List<PropertySnapshot>? = null,
     val reactions: List<ReactionSnapshot>? = null,
     val capabilities: List<CapabilitySnapshot>? = null,
 )

@@ -59,8 +59,9 @@ internal class EffectCatalog(candidates: List<EffectType<*>>) {
                 EffectType.of { Backdrop() },
                 EffectType.of { Grid() },
                 EffectType.of { PlainLinks() },
-                EffectType.of { PlainNodes() },
+                EffectType.of { Nodes() },
                 EffectType.of { ScaleBar() },
+                EffectType.of { Trajectories() },
             ),
         )
     }

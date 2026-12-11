@@ -49,6 +49,22 @@ class EffectConfigurationTest {
     }
 
     @Test
+    fun `the effects shown look back as far as the farthest of them, as finely as the finest`() {
+        val near = Trajectories(duration = NumberByValue(10f), samples = 20)
+        val far = Trajectories(duration = NumberByValue(3f, byValue = true, lowest = 1f, highest = 20f))
+        val effects = EffectConfiguration(
+            listOf(
+                SimpleEffectGroup("shown", listOf(near, far, Grid())),
+                SimpleEffectGroup("hidden", listOf(Trajectories(duration = NumberByValue(99f))), enabled = false),
+            ),
+        )
+        assertEquals(20.0, effects.lookBack)
+        assertEquals(0.2, effects.sampleSpacing)
+        assertEquals(0.0, EffectConfiguration.DEFAULT.lookBack)
+        assertEquals(0.0, EffectConfiguration.DEFAULT.sampleSpacing)
+    }
+
+    @Test
     fun `by default the snapshots carry every node, with its position and links`() {
         assertEquals(RegionRequest(node = NodeRequest(links = true)), AlchemistUiState().snapshotRequest.region)
     }
@@ -57,7 +73,7 @@ class EffectConfigurationTest {
     fun `by default one group draws the background, the grid, the links, the nodes and the scale bar`() {
         val group = EffectConfiguration.DEFAULT.groups.single()
         assertEquals(EffectConfiguration.DEFAULT_LOOK, group.name)
-        assertEquals(listOf(Backdrop(), Grid(), PlainLinks(), PlainNodes(), ScaleBar()), group.effects)
+        assertEquals(listOf(Backdrop(), Grid(), PlainLinks(), Nodes(), ScaleBar()), group.effects)
     }
 
     @Test
@@ -94,9 +110,9 @@ class EffectConfigurationTest {
 
     @Test
     fun `an effect hidden in a shown group is not drawn`() {
-        val group = SimpleEffectGroup("Nodes", listOf(PlainNodes(), PlainLinks()))
+        val group = SimpleEffectGroup("Nodes", listOf(Nodes(), PlainLinks()))
         val hidden = group.withEffect(1, group.effects[1].withEnabled(false))
-        assertEquals(listOf<Effect>(PlainNodes()), hidden.shown)
+        assertEquals(listOf<Effect>(Nodes()), hidden.shown)
     }
 
     @Test
@@ -105,17 +121,55 @@ class EffectConfigurationTest {
             listOf(
                 SimpleEffectGroup(
                     name = "Nodes",
-                    effects = listOf(PlainNodes(color = Color(red = 1, green = 2, blue = 3, alpha = 4), radius = 3f)),
+                    effects = listOf(Nodes(color = ColorByValue(Color(red = 1, green = 2, blue = 3, alpha = 4)))),
                     opacity = 0.5f,
                 ),
                 SimpleEffectGroup(
                     name = "Hidden",
                     effects = listOf(
-                        PlainNodes(enabled = false),
+                        Nodes(enabled = false),
                         PlainLinks(width = 2f),
                         ScaleBar(corner = ScreenCorner.TOP_RIGHT, width = 80f),
                         Grid(axisColor = Color(red = 5, green = 6, blue = 7), spacing = 20f),
                         Backdrop(top = Color(red = 8, green = 9, blue = 10), bottom = Color.Black),
+                        Nodes(
+                            shape = NodeShape.DIAMOND,
+                            color = ColorByValue(
+                                Color.Red,
+                                byValue = true,
+                                palette = "Magma",
+                                reversed = true,
+                                value = NodeValue(
+                                    molecule = "distance",
+                                    property = "<value> * 2",
+                                    scale = ValueScale.LOGARITHMIC,
+                                    automaticRange = false,
+                                    min = -1f,
+                                    max = 10f,
+                                    key = ValueKey(corner = ScreenCorner.TOP_LEFT, shiftX = 12f),
+                                ),
+                            ),
+                            radius = NumberByValue(
+                                2f,
+                                byValue = true,
+                                lowest = 1f,
+                                highest = 12f,
+                                value = NodeValue(molecule = "speed"),
+                            ),
+                            rotation = NumberByValue(45f),
+                        ),
+                        Trajectories(
+                            duration = NumberByValue(
+                                5f,
+                                byValue = true,
+                                lowest = 1f,
+                                highest = 20f,
+                                value = NodeValue(molecule = "age"),
+                            ),
+                            colorFollows = TrailColoring.VALUE,
+                            fade = false,
+                            samples = 30,
+                        ),
                     ),
                     enabled = false,
                 ),

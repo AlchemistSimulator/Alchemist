@@ -51,6 +51,17 @@ class EnvironmentSnapshotsTest {
     }
 
     @Test
+    fun `requested properties are read by the incarnation, NaN where it cannot read them`() {
+        val asked = NodeRequest(properties = setOf(PropertyRequest("x", "<value> * 2")))
+        val snapshot = environment.snapshot(SnapshotRequest(region = RegionRequest(node = asked)))
+        val values = snapshot.nodes.map { node -> checkNotNull(node.properties).single() }
+        assertTrue(values.all { it.molecule == "x" && it.property == "<value> * 2" })
+        assertEquals(6.0, values[0].value)
+        assertTrue(values.drop(1).all { it.value.isNaN() })
+        assertTrue(environment.snapshot(SnapshotRequest(region = RegionRequest())).nodes.all { it.properties == null })
+    }
+
+    @Test
     fun `nodes asked for by id carry what was asked for, wherever they are`() {
         val asked = NodeRequest(molecules = MoleculeRequest.All, reactions = true)
         val request = SnapshotRequest(

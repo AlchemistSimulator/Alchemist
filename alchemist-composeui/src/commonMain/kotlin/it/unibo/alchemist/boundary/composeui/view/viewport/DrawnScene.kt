@@ -13,12 +13,15 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.unit.IntSize
+import it.unibo.alchemist.boundary.composeui.effect.ScreenCorner
 import it.unibo.alchemist.boundary.composeui.effect.ScreenLink
 import it.unibo.alchemist.boundary.composeui.effect.ScreenScene
+import it.unibo.alchemist.boundary.composeui.effect.TrailPoint
 
 /**
  * The scene of one frame, seen through [camera] and [projection] in a viewport of [viewportSize],
- * of which the other controls leave [free] a part: the links are worked out only if an effect draws them.
+ * of which the other controls leave [free] a part, reaching into it by [clearances] in their corners:
+ * the links are worked out only if an effect draws them.
  */
 internal class DrawnScene(
     private val camera: ViewportCameraState,
@@ -26,11 +29,16 @@ internal class DrawnScene(
     private val viewportSize: IntSize,
     override val textMeasurer: TextMeasurer,
     override val free: Rect,
+    override val time: Double? = null,
+    override val trails: Map<Int, List<TrailPoint>> = emptyMap(),
+    private val clearances: Map<ScreenCorner, Float> = emptyMap(),
     findLinks: () -> List<ScreenLink>,
 ) : ScreenScene {
     override val links: List<ScreenLink> by lazy(LazyThreadSafetyMode.NONE, findLinks)
 
     override val zoom: Float get() = camera.zoom
+
+    override fun clearance(corner: ScreenCorner): Float = clearances[corner] ?: 0f
 
     override fun distance(from: Offset, to: Offset): Double? = projection?.distance(
         camera.toBase(from, viewportSize),

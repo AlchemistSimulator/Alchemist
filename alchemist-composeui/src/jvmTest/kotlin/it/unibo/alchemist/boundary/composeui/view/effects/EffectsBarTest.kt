@@ -23,8 +23,10 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.v2.runComposeUiTest
 import it.unibo.alchemist.boundary.composeui.effect.Backdrop
+import it.unibo.alchemist.boundary.composeui.effect.ColorByValue
 import it.unibo.alchemist.boundary.composeui.effect.Effect
 import it.unibo.alchemist.boundary.composeui.effect.EffectCatalog
 import it.unibo.alchemist.boundary.composeui.effect.EffectConfiguration
@@ -32,10 +34,12 @@ import it.unibo.alchemist.boundary.composeui.effect.EffectConfiguration.Companio
 import it.unibo.alchemist.boundary.composeui.effect.EffectGroup
 import it.unibo.alchemist.boundary.composeui.effect.Grid
 import it.unibo.alchemist.boundary.composeui.effect.GroupStacking
+import it.unibo.alchemist.boundary.composeui.effect.NodeValue
+import it.unibo.alchemist.boundary.composeui.effect.Nodes
 import it.unibo.alchemist.boundary.composeui.effect.PlainLinks
-import it.unibo.alchemist.boundary.composeui.effect.PlainNodes
 import it.unibo.alchemist.boundary.composeui.effect.ScaleBar
 import it.unibo.alchemist.boundary.composeui.effect.SimpleEffectGroup
+import it.unibo.alchemist.boundary.composeui.effect.Trajectories
 import it.unibo.alchemist.boundary.composeui.model.AlchemistUiState
 import it.unibo.alchemist.boundary.composeui.view.state.ComposeUiStateStore
 import it.unibo.alchemist.boundary.composeui.view.state.edits.EffectEdits
@@ -57,13 +61,56 @@ class EffectsBarTest {
 
     @Test
     fun `an effect dragged onto a group goes on top of it`() = runComposeUiTest {
-        val mine = SimpleEffectGroup("Mine", listOf(PlainNodes()))
+        val mine = SimpleEffectGroup("Mine", listOf(Nodes()))
         val store = showBar(GroupStacking.added(EffectConfiguration.DEFAULT, mine, 1))
         openDefaultLook()
         drag("Drag Grid to move it, with Ctrl or Alt to copy it", onto = "Mine ›")
         val groups = store.state.effects.groups
-        assertEquals(listOf(Backdrop(), PlainLinks(), PlainNodes(), ScaleBar()), groups[0].effects)
-        assertEquals(listOf(PlainNodes(), Grid()), groups[1].effects)
+        assertEquals(listOf(Backdrop(), PlainLinks(), Nodes(), ScaleBar()), groups[0].effects)
+        assertEquals(listOf(Nodes(), Grid()), groups[1].effects)
+    }
+
+    @Test
+    fun `molecules and colors apply as they are typed, with no Enter`() = runComposeUiTest {
+        val nodes = Nodes(
+            color = ColorByValue(
+                Color.Gray,
+                byValue = true,
+                palette = "Blend",
+                start = Color.Blue,
+                value = NodeValue(molecule = "seed"),
+            ),
+        )
+        val store = showBar(EffectConfiguration(listOf(SimpleEffectGroup("Mine", listOf(nodes)))))
+        onNodeWithContentDescription("Show the effect groups").performClick()
+        onNodeWithText("Mine ›").performClick()
+        onNodeWithText("seed").performScrollTo().performClick().performTextReplacement("distance")
+        waitForIdle()
+        onNodeWithText("#0000FFFF").performScrollTo().performClick().performTextReplacement("#FF0000")
+        waitForIdle()
+        assertEquals(
+            listOf<Effect>(
+                nodes.copy(color = nodes.color.copy(start = Color.Red, value = NodeValue(molecule = "distance"))),
+            ),
+            store.state.effects.groups.single().effects,
+        )
+    }
+
+    @Test
+    fun `each setting by value has its own molecule, gone once it no longer follows it`() = runComposeUiTest {
+        showBar(EffectConfiguration(listOf(SimpleEffectGroup("Mine", listOf(Trajectories())))))
+        onNodeWithContentDescription("Show the effect groups").performClick()
+        onNodeWithText("Mine ›").performClick()
+        onNodeWithContentDescription("Duration by value").performScrollTo().performClick()
+        onNodeWithContentDescription("Width by value").performScrollTo().performClick()
+        waitForIdle()
+        onNodeWithText("Duration molecule").assertExists()
+        onNodeWithText("Width molecule").assertExists()
+        onNodeWithContentDescription("Duration by value").performScrollTo().performClick()
+        onNodeWithContentDescription("Width by value").performScrollTo().performClick()
+        waitForIdle()
+        onNodeWithText("Duration molecule").assertDoesNotExist()
+        onNodeWithText("Width molecule").assertDoesNotExist()
     }
 
     @Test
@@ -73,10 +120,10 @@ class EffectsBarTest {
         onNodeWithContentDescription("Add an effect group").performClick()
         onNodeWithText("Group 2 ‹").assertExists()
         onNodeWithContentDescription("Add an effect").performClick()
-        onNodeWithText("+ Plain nodes").performClick()
+        onNodeWithText("+ Nodes").performClick()
         waitForIdle()
         assertEquals(listOf(DEFAULT_LOOK, "Group 2"), store.state.effects.groups.map { it.name })
-        assertEquals(listOf<Effect>(PlainNodes()), store.state.effects.groups[1].effects)
+        assertEquals(listOf<Effect>(Nodes()), store.state.effects.groups[1].effects)
     }
 
     @Test
@@ -86,7 +133,7 @@ class EffectsBarTest {
         onNodeWithContentDescription("Draw Grid later").performScrollTo().performClick()
         onNodeWithContentDescription("Remove Background").performScrollTo().performClick()
         waitForIdle()
-        assertEquals(listOf(PlainLinks(), Grid(), PlainNodes(), ScaleBar()), store.state.effects.groups[0].effects)
+        assertEquals(listOf(PlainLinks(), Grid(), Nodes(), ScaleBar()), store.state.effects.groups[0].effects)
         onNodeWithContentDescription("Remove $DEFAULT_LOOK").performClick()
         waitForIdle()
         assertEquals(emptyList<EffectGroup>(), store.state.effects.groups)

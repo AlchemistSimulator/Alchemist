@@ -15,17 +15,19 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import it.unibo.alchemist.boundary.composeui.model.SimulationControlsState
+import it.unibo.alchemist.boundary.composeui.view.controls.TextFocus
 
 /**
- * Space always plays or pauses the simulation, whatever control has the focus:
+ * Space plays or pauses the simulation, whatever control has the focus, unless it is a text box ([textFocus]):
  * the key is taken before that control sees it, both when pressed and when released.
  */
 internal fun Modifier.playPauseOnSpace(
     controls: SimulationControlsState,
+    textFocus: TextFocus,
     onPlay: () -> Unit,
     onPause: () -> Unit,
 ): Modifier = onPreviewKeyEvent { event ->
-    val isSpace = event.key == Key.Spacebar
+    val isSpace = event.key == Key.Spacebar && !textFocus.typing
     if (isSpace && event.type == KeyEventType.KeyDown) {
         when {
             controls.canPause -> onPause()

@@ -11,6 +11,7 @@ package it.unibo.alchemist.boundary.modelview
 
 import it.unibo.alchemist.core.SimulationState
 import it.unibo.alchemist.model.Environment
+import it.unibo.alchemist.model.Incarnation
 import it.unibo.alchemist.model.Molecule
 import it.unibo.alchemist.model.Node
 import it.unibo.alchemist.model.Position
@@ -46,7 +47,7 @@ object EnvironmentSnapshots {
             nodes = positioned
                 .filter { (node, _) -> node.id in requests || node.id in ends }
                 .map { (node, coordinates) ->
-                    node.toSnapshot(coordinates, requests[node.id] ?: NodeRequest()) { name ->
+                    node.toSnapshot(coordinates, requests[node.id] ?: NodeRequest(), incarnation) { name ->
                         molecules.getOrPut(name) { incarnation.createMolecule(name) }
                     }
                 },
@@ -73,6 +74,7 @@ object EnvironmentSnapshots {
     private fun <T> Node<T>.toSnapshot(
         coordinates: List<Double>,
         request: NodeRequest,
+        incarnation: Incarnation<T, *>,
         molecule: (String) -> Molecule,
     ) = NodeSnapshot(
         id = id,
@@ -85,6 +87,9 @@ object EnvironmentSnapshots {
             is MoleculeRequest.Only -> molecules.names.mapNotNull { name ->
                 contents.current[molecule(name)]?.let { moleculeSnapshot(name, it) }
             }
+        },
+        properties = request.properties.takeIf { it.isNotEmpty() }?.map { (name, property) ->
+            PropertySnapshot(name, property, incarnation.readConcentration(this, molecule(name), property))
         },
         reactions = reactions.current.takeIf { request.reactions }?.map { it.toSnapshot() },
         capabilities = capabilities.takeIf { request.capabilities }?.map {

@@ -26,6 +26,21 @@ internal data class EffectConfiguration(val groups: List<EffectGroup>) {
     val nodeRequest: NodeRequest
         get() = groups.flatMap(EffectGroup::shown).map(Effect::nodeRequest).fold(NodeRequest(), NodeRequest::plus)
 
+    /** How far back in the time of the simulation the effects shown look; 0 if none does. */
+    val lookBack: Double
+        get() = groups.flatMap(EffectGroup::shown).filterIsInstance<SceneEffect>().maxOfOrNull { it.lookBack } ?: 0.0
+
+    /**
+     * How far apart in time the moments recorded for the effects shown can be, as the closest any of them asks;
+     * 0 if any can be as close as they come.
+     */
+    val sampleSpacing: Double
+        get() = groups.flatMap(EffectGroup::shown)
+            .filterIsInstance<SceneEffect>()
+            .filter { it.lookBack > 0.0 }
+            .minOfOrNull { if (it.samples > 0) it.lookBack / it.samples else 0.0 }
+            ?: 0.0
+
     /**
      * The color of the canvas, with the backdrops of the scene effects shown, each as opaque as its group,
      * over [base].
@@ -45,14 +60,14 @@ internal data class EffectConfiguration(val groups: List<EffectGroup>) {
         const val DEFAULT_LOOK = "Default look"
 
         /**
-         * One group, [DEFAULT_LOOK]: a light background with a grid, the links, every node as a dot,
+         * One group, [DEFAULT_LOOK]: a light background with a grid, the links, every node as a disc,
          * and a scale bar over them.
          */
         val DEFAULT = EffectConfiguration(
             listOf(
                 SimpleEffectGroup(
                     name = DEFAULT_LOOK,
-                    effects = listOf(Backdrop(), Grid(), PlainLinks(), PlainNodes(), ScaleBar()),
+                    effects = listOf(Backdrop(), Grid(), PlainLinks(), Nodes(), ScaleBar()),
                 ),
             ),
         )

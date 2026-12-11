@@ -15,7 +15,7 @@ package it.unibo.alchemist.boundary.composeui.effect
  * effectGroups {
  *     group("Night") {
  *         +Backdrop(top = Color.Black, bottom = Color.Black)
- *         +PlainNodes(color = Color.Cyan)
+ *         +Nodes(color = ColorByValue(Color.Cyan))
  *     }
  * }
  * ```

@@ -35,7 +35,8 @@ private val NUMPAD_GROUP_KEYS = listOf(
 /**
  * Keyboard controls: arrows or WASD pan while held, Enter or E select the node nearest to the pointer and open it,
  * Backspace clears the selection, Delete deletes it, Ctrl+D clones it,
- * H shows or hides the shortcuts, C the controls, G the effects, 1 to 9 the first nine groups of effects.
+ * H shows or hides the shortcuts, C the controls, G the effects, 1 to 9 the first nine groups of effects,
+ * and Z opens or closes the environment inspector.
  * [onPanKey] gets each pan direction as it is pressed or released; the other callbacks return whether they
  * handled the key.
  */
@@ -49,6 +50,7 @@ internal fun Modifier.viewportKeyboard(
     onToggleControls: () -> Unit,
     onToggleEffects: () -> Unit,
     onToggleGroup: (index: Int) -> Boolean,
+    onToggleEnvironment: () -> Unit,
 ): Modifier = onPreviewKeyEvent { event ->
     val panDirection = PanDirection.of(event.key)
     val group = GROUP_KEYS.indexOf(event.key).takeIf { it >= 0 } ?: NUMPAD_GROUP_KEYS.indexOf(event.key)
@@ -73,6 +75,10 @@ internal fun Modifier.viewportKeyboard(
         }
         event.key == Key.G -> {
             onToggleEffects()
+            true
+        }
+        event.key == Key.Z -> {
+            onToggleEnvironment()
             true
         }
         group >= 0 -> onToggleGroup(group)

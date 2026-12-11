@@ -21,11 +21,15 @@ class GridTest {
     }
 
     @Test
-    fun `switching to world units starts again from their defaults`() {
+    fun `the grid is in world units by default, and switching units starts again from their defaults`() {
         val units = Grid(spacing = 30f, thickness = 3f).parameters.single { it.label == "World units" }
-        val world = assertIs<EffectParameter.Toggle>(units).set(true)
-        assertEquals(Grid(spacing = Grid.WORLD_SPACING, thickness = Grid.WORLD_THICKNESS, worldUnits = true), world)
-        val back = assertIs<EffectParameter.Toggle>(world.parameters.single { it.label == "World units" }).set(false)
+        val screen = assertIs<EffectParameter.Toggle>(units).set(false)
+        assertEquals(
+            Grid(spacing = Grid.SCREEN_SPACING, thickness = Grid.SCREEN_THICKNESS, worldUnits = false),
+            screen,
+        )
+        val back = assertIs<EffectParameter.Toggle>(screen.parameters.single { it.label == "World units" }).set(true)
         assertEquals(Grid(), back)
+        assertEquals(Grid(spacing = Grid.WORLD_SPACING, thickness = Grid.WORLD_THICKNESS, worldUnits = true), Grid())
     }
 }

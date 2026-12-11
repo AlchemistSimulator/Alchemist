@@ -32,9 +32,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import it.unibo.alchemist.boundary.composeui.effect.ColorSerializer
 import it.unibo.alchemist.boundary.composeui.effect.Effect
@@ -64,7 +66,9 @@ internal fun ParameterSetting(parameter: EffectParameter, onChange: (Effect) -> 
             NumberSetting(parameter.label, parameter.value, parameter.range, parameter.bounds) {
                 onChange(parameter.set(it))
             }
+        is EffectParameter.Molecule -> TextSetting(parameter.label, parameter.value) { onChange(parameter.set(it)) }
         is EffectParameter.Paint -> PaintSetting(parameter, onChange)
+        is EffectParameter.Text -> TextSetting(parameter.label, parameter.value) { onChange(parameter.set(it)) }
         is EffectParameter.Toggle -> SettingRow(parameter.label) {
             HudSwitch(
                 description = parameter.label,
@@ -126,6 +130,48 @@ internal fun NumberSetting(
     }
 }
 
+/** A text named [label], from [value], passed to [onChange] as it is typed. */
+@Composable
+private fun TextSetting(label: String, value: String, onChange: (String) -> Unit) {
+    SettingRow(label) {
+        LiveTextField(value = value, onType = onChange, width = Dp.Unspecified, modifier = Modifier.weight(1f))
+    }
+}
+
+/**
+ * A box showing [value], and passing each text typed to [onType], with the [error] of the text, if any.
+ * While focused, it shows what is typed: the value comes back changed only later, and would undo the last keys.
+ */
+@Composable
+private fun LiveTextField(
+    value: String,
+    onType: (String) -> Unit,
+    width: Dp,
+    modifier: Modifier = Modifier,
+    error: (String) -> String? = { null },
+) {
+    var focused by remember { mutableStateOf(false) }
+    var typed by remember { mutableStateOf(value) }
+    val shown = if (focused) typed else value
+    DockTextField(
+        label = null,
+        value = shown,
+        error = error(shown),
+        onValueChange = {
+            typed = it
+            onType(it)
+        },
+        onSubmit = {},
+        width = width,
+        modifier = modifier.onFocusChanged { focus ->
+            if (focus.isFocused && !focused) {
+                typed = value
+            }
+            focused = focus.isFocused
+        },
+    )
+}
+
 /** The selected option, which a click moves to the next one. */
 @Composable
 private fun ChoiceSetting(parameter: EffectParameter.Choice, onChange: (Effect) -> Unit) {
@@ -146,23 +192,19 @@ private fun ChoiceSetting(parameter: EffectParameter.Choice, onChange: (Effect) 
 /** A swatch of the color, which opens a [ColorChooser] with a click, and its code, applied with Enter. */
 @Composable
 private fun PaintSetting(parameter: EffectParameter.Paint, onChange: (Effect) -> Unit) {
-    var typed by remember(parameter.value) { mutableStateOf(ColorSerializer.format(parameter.value)) }
     var choosing by remember { mutableStateOf(false) }
-    val parsed = ColorSerializer.parse(typed)
     Column(verticalArrangement = Arrangement.spacedBy(stripItemSpacing)) {
         SettingRow(parameter.label) {
             Swatch(
-                color = parsed ?: parameter.value,
+                color = parameter.value,
                 description = if (choosing) "Close the chooser of ${parameter.label}" else "Choose ${parameter.label}",
                 onClick = { choosing = !choosing },
             )
-            DockTextField(
-                label = null,
-                value = typed,
-                error = NOT_A_COLOR.takeIf { parsed == null },
-                onValueChange = { typed = it },
-                onSubmit = { parsed?.let { onChange(parameter.set(it)) } },
+            LiveTextField(
+                value = ColorSerializer.format(parameter.value),
+                onType = { typed -> ColorSerializer.parse(typed)?.let { onChange(parameter.set(it)) } },
                 width = colorFieldWidth,
+                error = { typed -> NOT_A_COLOR.takeIf { ColorSerializer.parse(typed) == null } },
             )
         }
         if (choosing) {

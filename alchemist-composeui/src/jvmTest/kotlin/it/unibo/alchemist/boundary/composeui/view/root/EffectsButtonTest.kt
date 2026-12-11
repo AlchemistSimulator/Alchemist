@@ -23,6 +23,8 @@ import it.unibo.alchemist.boundary.composeui.view.app
 import it.unibo.alchemist.boundary.composeui.view.state.ComposeUiController
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 
 class EffectsButtonTest {
     @Test
@@ -43,6 +45,18 @@ class EffectsButtonTest {
         onNodeWithText("Effect groups").assertExists()
         onRoot().performKeyInput { pressKey(Key.G) }
         onNodeWithText("Effect groups").assertDoesNotExist()
+    }
+
+    @Test
+    fun `Z opens and closes the environment inspector`() = runComposeUiTest {
+        val controller = ComposeUiController(AlchemistUiState()) { NoOpSession }
+        setContent { app(controller) }
+        onRoot().performKeyInput { pressKey(Key.Z) }
+        waitForIdle()
+        assertTrue(controller.store.state.environmentOpen)
+        onRoot().performKeyInput { pressKey(Key.Z) }
+        waitForIdle()
+        assertFalse(controller.store.state.environmentOpen)
     }
 
     @Test

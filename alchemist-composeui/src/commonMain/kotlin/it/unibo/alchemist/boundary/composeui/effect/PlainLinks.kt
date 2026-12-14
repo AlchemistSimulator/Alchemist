@@ -52,8 +52,10 @@ data class PlainLinks(
     override fun DrawScope.draw(scene: ScreenScene, opacity: Float) {
         val tint = color.copy(alpha = color.alpha * opacity)
         val pixels = width.dp.toPx()
-        scene.links.forEach { link ->
-            drawLine(color = tint, start = link.start, end = link.end, strokeWidth = pixels, cap = StrokeCap.Round)
+        if (pixels > 0f) { // A stroke 0 wide would be drawn one pixel wide.
+            scene.links.forEach { link ->
+                drawLine(color = tint, start = link.start, end = link.end, strokeWidth = pixels, cap = StrokeCap.Round)
+            }
         }
     }
 

@@ -101,10 +101,13 @@ enum class NodeShape(val label: String) {
 
     /**
      * Draws a node of this shape at [center], [radius] pixels from its center to its edge, in [color],
-     * turned clockwise by [rotation] degrees.
+     * turned clockwise by [rotation] degrees; nothing, with no radius.
      */
     internal fun DrawScope.draw(center: Offset, radius: Float, color: Color, rotation: Float = 0f) {
-        rotate(degrees = rotation, pivot = center) { drawUpright(center, radius, color) }
+        // With no radius, nothing: a ring or a cross would be drawn with strokes 0 wide, one pixel wide.
+        if (radius > 0f) {
+            rotate(degrees = rotation, pivot = center) { drawUpright(center, radius, color) }
+        }
     }
 
     /** Draws a node of this shape at [center], [radius] pixels from its center to its edge, in [color], upright. */

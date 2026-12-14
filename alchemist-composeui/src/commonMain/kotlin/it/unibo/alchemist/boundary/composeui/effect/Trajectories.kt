@@ -135,7 +135,7 @@ data class Trajectories(
                 val age = if (span > 0) ((now - to.time) / span).toFloat().coerceIn(0f, 1f) else 0f
                 val tint = if (colorByValue) color.of(to.node) else color.at(1 - age)
                 val thickness = width.of(to.node)
-                if (tint != null && thickness != null) {
+                if (tint != null && thickness != null && thickness > 0f) {
                     val faded = tint.alpha * opacity * (if (fade) 1 - age else 1f)
                     drawStretch(from, to, scene, tint.copy(alpha = faded), thickness.dp.toPx() * scene.zoom)
                 }

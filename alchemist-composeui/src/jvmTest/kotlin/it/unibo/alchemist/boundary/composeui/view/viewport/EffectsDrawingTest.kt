@@ -28,12 +28,15 @@ import androidx.compose.ui.unit.LayoutDirection
 import it.unibo.alchemist.boundary.composeui.effect.CornerDrawing
 import it.unibo.alchemist.boundary.composeui.effect.EffectConfiguration
 import it.unibo.alchemist.boundary.composeui.effect.NodeEffect
+import it.unibo.alchemist.boundary.composeui.effect.NumberByValue
 import it.unibo.alchemist.boundary.composeui.effect.PlainLinks
 import it.unibo.alchemist.boundary.composeui.effect.SceneEffect
 import it.unibo.alchemist.boundary.composeui.effect.ScreenCorner
 import it.unibo.alchemist.boundary.composeui.effect.ScreenLink
 import it.unibo.alchemist.boundary.composeui.effect.ScreenScene
 import it.unibo.alchemist.boundary.composeui.effect.SimpleEffectGroup
+import it.unibo.alchemist.boundary.composeui.effect.TrailPoint
+import it.unibo.alchemist.boundary.composeui.effect.Trajectories
 import it.unibo.alchemist.boundary.composeui.util.TestSnapshots.node
 import it.unibo.alchemist.boundary.composeui.util.TestSnapshots.stateOf
 import it.unibo.alchemist.boundary.composeui.view.theme.CanvasAccent
@@ -128,6 +131,33 @@ class EffectsDrawingTest {
             val ring = haloPixels(effects)
             assertTrue(ring.any { it.luminance() > LIGHT } && ring.any { it.luminance() < DARK }, "$ring")
         }
+    }
+
+    @Test
+    fun `trajectories 0 wide are not drawn, and thinner ones are drawn thinner`() {
+        fun inked(width: Float): Int {
+            val trajectories = Trajectories(width = NumberByValue(width), fade = false)
+            val trail = listOf(0.0, 1.0).map { TrailPoint(it, NodeSnapshot(id = 0, coordinates = listOf(it * 6, 0.0))) }
+            val scene = DrawnScene(
+                ViewportCameraState(),
+                EuclideanProjection(worldCenterX = 0.0, worldCenterY = 0.0, pixelsPerUnit = 2f),
+                IntSize(SIDE, SIDE),
+                textMeasurer,
+                Rect(0f, 0f, SIDE.toFloat(), SIDE.toFloat()),
+                time = 1.0,
+                trails = mapOf(0 to trail),
+            ) { emptyList() }
+            val image = ImageBitmap(SIDE, SIDE)
+            val side = SIDE.toFloat()
+            CanvasDrawScope().draw(Density(1f), LayoutDirection.Ltr, Canvas(image), Size(side, side)) {
+                val effects = EffectConfiguration(listOf(SimpleEffectGroup("Trails", listOf(trajectories))))
+                drawEffects(effects, emptyList(), scene)
+            }
+            val pixels = image.toPixelMap()
+            return (0 until SIDE).sumOf { x -> (0 until SIDE).count { y -> pixels[x, y].alpha > 0f } }
+        }
+        assertEquals(0, inked(0f))
+        assertTrue(inked(0.5f) in 1 until inked(3f))
     }
 
     private data class Fill(

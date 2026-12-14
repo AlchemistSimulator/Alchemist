@@ -4,6 +4,11 @@ Working plan for PR #5554 (`compose-ui`). The goal is to make `alchemist-compose
 
 Each checkbox is a commit-sized step. Work one step at a time and commit before starting the next.
 
+## Next steps
+
+1. [ ] **Revise and refactor together** (next): go through the current classes of the project as a whole, for duplicated logic, names and responsibilities that drifted, misplaced helpers, and members out of the AGENTS.md order, and refactor them together.
+2. [ ] **Node values:** an effect that writes, next to each node, the value of a molecule, or of a property the incarnation reads from it (Swing's "write the value"), reusing `NodeValue`.
+
 ---
 
 ## Phase 0: Cleanup
@@ -302,7 +307,7 @@ One step per effect: extractor (JVM), renderer (common), descriptor, snapshot sc
   - [x] colour, size and rotation, each fixed or following a value of its own read from the nodes, with a key of its own (`NodeValue` inside `ColorByValue` and `NumberByValue`, through `FollowsValue`, shared with `Trajectories`), each reversible; the nodes without a value are not drawn;
   - [x] the value: a molecule, or a property the incarnation reads from it; linear, logarithmic, square-root or square scale; range set by hand or following the finite values shown; colours from a start to an end colour (blended, around the hue wheel, or by brightness) or along the matplotlib maps viridis, plasma, inferno, magma, cividis, turbo, rainbow and coolwarm, listed in `composeResources/files/color-maps.json` (`ColorMaps`, loaded at startup), where a new map needs no code;
   - [x] key (`ValueKey`): the colours, sizes and values, in a corner of the canvas (bottom right by default), with a shift; what effects draw in a corner (`CornerDrawing`) is stacked there, below the controls in the top corners;
-  - [ ] "write the value".
+  - [ ] "write the value": its own effect, see **Node values** in the next steps.
 - [x] **Links:** colour and width (`PlainLinks`); drawn whole, the region bounding their number.
 - [ ] **Animated links:** bidirectional arrows moving along each link. `ScreenScene` needs the frame time, and the viewport must keep redrawing while an animated effect is shown, even when paused.
 - [ ] **Obstacles** (`Environment2DWithObstacles`): actual shapes rather than Swing's bounding boxes; refreshed only when obstacles move.

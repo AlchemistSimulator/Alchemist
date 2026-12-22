@@ -480,11 +480,8 @@ jobs:
       - test-linux-deb-installer
       - test-linux-rpm-installer
       - test-windows-msi-installer
-    if: >-
-      always() && (
-        contains(join(needs.*.result, ','), 'failure')
-        || !contains(join(needs.*.result, ','), 'cancelled')
-      )
+    if: always()
     steps:
-      - name: Verify that there were no failures
-        run: ${{ !contains(join(needs.*.result, ','), 'failure') }}
+      - name: Verify that no job failed or was cancelled
+        run: ${{ !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled') }}
+

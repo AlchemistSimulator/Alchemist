@@ -7,7 +7,16 @@ Each checkbox is a commit-sized step. Work one step at a time and commit before 
 ## Next steps
 
 1. [ ] **Revise and refactor together** (next): go through the current classes of the project as a whole, for duplicated logic, names and responsibilities that drifted, misplaced helpers, and members out of the AGENTS.md order, and refactor them together.
-2. [ ] **Node values:** an effect that writes, next to each node, the value of a molecule, or of a property the incarnation reads from it (Swing's "write the value"), reusing `NodeValue`.
+   - [x] `effect` → `canvas`: the effect system (interfaces, parameters, groups, configuration, catalog, files, DSL, scene, values and colours) in `canvas`; the effects themselves in `canvas.effects`, a package that effects written elsewhere can mirror.
+   - [x] `canvas` keeps only the API (`Effect`, `NodeEffect`, `SceneEffect`, `EffectParameter`, `ScreenScene`, `ScreenCorner`, `ScreenLink`, `TrailPoint`, `CornerDrawing`, `Stackable`); the rest goes to `canvas.values` (`ValueSource`, formerly `NodeValue`, and the settings following it), `canvas.coloring`, `canvas.grouping`, `canvas.dsl` and `canvas.effectcatalog`.
+   - [x] `discovery`: `registryOf(kind)` gives every `Discoverable` of a `DiscoverableKind` that the discoverers of the platform find (`PlatformDiscoverers`, an actual object), discovered once, the first time it is asked for. Everywhere the resources (`files/discovery/<Type>.json`, each entry tagged by its `type`), on the JVM the classpath too; the web preloads the files in `main`, as it reads them only while suspending. `ColorMode` is an interface (`Blend`, `Hue`, `Brightness`), and modes and colour maps are `Palette`s (`Palette.KIND`), so new ones can be added without changing the UI; `ColorByValue` finds them through `registryOf`.
+   - [ ] Effect types as `Discoverable`s too: `EffectType` as `Discoverable`, `ClassPathEffects` and `EffectCatalog.BUILT_IN` replaced by `registryOf`.
+2. [ ] **No rotation for round shapes:** shapes that look the same at any rotation (disk, ring) do not show the rotation setting.
+3. [ ] **Values written by the nodes:** each setting by value of `Nodes` (color, size, rotation) gets a toggle that writes the value next to each node.
+   - The text has a configurable offset, computed from the node's current size (mind size by value), and sits at the top right by default.
+   - Its color is selectable, defaulting to the node's color when the color is by value.
+   - A slider sets the most characters to write. Numbers are shortened by dropping precision, not by cutting the text: with at most 3 or 4 characters, 1.234567e5 is `1e5`; with 5, `1.2e5`; below 3, nothing fits and it is `😵`.
+4. [ ] **Node values:** an effect that writes, next to each node, the value of a molecule, or of a property the incarnation reads from it (Swing's "write the value"), reusing `ValueSource`.
 
 ---
 
@@ -304,7 +313,7 @@ One step per effect: extractor (JVM), renderer (common), descriptor, snapshot sc
   - [x] filled or outlined shapes: disc, ring, square, diamond, triangle, cross; RGBA and size;
   - [ ] aspect ratio, for ellipses and rectangles;
   - [x] "only nodes containing molecule": once anything follows the value, the nodes without one are not drawn;
-  - [x] colour, size and rotation, each fixed or following a value of its own read from the nodes, with a key of its own (`NodeValue` inside `ColorByValue` and `NumberByValue`, through `FollowsValue`, shared with `Trajectories`), each reversible; the nodes without a value are not drawn;
+  - [x] colour, size and rotation, each fixed or following a value of its own read from the nodes, with a key of its own (`ValueSource` inside `ColorByValue` and `NumberByValue`, through `FollowsValue`, shared with `Trajectories`), each reversible; the nodes without a value are not drawn;
   - [x] the value: a molecule, or a property the incarnation reads from it; linear, logarithmic, square-root or square scale; range set by hand or following the finite values shown; colours from a start to an end colour (blended, around the hue wheel, or by brightness) or along the matplotlib maps viridis, plasma, inferno, magma, cividis, turbo, rainbow and coolwarm, listed in `composeResources/files/color-maps.json` (`ColorMaps`, loaded at startup), where a new map needs no code;
   - [x] key (`ValueKey`): the colours, sizes and values, in a corner of the canvas (bottom right by default), with a shift; what effects draw in a corner (`CornerDrawing`) is stacked there, below the controls in the top corners;
   - [ ] "write the value": its own effect, see **Node values** in the next steps.

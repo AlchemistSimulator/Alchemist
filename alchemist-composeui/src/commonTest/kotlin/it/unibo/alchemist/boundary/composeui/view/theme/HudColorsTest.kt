@@ -12,7 +12,7 @@ package it.unibo.alchemist.boundary.composeui.view.theme
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.luminance
-import it.unibo.alchemist.boundary.composeui.effect.EffectConfiguration
+import it.unibo.alchemist.boundary.composeui.canvas.grouping.EffectConfiguration
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue

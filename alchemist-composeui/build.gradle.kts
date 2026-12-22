@@ -20,6 +20,10 @@ plugins {
 }
 
 kotlin {
+    compilerOptions {
+        // Each platform offers its discoverers in an actual object.
+        freeCompilerArgs.add("-Xexpect-actual-classes")
+    }
 
     @OptIn(ExperimentalWasmDsl::class)
     wasmJs {
@@ -59,6 +63,7 @@ kotlin {
                 implementation(alchemist("euclidean-geometry"))
                 implementation(alchemist("implementationbase"))
                 implementation(libs.kotlin.coroutines.swing)
+                implementation(libs.kotlin.reflect)
                 implementation(libs.resourceloader)
                 implementation(libs.slf4j)
             }

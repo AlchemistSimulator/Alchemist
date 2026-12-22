@@ -13,11 +13,11 @@
  */
 import androidx.compose.ui.graphics.Color
 import it.unibo.alchemist.boundary.composeui.ComposeMonitor
-import it.unibo.alchemist.boundary.composeui.effect.Backdrop
-import it.unibo.alchemist.boundary.composeui.effect.ColorByValue
-import it.unibo.alchemist.boundary.composeui.effect.Nodes
-import it.unibo.alchemist.boundary.composeui.effect.PlainLinks
-import it.unibo.alchemist.boundary.composeui.effect.effectGroups
+import it.unibo.alchemist.boundary.composeui.canvas.dsl.effectGroups
+import it.unibo.alchemist.boundary.composeui.canvas.effects.Backdrop
+import it.unibo.alchemist.boundary.composeui.canvas.effects.Nodes
+import it.unibo.alchemist.boundary.composeui.canvas.effects.PlainLinks
+import it.unibo.alchemist.boundary.composeui.canvas.values.ColorByValue
 
 simulation2D(ProtelisIncarnation()) {
     monitor(

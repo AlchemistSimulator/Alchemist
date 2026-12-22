@@ -47,9 +47,9 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.round
-import it.unibo.alchemist.boundary.composeui.effect.EffectCatalog
-import it.unibo.alchemist.boundary.composeui.effect.EffectConfiguration
-import it.unibo.alchemist.boundary.composeui.effect.EffectPlace
+import it.unibo.alchemist.boundary.composeui.canvas.effectcatalog.EffectCatalog
+import it.unibo.alchemist.boundary.composeui.canvas.grouping.EffectConfiguration
+import it.unibo.alchemist.boundary.composeui.canvas.grouping.EffectPlace
 import it.unibo.alchemist.boundary.composeui.view.inspector.INSPECTOR_SLIDE_MILLIS
 import it.unibo.alchemist.boundary.composeui.view.state.edits.EffectFileEdits
 import it.unibo.alchemist.boundary.composeui.view.theme.Hud

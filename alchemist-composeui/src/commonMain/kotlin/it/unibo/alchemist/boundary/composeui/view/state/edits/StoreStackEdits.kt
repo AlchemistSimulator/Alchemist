@@ -8,9 +8,9 @@
  */
 package it.unibo.alchemist.boundary.composeui.view.state.edits
 
-import it.unibo.alchemist.boundary.composeui.effect.EffectConfiguration
-import it.unibo.alchemist.boundary.composeui.effect.Stackable
-import it.unibo.alchemist.boundary.composeui.effect.Stacking
+import it.unibo.alchemist.boundary.composeui.canvas.Stackable
+import it.unibo.alchemist.boundary.composeui.canvas.grouping.EffectConfiguration
+import it.unibo.alchemist.boundary.composeui.canvas.grouping.Stacking
 import it.unibo.alchemist.boundary.composeui.view.state.ComposeUiStateStore
 
 /** The [stacking] of the effects of [store], changed in it. */

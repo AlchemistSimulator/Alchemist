@@ -13,9 +13,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import it.unibo.alchemist.boundary.composeui.canvas.effectcatalog.EffectCatalog
 import it.unibo.alchemist.boundary.composeui.demo.DemoSession
 import it.unibo.alchemist.boundary.composeui.demo.DemoUiState
-import it.unibo.alchemist.boundary.composeui.effect.EffectCatalog
 import it.unibo.alchemist.boundary.composeui.view.effects.EffectFiles
 import it.unibo.alchemist.boundary.composeui.view.root.AlchemistUiRoot
 import it.unibo.alchemist.boundary.composeui.view.state.ComposeUiController

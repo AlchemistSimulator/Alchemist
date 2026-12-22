@@ -11,18 +11,25 @@ package it.unibo.alchemist.boundary.composeui
 
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.window.ComposeViewport
+import it.unibo.alchemist.boundary.composeui.canvas.coloring.Palette
+import it.unibo.alchemist.boundary.composeui.discovery.PreloadedResources
 import it.unibo.alchemist.boundary.composeui.view.app
 import kotlinx.browser.document
+import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.launch
 import org.jetbrains.skiko.wasm.onWasmReady
 
 /**
- * Starts the UI in the browser, on the demo scene.
+ * Starts the UI in the browser, on the demo scene, once the files of what it discovers are read.
  */
 @OptIn(ExperimentalComposeUiApi::class)
 fun main() {
-    onWasmReady {
-        ComposeViewport(checkNotNull(document.body)) {
-            app()
+    MainScope().launch {
+        PreloadedResources.preload(listOf(Palette.KIND))
+        onWasmReady {
+            ComposeViewport(checkNotNull(document.body)) {
+                app()
+            }
         }
     }
 }

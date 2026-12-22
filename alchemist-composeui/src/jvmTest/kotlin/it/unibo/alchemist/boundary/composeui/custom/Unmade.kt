@@ -10,9 +10,9 @@
 package it.unibo.alchemist.boundary.composeui.custom
 
 import androidx.compose.ui.graphics.drawscope.DrawScope
-import it.unibo.alchemist.boundary.composeui.effect.Effect
-import it.unibo.alchemist.boundary.composeui.effect.SceneEffect
-import it.unibo.alchemist.boundary.composeui.effect.ScreenScene
+import it.unibo.alchemist.boundary.composeui.canvas.Effect
+import it.unibo.alchemist.boundary.composeui.canvas.SceneEffect
+import it.unibo.alchemist.boundary.composeui.canvas.ScreenScene
 import kotlinx.serialization.Serializable
 
 /**

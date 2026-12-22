@@ -16,10 +16,10 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.v2.runComposeUiTest
-import it.unibo.alchemist.boundary.composeui.effect.EffectCatalog
-import it.unibo.alchemist.boundary.composeui.effect.EffectConfiguration
-import it.unibo.alchemist.boundary.composeui.effect.Grid
-import it.unibo.alchemist.boundary.composeui.effect.SimpleEffectGroup
+import it.unibo.alchemist.boundary.composeui.canvas.effectcatalog.EffectCatalog
+import it.unibo.alchemist.boundary.composeui.canvas.effects.Grid
+import it.unibo.alchemist.boundary.composeui.canvas.grouping.EffectConfiguration
+import it.unibo.alchemist.boundary.composeui.canvas.grouping.SimpleEffectGroup
 import it.unibo.alchemist.boundary.composeui.model.AlchemistUiState
 import it.unibo.alchemist.boundary.composeui.util.MemoryEffectFiles
 import it.unibo.alchemist.boundary.composeui.view.state.ComposeUiStateStore

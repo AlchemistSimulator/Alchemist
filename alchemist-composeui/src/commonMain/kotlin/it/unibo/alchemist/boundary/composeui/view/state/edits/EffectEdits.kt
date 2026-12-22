@@ -8,12 +8,12 @@
  */
 package it.unibo.alchemist.boundary.composeui.view.state.edits
 
-import it.unibo.alchemist.boundary.composeui.effect.Effect
-import it.unibo.alchemist.boundary.composeui.effect.EffectConfiguration
-import it.unibo.alchemist.boundary.composeui.effect.EffectGroup
-import it.unibo.alchemist.boundary.composeui.effect.EffectPlace
-import it.unibo.alchemist.boundary.composeui.effect.EffectStacking
-import it.unibo.alchemist.boundary.composeui.effect.GroupStacking
+import it.unibo.alchemist.boundary.composeui.canvas.Effect
+import it.unibo.alchemist.boundary.composeui.canvas.grouping.EffectConfiguration
+import it.unibo.alchemist.boundary.composeui.canvas.grouping.EffectGroup
+import it.unibo.alchemist.boundary.composeui.canvas.grouping.EffectPlace
+import it.unibo.alchemist.boundary.composeui.canvas.grouping.EffectStacking
+import it.unibo.alchemist.boundary.composeui.canvas.grouping.GroupStacking
 import it.unibo.alchemist.boundary.composeui.view.state.ComposeUiStateStore
 
 /**

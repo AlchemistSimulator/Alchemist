@@ -10,8 +10,8 @@
 package it.unibo.alchemist.boundary.composeui
 
 import it.unibo.alchemist.boundary.composeui.SimulationControlsConfig.MAX_UI_FPS
-import it.unibo.alchemist.boundary.composeui.effect.EffectPlace
-import it.unibo.alchemist.boundary.composeui.effect.PlainLinks
+import it.unibo.alchemist.boundary.composeui.canvas.effects.PlainLinks
+import it.unibo.alchemist.boundary.composeui.canvas.grouping.EffectPlace
 import it.unibo.alchemist.boundary.composeui.model.AlchemistUiState
 import it.unibo.alchemist.boundary.composeui.model.InspectorState.NodeGroup
 import it.unibo.alchemist.boundary.composeui.model.QuickJumps

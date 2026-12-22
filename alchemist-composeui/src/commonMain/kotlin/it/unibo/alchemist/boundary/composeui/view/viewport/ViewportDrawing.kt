@@ -17,14 +17,14 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
-import it.unibo.alchemist.boundary.composeui.effect.CornerDrawing
-import it.unibo.alchemist.boundary.composeui.effect.EffectConfiguration
-import it.unibo.alchemist.boundary.composeui.effect.NodeEffect
-import it.unibo.alchemist.boundary.composeui.effect.SceneEffect
-import it.unibo.alchemist.boundary.composeui.effect.ScreenCorner
-import it.unibo.alchemist.boundary.composeui.effect.ScreenLink
-import it.unibo.alchemist.boundary.composeui.effect.ScreenScene
-import it.unibo.alchemist.boundary.composeui.effect.TrailPoint
+import it.unibo.alchemist.boundary.composeui.canvas.CornerDrawing
+import it.unibo.alchemist.boundary.composeui.canvas.NodeEffect
+import it.unibo.alchemist.boundary.composeui.canvas.SceneEffect
+import it.unibo.alchemist.boundary.composeui.canvas.ScreenCorner
+import it.unibo.alchemist.boundary.composeui.canvas.ScreenLink
+import it.unibo.alchemist.boundary.composeui.canvas.ScreenScene
+import it.unibo.alchemist.boundary.composeui.canvas.TrailPoint
+import it.unibo.alchemist.boundary.composeui.canvas.grouping.EffectConfiguration
 import it.unibo.alchemist.boundary.composeui.view.theme.NODE_RADIUS
 import it.unibo.alchemist.boundary.composeui.view.theme.OverlayMargin
 import it.unibo.alchemist.boundary.composeui.view.theme.SELECTED_NODE_INNER_RADIUS
@@ -62,7 +62,16 @@ internal fun DrawScope.drawScene(
         if (!cloning && isDragged(nodeIndex)) position + movingDelta else position
     }
     val centers = frame.visibleNodeIndices.mapNotNull { index -> centerOf(index)?.let { nodes[index] to it } }
-    val scene = DrawnScene(camera, projection, viewportSize, textMeasurer, free, time, trails, clearances) {
+    val scene = DrawnScene(
+        camera,
+        projection,
+        viewportSize,
+        textMeasurer,
+        free,
+        time,
+        trails,
+        clearances,
+    ) {
         frame.visibleEdges.mapNotNull { edge ->
             centerOf(edge.fromIndex)?.let { start -> centerOf(edge.toIndex)?.let { end -> ScreenLink(start, end) } }
         }

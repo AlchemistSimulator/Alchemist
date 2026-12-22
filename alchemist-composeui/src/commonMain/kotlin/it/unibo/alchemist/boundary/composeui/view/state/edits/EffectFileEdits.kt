@@ -9,7 +9,7 @@
 
 package it.unibo.alchemist.boundary.composeui.view.state.edits
 
-import it.unibo.alchemist.boundary.composeui.effect.EffectCatalog
+import it.unibo.alchemist.boundary.composeui.canvas.effectcatalog.EffectCatalog
 import it.unibo.alchemist.boundary.composeui.view.effects.EffectFiles
 import kotlinx.io.IOException
 

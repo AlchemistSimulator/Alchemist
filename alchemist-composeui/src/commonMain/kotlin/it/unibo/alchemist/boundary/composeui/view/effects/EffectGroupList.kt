@@ -18,9 +18,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import it.unibo.alchemist.boundary.composeui.effect.EffectConfiguration
-import it.unibo.alchemist.boundary.composeui.effect.EffectPlace
-import it.unibo.alchemist.boundary.composeui.effect.SimpleEffectGroup
+import it.unibo.alchemist.boundary.composeui.canvas.grouping.EffectConfiguration
+import it.unibo.alchemist.boundary.composeui.canvas.grouping.EffectPlace
+import it.unibo.alchemist.boundary.composeui.canvas.grouping.SimpleEffectGroup
 import it.unibo.alchemist.boundary.composeui.view.controls.HudSwitch
 import it.unibo.alchemist.boundary.composeui.view.inspector.GlyphButton
 import it.unibo.alchemist.boundary.composeui.view.theme.Hud

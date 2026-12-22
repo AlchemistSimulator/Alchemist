@@ -14,10 +14,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.dp
-import it.unibo.alchemist.boundary.composeui.effect.ColorSerializer
-import it.unibo.alchemist.boundary.composeui.effect.Effect
-import it.unibo.alchemist.boundary.composeui.effect.EffectParameter
-import it.unibo.alchemist.boundary.composeui.effect.NodeEffect
+import it.unibo.alchemist.boundary.composeui.canvas.Effect
+import it.unibo.alchemist.boundary.composeui.canvas.EffectParameter
+import it.unibo.alchemist.boundary.composeui.canvas.NodeEffect
+import it.unibo.alchemist.boundary.composeui.canvas.coloring.ColorSerializer
 import it.unibo.alchemist.boundary.modelview.NodeSnapshot
 import kotlinx.serialization.Serializable
 

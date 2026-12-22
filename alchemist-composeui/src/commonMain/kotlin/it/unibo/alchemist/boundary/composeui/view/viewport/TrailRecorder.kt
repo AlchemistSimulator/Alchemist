@@ -9,7 +9,7 @@
 
 package it.unibo.alchemist.boundary.composeui.view.viewport
 
-import it.unibo.alchemist.boundary.composeui.effect.TrailPoint
+import it.unibo.alchemist.boundary.composeui.canvas.TrailPoint
 import it.unibo.alchemist.boundary.modelview.Snapshot
 
 /**

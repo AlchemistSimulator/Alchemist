@@ -9,7 +9,7 @@
 
 package it.unibo.alchemist.boundary.composeui.view.effects
 
-import it.unibo.alchemist.boundary.composeui.effect.EffectGroup
+import it.unibo.alchemist.boundary.composeui.canvas.grouping.EffectGroup
 import it.unibo.alchemist.boundary.composeui.util.Reorderings.moved
 import it.unibo.alchemist.boundary.composeui.util.Reorderings.swapped
 import it.unibo.alchemist.boundary.composeui.util.Reorderings.without

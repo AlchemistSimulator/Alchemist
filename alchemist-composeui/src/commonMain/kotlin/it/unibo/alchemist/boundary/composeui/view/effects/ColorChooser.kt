@@ -38,8 +38,8 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import it.unibo.alchemist.boundary.composeui.effect.ColorSerializer
-import it.unibo.alchemist.boundary.composeui.effect.HsvColor
+import it.unibo.alchemist.boundary.composeui.canvas.coloring.ColorSerializer
+import it.unibo.alchemist.boundary.composeui.canvas.coloring.HsvColor
 import it.unibo.alchemist.boundary.composeui.view.theme.Hud
 import it.unibo.alchemist.boundary.composeui.view.viewport.clickableKeepingShortcuts
 

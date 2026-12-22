@@ -25,21 +25,21 @@ import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.v2.runComposeUiTest
-import it.unibo.alchemist.boundary.composeui.effect.Backdrop
-import it.unibo.alchemist.boundary.composeui.effect.ColorByValue
-import it.unibo.alchemist.boundary.composeui.effect.Effect
-import it.unibo.alchemist.boundary.composeui.effect.EffectCatalog
-import it.unibo.alchemist.boundary.composeui.effect.EffectConfiguration
-import it.unibo.alchemist.boundary.composeui.effect.EffectConfiguration.Companion.DEFAULT_LOOK
-import it.unibo.alchemist.boundary.composeui.effect.EffectGroup
-import it.unibo.alchemist.boundary.composeui.effect.Grid
-import it.unibo.alchemist.boundary.composeui.effect.GroupStacking
-import it.unibo.alchemist.boundary.composeui.effect.NodeValue
-import it.unibo.alchemist.boundary.composeui.effect.Nodes
-import it.unibo.alchemist.boundary.composeui.effect.PlainLinks
-import it.unibo.alchemist.boundary.composeui.effect.ScaleBar
-import it.unibo.alchemist.boundary.composeui.effect.SimpleEffectGroup
-import it.unibo.alchemist.boundary.composeui.effect.Trajectories
+import it.unibo.alchemist.boundary.composeui.canvas.Effect
+import it.unibo.alchemist.boundary.composeui.canvas.effectcatalog.EffectCatalog
+import it.unibo.alchemist.boundary.composeui.canvas.effects.Backdrop
+import it.unibo.alchemist.boundary.composeui.canvas.effects.Grid
+import it.unibo.alchemist.boundary.composeui.canvas.effects.Nodes
+import it.unibo.alchemist.boundary.composeui.canvas.effects.PlainLinks
+import it.unibo.alchemist.boundary.composeui.canvas.effects.ScaleBar
+import it.unibo.alchemist.boundary.composeui.canvas.effects.Trajectories
+import it.unibo.alchemist.boundary.composeui.canvas.grouping.EffectConfiguration
+import it.unibo.alchemist.boundary.composeui.canvas.grouping.EffectConfiguration.Companion.DEFAULT_LOOK
+import it.unibo.alchemist.boundary.composeui.canvas.grouping.EffectGroup
+import it.unibo.alchemist.boundary.composeui.canvas.grouping.GroupStacking
+import it.unibo.alchemist.boundary.composeui.canvas.grouping.SimpleEffectGroup
+import it.unibo.alchemist.boundary.composeui.canvas.values.ColorByValue
+import it.unibo.alchemist.boundary.composeui.canvas.values.ValueSource
 import it.unibo.alchemist.boundary.composeui.model.AlchemistUiState
 import it.unibo.alchemist.boundary.composeui.view.state.ComposeUiStateStore
 import it.unibo.alchemist.boundary.composeui.view.state.edits.EffectEdits
@@ -78,7 +78,7 @@ class EffectsBarTest {
                 byValue = true,
                 palette = "Blend",
                 start = Color.Blue,
-                value = NodeValue(molecule = "seed"),
+                value = ValueSource(molecule = "seed"),
             ),
         )
         val store = showBar(EffectConfiguration(listOf(SimpleEffectGroup("Mine", listOf(nodes)))))
@@ -90,7 +90,7 @@ class EffectsBarTest {
         waitForIdle()
         assertEquals(
             listOf<Effect>(
-                nodes.copy(color = nodes.color.copy(start = Color.Red, value = NodeValue(molecule = "distance"))),
+                nodes.copy(color = nodes.color.copy(start = Color.Red, value = ValueSource(molecule = "distance"))),
             ),
             store.state.effects.groups.single().effects,
         )

@@ -27,9 +27,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import it.unibo.alchemist.boundary.composeui.effect.EffectCatalog
-import it.unibo.alchemist.boundary.composeui.effect.EffectGroup
-import it.unibo.alchemist.boundary.composeui.effect.EffectPlace
+import it.unibo.alchemist.boundary.composeui.canvas.effectcatalog.EffectCatalog
+import it.unibo.alchemist.boundary.composeui.canvas.grouping.EffectGroup
+import it.unibo.alchemist.boundary.composeui.canvas.grouping.EffectPlace
 import it.unibo.alchemist.boundary.composeui.view.controls.DockTextField
 import it.unibo.alchemist.boundary.composeui.view.controls.HudSwitch
 import it.unibo.alchemist.boundary.composeui.view.controls.SettingSwitch

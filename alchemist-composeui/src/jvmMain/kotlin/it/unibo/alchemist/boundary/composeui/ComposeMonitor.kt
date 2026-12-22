@@ -24,11 +24,11 @@ import androidx.compose.ui.window.rememberWindowState
 import it.unibo.alchemist.boundary.OutputMonitor
 import it.unibo.alchemist.boundary.composeui.SimulationControlsConfig.MAX_UI_FPS
 import it.unibo.alchemist.boundary.composeui.SimulationControlsConfig.MIN_UI_FPS
-import it.unibo.alchemist.boundary.composeui.effect.ClassPathEffects
-import it.unibo.alchemist.boundary.composeui.effect.EffectCatalog
-import it.unibo.alchemist.boundary.composeui.effect.EffectConfiguration
-import it.unibo.alchemist.boundary.composeui.effect.SavedEffects
-import it.unibo.alchemist.boundary.composeui.effect.effectGroups
+import it.unibo.alchemist.boundary.composeui.canvas.dsl.effectGroups
+import it.unibo.alchemist.boundary.composeui.canvas.effectcatalog.ClassPathEffects
+import it.unibo.alchemist.boundary.composeui.canvas.effectcatalog.EffectCatalog
+import it.unibo.alchemist.boundary.composeui.canvas.effectcatalog.SavedEffects
+import it.unibo.alchemist.boundary.composeui.canvas.grouping.EffectConfiguration
 import it.unibo.alchemist.boundary.composeui.model.AlchemistUiState
 import it.unibo.alchemist.boundary.composeui.model.QuickJumps
 import it.unibo.alchemist.boundary.composeui.model.SimulationControlsState

@@ -13,10 +13,10 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.unit.IntSize
-import it.unibo.alchemist.boundary.composeui.effect.ScreenCorner
-import it.unibo.alchemist.boundary.composeui.effect.ScreenLink
-import it.unibo.alchemist.boundary.composeui.effect.ScreenScene
-import it.unibo.alchemist.boundary.composeui.effect.TrailPoint
+import it.unibo.alchemist.boundary.composeui.canvas.ScreenCorner
+import it.unibo.alchemist.boundary.composeui.canvas.ScreenLink
+import it.unibo.alchemist.boundary.composeui.canvas.ScreenScene
+import it.unibo.alchemist.boundary.composeui.canvas.TrailPoint
 
 /**
  * The scene of one frame, seen through [camera] and [projection] in a viewport of [viewportSize],

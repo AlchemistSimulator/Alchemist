@@ -38,9 +38,9 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import it.unibo.alchemist.boundary.composeui.effect.ColorSerializer
-import it.unibo.alchemist.boundary.composeui.effect.Effect
-import it.unibo.alchemist.boundary.composeui.effect.EffectParameter
+import it.unibo.alchemist.boundary.composeui.canvas.Effect
+import it.unibo.alchemist.boundary.composeui.canvas.EffectParameter
+import it.unibo.alchemist.boundary.composeui.canvas.coloring.ColorSerializer
 import it.unibo.alchemist.boundary.composeui.util.DisplayValues.formatSignificant
 import it.unibo.alchemist.boundary.composeui.view.components.componentShape
 import it.unibo.alchemist.boundary.composeui.view.controls.DockTextField

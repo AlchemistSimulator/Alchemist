@@ -53,7 +53,9 @@ data class Nodes(
     }
 
     override val nodeRequest: NodeRequest
-        get() = listOf(color, radius, rotation).map(FollowsValue::nodeRequest).fold(NodeRequest(), NodeRequest::plus)
+        get() = listOfNotNull(color, radius, turning)
+            .map(FollowsValue::nodeRequest)
+            .fold(NodeRequest(), NodeRequest::plus)
 
     override val parameters: List<EffectParameter>
         get() = buildList {
@@ -64,19 +66,25 @@ data class Nodes(
             )
             addAll(color.parameters("Color") { copy(color = it) })
             addAll(radius.parameters("Size", SIZES, ZERO_OR_MORE) { copy(radius = it) })
-            addAll(rotation.parameters("Rotation", ANGLES, EVERY_ANGLE) { copy(rotation = it) })
+            turning?.let { turned ->
+                addAll(turned.parameters("Rotation", ANGLES, EVERY_ANGLE) { copy(rotation = it) })
+            }
         }
+
+    // The rotation, only if it changes how the nodes look: otherwise kept, but neither shown nor read.
+    private val turning: NumberByValue?
+        get() = rotation.takeIf { shape.rotationMatters }
 
     override fun DrawScope.cornerDrawings(scene: ScreenScene, opacity: Float): List<CornerDrawing> = listOfNotNull(
         with(color) { keyDrawing(scene, opacity, "Color") },
         with(radius) { keyDrawing(scene, opacity, "Size") },
-        with(rotation) { keyDrawing(scene, opacity, "Rotation") },
+        turning?.run { keyDrawing(scene, opacity, "Rotation") },
     )
 
     override fun DrawScope.draw(node: NodeSnapshot, center: Offset, zoom: Float, opacity: Float) {
         val tint = color.of(node)
         val extent = radius.of(node)
-        val angle = rotation.of(node)
+        val angle = if (shape.rotationMatters) rotation.of(node) else 0f
         if (tint != null && extent != null && angle != null) {
             with(shape) {
                 draw(

@@ -34,18 +34,19 @@ private const val CROSS_WIDTH = 0.5f
  * How a node is drawn.
  *
  * @property label the name shown to the user.
+ * @property rotationMatters whether turning a node changes how it looks.
  */
 @Serializable
-enum class NodeShape(val label: String) {
+enum class NodeShape(val label: String, val rotationMatters: Boolean = true) {
     /** A disc. */
-    DISC("Disc") {
+    DISC("Disc", rotationMatters = false) {
         override fun DrawScope.drawUpright(center: Offset, radius: Float, color: Color) {
             drawCircle(color = color, radius = radius, center = center)
         }
     },
 
     /** The outline of a disc. */
-    RING("Ring") {
+    RING("Ring", rotationMatters = false) {
         override fun DrawScope.drawUpright(center: Offset, radius: Float, color: Color) {
             val width = radius * RING_WIDTH
             drawCircle(color = color, radius = radius - width / 2, center = center, style = Stroke(width = width))

@@ -127,6 +127,17 @@ class NodesTest {
     }
 
     @Test
+    fun `the rotation is offered, keyed and read only for shapes that look different when turned`() {
+        val turned = Nodes(rotation = NumberByValue(0f, byValue = true, lowest = 0f, highest = 360f, value = range))
+        val disc = turned.parameters.map { it.label }
+        assertFalse(disc.any { it.startsWith("Rotation") })
+        assertEquals(NodeRequest(), turned.nodeRequest)
+        val square = turned.copy(shape = NodeShape.SQUARE)
+        assertTrue("Rotation by value" in square.parameters.map { it.label })
+        assertEquals(NodeRequest(molecules = MoleculeRequest.Only(setOf("distance"))), square.nodeRequest)
+    }
+
+    @Test
     fun `the range is set by hand or follows the finite values shown`() {
         val automatic = colored.withColorValue(range.copy(automaticRange = true))
         val values = listOf(4.0, Double.POSITIVE_INFINITY, -2.0, Double.NaN).map { node(numeric(it)) }

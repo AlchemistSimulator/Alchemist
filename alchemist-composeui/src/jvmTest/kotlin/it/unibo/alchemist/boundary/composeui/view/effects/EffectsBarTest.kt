@@ -26,7 +26,6 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.v2.runComposeUiTest
 import it.unibo.alchemist.boundary.composeui.canvas.Effect
-import it.unibo.alchemist.boundary.composeui.canvas.effectcatalog.EffectCatalog
 import it.unibo.alchemist.boundary.composeui.canvas.effects.Backdrop
 import it.unibo.alchemist.boundary.composeui.canvas.effects.Grid
 import it.unibo.alchemist.boundary.composeui.canvas.effects.Nodes
@@ -41,6 +40,7 @@ import it.unibo.alchemist.boundary.composeui.canvas.grouping.SimpleEffectGroup
 import it.unibo.alchemist.boundary.composeui.canvas.values.ColorByValue
 import it.unibo.alchemist.boundary.composeui.canvas.values.ValueSource
 import it.unibo.alchemist.boundary.composeui.model.AlchemistUiState
+import it.unibo.alchemist.boundary.composeui.util.TestCatalogs
 import it.unibo.alchemist.boundary.composeui.view.state.ComposeUiStateStore
 import it.unibo.alchemist.boundary.composeui.view.state.edits.EffectEdits
 import kotlin.test.Test
@@ -165,7 +165,7 @@ class EffectsBarTest {
                 EffectsBar(
                     effects = state.effects,
                     actions = actions,
-                    catalog = EffectCatalog.BUILT_IN,
+                    catalog = TestCatalogs.BUILT_IN,
                     open = open,
                     onOpenChange = { open = it },
                 )

@@ -18,6 +18,7 @@ import it.unibo.alchemist.boundary.composeui.canvas.grouping.EffectConfiguration
 import it.unibo.alchemist.boundary.composeui.canvas.grouping.SimpleEffectGroup
 import it.unibo.alchemist.boundary.composeui.canvas.values.ColorByValue
 import it.unibo.alchemist.boundary.composeui.canvas.values.NumberByValue
+import it.unibo.alchemist.boundary.composeui.util.TestCatalogs
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertContains
@@ -25,7 +26,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 
 class SavedEffectsTest {
-    private val catalog = EffectCatalog.BUILT_IN
+    private val catalog = TestCatalogs.BUILT_IN
 
     @Test
     fun `the effects saved in a file are read back`() {

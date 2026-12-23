@@ -10,14 +10,14 @@
 package it.unibo.alchemist.boundary.composeui.canvas.coloring
 
 import androidx.compose.ui.graphics.Color
-import it.unibo.alchemist.boundary.composeui.canvas.effectcatalog.EffectCatalog
+import it.unibo.alchemist.boundary.composeui.util.TestCatalogs
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlinx.serialization.SerializationException
 
 class ColorSerializerTest {
-    private val json = EffectCatalog.BUILT_IN.json
+    private val json = TestCatalogs.BUILT_IN.json
 
     @Test
     fun `colors are written as hex, alpha last`() {

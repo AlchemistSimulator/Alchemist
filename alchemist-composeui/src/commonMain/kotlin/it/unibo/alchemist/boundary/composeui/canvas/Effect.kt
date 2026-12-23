@@ -9,6 +9,7 @@
 
 package it.unibo.alchemist.boundary.composeui.canvas
 
+import it.unibo.alchemist.boundary.composeui.discovery.Discoverable
 import it.unibo.alchemist.boundary.modelview.NodeRequest
 
 /**
@@ -17,7 +18,7 @@ import it.unibo.alchemist.boundary.modelview.NodeRequest
  * On the JVM, the UI offers every public, `@Serializable` effect on the classpath
  * that can be made without arguments, as when every parameter has a default.
  */
-interface Effect : Stackable<Effect> {
+interface Effect : Stackable<Effect>, Discoverable {
     /** What each node drawn must carry for this effect: by default, its position only. */
     val nodeRequest: NodeRequest
         get() = NodeRequest()

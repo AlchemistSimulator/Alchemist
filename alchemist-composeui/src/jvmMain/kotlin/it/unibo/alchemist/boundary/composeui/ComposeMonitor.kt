@@ -25,7 +25,6 @@ import it.unibo.alchemist.boundary.OutputMonitor
 import it.unibo.alchemist.boundary.composeui.SimulationControlsConfig.MAX_UI_FPS
 import it.unibo.alchemist.boundary.composeui.SimulationControlsConfig.MIN_UI_FPS
 import it.unibo.alchemist.boundary.composeui.canvas.dsl.effectGroups
-import it.unibo.alchemist.boundary.composeui.canvas.effectcatalog.ClassPathEffects
 import it.unibo.alchemist.boundary.composeui.canvas.effectcatalog.EffectCatalog
 import it.unibo.alchemist.boundary.composeui.canvas.effectcatalog.SavedEffects
 import it.unibo.alchemist.boundary.composeui.canvas.grouping.EffectConfiguration
@@ -86,8 +85,8 @@ class ComposeMonitor<T, P : Position<P>> @JvmOverloads constructor(
     private val throttle = SimulationThrottle()
     private val windowTitle = "Alchemist Simulator" + scenario?.let { " ($it)" }.orEmpty()
 
-    // Scanned on first use: when effects are given, while loading, so a broken file stops the simulation at once.
-    private val catalog by lazy { EffectCatalog.BUILT_IN + ClassPathEffects.types() }
+    // Discovered on first use: when effects are given, while loading, so a broken file stops the simulation at once.
+    private val catalog by lazy { EffectCatalog.DISCOVERED }
     private val initialEffects = effects?.takeIf { headAttached }?.let { SavedEffects.read(it, catalog) }
 
     // Saving and loading start from the file of the effects, if they come from one.
@@ -161,7 +160,7 @@ class ComposeMonitor<T, P : Position<P>> @JvmOverloads constructor(
         if (windowStarted.compareAndSet(false, true)) {
             Thread {
                 val screenSize = Toolkit.getDefaultToolkit().screenSize
-                // Scanned here, if not before, off the simulation thread and before the window shows.
+                // Discovered here, if not before, off the simulation thread and before the window shows.
                 val effectCatalog = catalog
                 application {
                     val close = {

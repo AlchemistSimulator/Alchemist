@@ -16,12 +16,12 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.v2.runComposeUiTest
-import it.unibo.alchemist.boundary.composeui.canvas.effectcatalog.EffectCatalog
 import it.unibo.alchemist.boundary.composeui.canvas.effects.Grid
 import it.unibo.alchemist.boundary.composeui.canvas.grouping.EffectConfiguration
 import it.unibo.alchemist.boundary.composeui.canvas.grouping.SimpleEffectGroup
 import it.unibo.alchemist.boundary.composeui.model.AlchemistUiState
 import it.unibo.alchemist.boundary.composeui.util.MemoryEffectFiles
+import it.unibo.alchemist.boundary.composeui.util.TestCatalogs
 import it.unibo.alchemist.boundary.composeui.view.state.ComposeUiStateStore
 import it.unibo.alchemist.boundary.composeui.view.state.edits.DialogEdits
 import it.unibo.alchemist.boundary.composeui.view.state.edits.EffectEdits
@@ -33,7 +33,7 @@ import kotlin.test.assertEquals
 class EffectFileSectionTest {
     private val store = ComposeUiStateStore(AlchemistUiState())
     private val files = MemoryEffectFiles(suggestion = "suggested.json")
-    private val edits = EffectFileEdits(files, EffectCatalog.BUILT_IN, EffectEdits(store), DialogEdits(store))
+    private val edits = EffectFileEdits(files, TestCatalogs.BUILT_IN, EffectEdits(store), DialogEdits(store))
 
     @Test
     fun `the effects are saved to the path suggested, or to the one typed`() = runComposeUiTest {
@@ -49,7 +49,7 @@ class EffectFileSectionTest {
     @Test
     fun `the effects are loaded from the file chosen`() = runComposeUiTest {
         val grid = EffectConfiguration(listOf(SimpleEffectGroup("Grid only", listOf(Grid()))))
-        files.saved["chosen.json"] = EffectCatalog.BUILT_IN.write(grid)
+        files.saved["chosen.json"] = TestCatalogs.BUILT_IN.write(grid)
         files.picked = "chosen.json"
         setContent { EffectFileSection(edits) }
         onNodeWithContentDescription("Choose the effects file").performClick()

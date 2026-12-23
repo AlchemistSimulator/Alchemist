@@ -89,13 +89,13 @@ internal fun GroupEffects(
             )
         }
         if (adding) {
-            catalog.types.forEach { type ->
+            catalog.effects.forEach { effect ->
                 Text(
-                    text = "+ ${type.name}",
+                    text = "+ ${effect.name}",
                     modifier = Modifier.clickableKeepingShortcuts(
-                        onClickLabel = "Add ${type.name}",
+                        onClickLabel = "Add ${effect.name}",
                         onClick = {
-                            actions.effects.add(type.create(), EffectPlace(index, group.effects.size))
+                            actions.effects.add(effect, EffectPlace(index, group.effects.size))
                             adding = false
                         },
                     ),

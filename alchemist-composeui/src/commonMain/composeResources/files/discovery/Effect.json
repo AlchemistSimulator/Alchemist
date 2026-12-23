@@ -1,0 +1,8 @@
+[
+    { "type": "Backdrop" },
+    { "type": "Grid" },
+    { "type": "PlainLinks" },
+    { "type": "Nodes" },
+    { "type": "ScaleBar" },
+    { "type": "Trajectories" }
+]

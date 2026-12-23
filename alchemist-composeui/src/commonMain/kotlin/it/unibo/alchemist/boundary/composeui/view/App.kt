@@ -27,7 +27,7 @@ import it.unibo.alchemist.boundary.composeui.view.state.ComposeUiController
 @Composable
 internal fun app(
     controller: ComposeUiController = remember { ComposeUiController(DemoUiState.initial, ::DemoSession) },
-    catalog: EffectCatalog = EffectCatalog.BUILT_IN,
+    catalog: EffectCatalog = EffectCatalog.DISCOVERED,
     files: EffectFiles? = null,
 ) {
     val state by controller.store.stateFlow.collectAsState()

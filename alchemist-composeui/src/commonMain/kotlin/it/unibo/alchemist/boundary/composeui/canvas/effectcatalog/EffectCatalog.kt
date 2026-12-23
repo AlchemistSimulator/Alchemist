@@ -6,7 +6,6 @@
  * GNU General Public License, with a linking exception,
  * as described in the file LICENSE in the Alchemist distribution's top directory.
  */
-
 package it.unibo.alchemist.boundary.composeui.canvas.effectcatalog
 
 import it.unibo.alchemist.boundary.composeui.canvas.Effect
@@ -17,31 +16,35 @@ import it.unibo.alchemist.boundary.composeui.canvas.effects.PlainLinks
 import it.unibo.alchemist.boundary.composeui.canvas.effects.ScaleBar
 import it.unibo.alchemist.boundary.composeui.canvas.effects.Trajectories
 import it.unibo.alchemist.boundary.composeui.canvas.grouping.EffectConfiguration
+import it.unibo.alchemist.boundary.composeui.discovery.DiscoverableKind
+import it.unibo.alchemist.boundary.composeui.discovery.registryOf
+import kotlin.reflect.KClass
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.modules.PolymorphicModuleBuilder
 import kotlinx.serialization.modules.SerializersModule
 import kotlinx.serialization.modules.polymorphic
 
 /**
- * The effects that can be added: those of [candidates], each once, in their order.
+ * The effects that can be added, with their defaults: those of [candidates] that can be saved, each once.
  */
-internal class EffectCatalog(candidates: List<EffectType<*>>) {
-    /** Every effect that can be added. */
-    val types: List<EffectType<*>> = candidates.distinctBy { it.type }
-
+internal class EffectCatalog(candidates: List<Effect>) {
     /** JSON for the configurations of these effects, with each effect tagged by its [EFFECT_TYPE]. */
     val json: Json = Json {
         prettyPrint = true
         classDiscriminator = EFFECT_TYPE
         serializersModule = SerializersModule {
+            include(BUILT_IN)
             polymorphic(Effect::class) {
-                types.forEach { it.registerIn(this) }
+                candidates.filterNot(::isBuiltIn).distinctBy { it::class }.forEach { register(it::class) }
             }
         }
     }
 
-    /** This catalog, followed by those of [others] not in it. */
-    operator fun plus(others: List<EffectType<*>>): EffectCatalog = EffectCatalog(types + others)
+    /** Every effect that can be added, in the order of the candidates. */
+    val effects: List<Effect> = candidates
+        .distinctBy { it::class }
+        .filter { json.serializersModule.getPolymorphic(Effect::class, it) != null }
 
     /**
      * The configuration saved in [text] by [write].
@@ -57,20 +60,31 @@ internal class EffectCatalog(candidates: List<EffectType<*>>) {
     fun write(configuration: EffectConfiguration): String =
         json.encodeToString(EffectFile.serializer(), EffectFile.of(configuration))
 
+    private fun isBuiltIn(effect: Effect): Boolean = BUILT_IN.getPolymorphic(Effect::class, effect) != null
+
+    private fun <T : Effect> PolymorphicModuleBuilder<Effect>.register(type: KClass<T>) {
+        EffectSerializers.of(type)?.let { subclass(type, it) }
+    }
+
     companion object {
         /** The key telling the type of each effect saved; not `type`, which simulation files use to build objects. */
         const val EFFECT_TYPE = "effectType"
 
-        /** The effects of this module. */
-        val BUILT_IN = EffectCatalog(
-            listOf(
-                EffectType.of { Backdrop() },
-                EffectType.of { Grid() },
-                EffectType.of { PlainLinks() },
-                EffectType.of { Nodes() },
-                EffectType.of { ScaleBar() },
-                EffectType.of { Trajectories() },
-            ),
-        )
+        private val BUILT_IN = SerializersModule {
+            polymorphic(Effect::class) {
+                subclass(Backdrop::class, Backdrop.serializer())
+                subclass(Grid::class, Grid.serializer())
+                subclass(Nodes::class, Nodes.serializer())
+                subclass(PlainLinks::class, PlainLinks.serializer())
+                subclass(ScaleBar::class, ScaleBar.serializer())
+                subclass(Trajectories::class, Trajectories.serializer())
+            }
+        }
+
+        /** The effects, written in files as those of this module. */
+        val KIND: DiscoverableKind<Effect> = DiscoverableKind(Effect::class, BUILT_IN)
+
+        /** The catalog of the effects discovered on this platform. */
+        val DISCOVERED: EffectCatalog by lazy { EffectCatalog(registryOf(KIND).all) }
     }
 }

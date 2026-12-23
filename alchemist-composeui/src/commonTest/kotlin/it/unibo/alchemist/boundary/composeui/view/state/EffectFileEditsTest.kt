@@ -9,12 +9,12 @@
 
 package it.unibo.alchemist.boundary.composeui.view.state
 
-import it.unibo.alchemist.boundary.composeui.canvas.effectcatalog.EffectCatalog
 import it.unibo.alchemist.boundary.composeui.canvas.effects.Grid
 import it.unibo.alchemist.boundary.composeui.canvas.grouping.EffectConfiguration
 import it.unibo.alchemist.boundary.composeui.canvas.grouping.SimpleEffectGroup
 import it.unibo.alchemist.boundary.composeui.model.AlchemistUiState
 import it.unibo.alchemist.boundary.composeui.util.MemoryEffectFiles
+import it.unibo.alchemist.boundary.composeui.util.TestCatalogs
 import it.unibo.alchemist.boundary.composeui.view.state.edits.DialogEdits
 import it.unibo.alchemist.boundary.composeui.view.state.edits.EffectEdits
 import it.unibo.alchemist.boundary.composeui.view.state.edits.EffectFileEdits
@@ -26,7 +26,7 @@ import kotlinx.coroutines.test.runTest
 class EffectFileEditsTest {
     private val store = ComposeUiStateStore(AlchemistUiState())
     private val files = MemoryEffectFiles()
-    private val edits = EffectFileEdits(files, EffectCatalog.BUILT_IN, EffectEdits(store), DialogEdits(store))
+    private val edits = EffectFileEdits(files, TestCatalogs.BUILT_IN, EffectEdits(store), DialogEdits(store))
 
     @Test
     fun `the effects saved are loaded back`() = runTest {

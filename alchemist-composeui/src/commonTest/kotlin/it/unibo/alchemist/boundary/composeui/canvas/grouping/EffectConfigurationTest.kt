@@ -29,6 +29,7 @@ import it.unibo.alchemist.boundary.composeui.canvas.values.ValueKey
 import it.unibo.alchemist.boundary.composeui.canvas.values.ValueScale
 import it.unibo.alchemist.boundary.composeui.canvas.values.ValueSource
 import it.unibo.alchemist.boundary.composeui.model.AlchemistUiState
+import it.unibo.alchemist.boundary.composeui.util.TestCatalogs
 import it.unibo.alchemist.boundary.modelview.MoleculeRequest
 import it.unibo.alchemist.boundary.modelview.NodeRequest
 import it.unibo.alchemist.boundary.modelview.RegionRequest
@@ -193,13 +194,13 @@ class EffectConfigurationTest {
                 ),
             ),
         )
-        val catalog = EffectCatalog.BUILT_IN
+        val catalog = TestCatalogs.BUILT_IN
         assertEquals(effects, catalog.read(catalog.write(effects)))
     }
 
     @Test
     fun `configurations are saved with their format version and effect types, and newer versions are refused`() {
-        val catalog = EffectCatalog.BUILT_IN
+        val catalog = TestCatalogs.BUILT_IN
         val saved = catalog.json.parseToJsonElement(catalog.write(EffectConfiguration.DEFAULT)).jsonObject
         assertEquals(JsonPrimitive(EffectFile.VERSION), saved["version"])
         // Not "type", which simulation files take for a class to build.

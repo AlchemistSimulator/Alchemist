@@ -6,7 +6,6 @@
  * GNU General Public License, with a linking exception,
  * as described in the file LICENSE in the Alchemist distribution's top directory.
  */
-
 package it.unibo.alchemist.boundary.composeui.canvas.effectcatalog
 
 import it.unibo.alchemist.boundary.composeui.canvas.effects.Grid
@@ -14,18 +13,20 @@ import it.unibo.alchemist.boundary.composeui.canvas.grouping.EffectConfiguration
 import it.unibo.alchemist.boundary.composeui.canvas.grouping.SimpleEffectGroup
 import it.unibo.alchemist.boundary.composeui.custom.Halo
 import it.unibo.alchemist.boundary.composeui.custom.Unmade
+import it.unibo.alchemist.boundary.composeui.util.TestCatalogs
 import kotlin.test.Test
 import kotlin.test.assertContains
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 
-class ClassPathEffectsTest {
-    private val catalog = EffectCatalog.BUILT_IN + ClassPathEffects.types()
+class DiscoveredEffectsTest {
+    private val catalog = EffectCatalog.DISCOVERED
 
     @Test
     fun `the effects on the classpath are offered after the built-in ones, if they can be made without arguments`() {
-        val types = catalog.types.map { it.type }
-        assertEquals(EffectCatalog.BUILT_IN.types.map { it.type }, types.take(EffectCatalog.BUILT_IN.types.size))
+        val types = catalog.effects.map { it::class }
+        val builtIn = TestCatalogs.BUILT_IN.effects
+        assertEquals(builtIn, catalog.effects.take(builtIn.size))
         assertContains(types, Halo::class)
         assertFalse(Unmade::class in types)
         assertEquals(types.distinct(), types)

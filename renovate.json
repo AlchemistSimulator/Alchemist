@@ -3,6 +3,7 @@
   "extends": [
     "github>DanySK/renovate-config:kotlin"
   ],
+  "rebaseWhen": "conflicted",
   "packageRules": [
     {
       "description": "Trigger a minor update on some dependencies",

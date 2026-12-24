@@ -262,6 +262,7 @@ public final class LatLongPosition implements GeoPosition {
         return hash;
     }
 
+    @Nonnull
     @Override
     public GeoPosition minus(@Nonnull final GeoPosition other) {
         return ebeOperation((self, o) -> self - o, other);
@@ -279,6 +280,7 @@ public final class LatLongPosition implements GeoPosition {
         return new LatLongPosition(getLatitude() + other[0], getLongitude() + other[1]);
     }
 
+    @Nonnull
     @Override
     public GeoPosition plus(@Nonnull final GeoPosition other) {
         return ebeOperation(Double::sum, other);

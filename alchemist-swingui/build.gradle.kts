@@ -42,6 +42,7 @@ dependencies {
     implementation(libs.oxygen.icons)
     testImplementation(alchemist("test"))
     testRuntimeOnly(incarnation("protelis"))
+    testRuntimeOnly(incarnation("sapere"))
 }
 
 configurations.all {

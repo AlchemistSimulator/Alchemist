@@ -108,23 +108,10 @@ public final class DrawShape implements Effect {
     @Override
     @Deprecated
     public void apply(final Graphics2D g, final Node<?> n, final int x, final int y) {
-        if (molString != molStringCached // NOPMD: pointer comparison is wanted here
-                || incarnation == null
-                || curIncarnation != prevIncarnation) { // NOPMD: pointer comparison is wanted here
-            molStringCached = molString;
-            prevIncarnation = curIncarnation;
-            incarnation = SupportedIncarnations.get(curIncarnation.getCurrent())
-                    .orElseThrow(() -> new IllegalStateException(curIncarnation.getCurrent() + " is not a valid incarnation."));
-            /*
-             * Process in a separate thread: if it fails, does not kill EDT.
-             */
-            final Thread th = new Thread(() -> molecule = incarnation.createMolecule(molString));
-            th.start();
-            try {
-                th.join();
-            } catch (final InterruptedException e) {
-                L.error("Bug.", e);
-            }
+        final boolean needsMolecule = molFilter || molPropertyFilter;
+        if (needsMolecule && (molString != molStringCached // NOPMD: pointer comparison is wanted here
+                || curIncarnation != prevIncarnation)) { // NOPMD: pointer comparison is wanted here
+            updateMolecule();
         }
         if (!molFilter || molecule != null && n.contains(molecule)) {
             final double ks = (scaleFactor.getVal() - MIN_SCALE) * 2 / (double) SCALE_DIFF;
@@ -512,6 +499,22 @@ public final class DrawShape implements Effect {
      */
     public void setWritingPropertyValue(final boolean writingPropertyValue) {
         this.writingPropertyValue = writingPropertyValue;
+    }
+
+    private void updateMolecule() {
+        molStringCached = molString;
+        prevIncarnation = curIncarnation;
+        molecule = null;
+        incarnation = SupportedIncarnations.get(curIncarnation.getCurrent())
+                .orElseThrow(() -> new IllegalStateException(curIncarnation.getCurrent() + " is not a valid incarnation."));
+        if (!molString.isBlank()) {
+            try {
+                molecule = incarnation.createMolecule(molString);
+            } catch (final IllegalArgumentException | IllegalStateException e) {
+                // The molecule is typed by the user, and incarnations can validate it only by creating it.
+                L.warn("Invalid molecule '{}' for incarnation {}", molString, curIncarnation.getCurrent(), e);
+            }
+        }
     }
 
     /**

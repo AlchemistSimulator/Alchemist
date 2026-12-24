@@ -90,7 +90,7 @@ public abstract class AbstractDrawLayers extends AbstractDrawOnce implements Dra
     ) {
         if (layerFilter && (molecule == null || molString != molStringCached)) {
             molStringCached = molString;
-            molecule = environment.getIncarnation().createMolecule(molString);
+            molecule = molString.isBlank() ? null : environment.getIncarnation().createMolecule(molString);
         }
         colorCache = new Color(red.getVal(), green.getVal(), blue.getVal(), alpha.getVal());
         graphics2D.setColor(colorCache);

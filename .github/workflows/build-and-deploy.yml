@@ -54,7 +54,7 @@ jobs:
     steps:
       - name: Checkout
         uses: danysk/action-checkout@e9de212326294d8149a4bd74c85db6c6bc2b6da3 # 0.2.31
-      - uses: DanySK/build-check-deploy-gradle-action@51381e61be6d527c330f3c69913b5c6256fa15ee # 4.0.52
+      - uses: DanySK/build-check-deploy-gradle-action@3172448c901458b160013a3370c48ff84ba14bec # 4.0.54
         with:
           retries-on-failure: 5
           wait-between-retries: 120
@@ -110,7 +110,7 @@ jobs:
     steps:
       - name: Checkout with full history
         uses: danysk/action-checkout@e9de212326294d8149a4bd74c85db6c6bc2b6da3 # 0.2.31
-      - uses: DanySK/build-check-deploy-gradle-action@51381e61be6d527c330f3c69913b5c6256fa15ee # 4.0.52
+      - uses: DanySK/build-check-deploy-gradle-action@3172448c901458b160013a3370c48ff84ba14bec # 4.0.54
         with:
           signing-key: ${{ secrets.SIGNING_KEY }}
           signing-password: ${{ secrets.SIGNING_PASSWORD }}
@@ -378,7 +378,7 @@ jobs:
         uses: actions/setup-node@v7.1.0
         with:
           node-version-file: package.json
-      - uses: DanySK/build-check-deploy-gradle-action@51381e61be6d527c330f3c69913b5c6256fa15ee # 4.0.52
+      - uses: DanySK/build-check-deploy-gradle-action@3172448c901458b160013a3370c48ff84ba14bec # 4.0.54
         env:
           MAKEPKG_IMAGE: ${{ needs.ci-preparation.outputs.makepkg-image }}
         with:

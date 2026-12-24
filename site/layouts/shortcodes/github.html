@@ -23,5 +23,24 @@
     ) -}}
     {{- highlight ($content) ($language) "" -}}
 {{- else -}}
+    {{- if strings.HasSuffix $path ".md" -}}
+        {{- /* Relative links are valid on GitHub, but not in this website: make them absolute.
+            Go regular expressions have no lookahead, so every target gets prefixed,
+            then the prefix is removed from those that were not relative. */ -}}
+        {{- $directory := path.Dir $path -}}
+        {{- $location := printf "%s/%s/" $branch (cond (eq $directory ".") "" (printf "%s/" $directory)) | replaceRE "/+$" "/" -}}
+        {{- $pages := printf "https://github.com/%s/%s/blob/%s" $owner $repo $location -}}
+        {{- $images := printf "https://raw.githubusercontent.com/%s/%s/%s" $owner $repo $location -}}
+        {{- $nonRelative := `([a-zA-Z][a-zA-Z0-9+.-]*:|[#/<)])` -}}
+        {{- $image := `(!\[[^\]]*\]\()` -}}
+        {{- $link := `(\]\()` -}}
+        {{- $reference := `(?m)^( {0,3}\[[^\]^][^\]]*\]:[ \t]*)` -}}
+        {{- range $rule := slice (slice $image $images) (slice $link $pages) (slice $reference $pages) -}}
+            {{- $pattern := index $rule 0 -}}
+            {{- $prefix := index $rule 1 -}}
+            {{- $content = replaceRE $pattern (printf "${1}%s" $prefix) $content -}}
+            {{- $content = replaceRE (printf "%s%s%s" $pattern $prefix $nonRelative) "${1}${2}" $content -}}
+        {{- end -}}
+    {{- end -}}
     {{- $content -}}
 {{- end -}}

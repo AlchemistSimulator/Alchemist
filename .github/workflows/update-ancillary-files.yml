@@ -26,16 +26,24 @@ jobs:
                 ./gradlew dokkaGenerateModuleHtml dokkaGeneratePublicationHtml --dry-run
             done
             ./gradlew kotlinUpgradeYarnLock kotlinWasmUpgradeYarnLock
-          check-command: |
-            git config user.name 'Danilo Pianini [bot]'
-            git config user.email 'danilo.pianini@gmail.com'
-            git add dokka-cache || true
-            git commit -nm 'chore(build): update the javadoc.io cache' || true
-            git pull --rebase --autostash
-            git push
-            git add kotlin-js-store || true
-            git commit -nm 'chore(build): actualize the Kotlin JS store' || true
-            git pull --rebase --autostash
-            git push
+          check-command: true
           should-run-codecov: false
           should-deploy: false
+      # Goes through the merge queue like any other change: direct pushes to master reset the queue.
+      # Uses a personal token: pull requests opened with GITHUB_TOKEN do not trigger the CI.
+      - name: Open or update the pull request
+        uses: peter-evans/create-pull-request@v8.1.4
+        with:
+          token: ${{ secrets.DEPLOYMENT_TOKEN }}
+          base: master
+          branch: ancillary/update-ancillary-files
+          delete-branch: true
+          add-paths: |
+            dokka-cache
+            kotlin-js-store
+          commit-message: 'chore(build): update the ancillary files'
+          committer: 'Danilo Pianini [bot] <danilo.pianini@gmail.com>'
+          author: 'Danilo Pianini [bot] <danilo.pianini@gmail.com>'
+          title: 'chore(build): update the ancillary files'
+          body: Automatic update of the javadoc.io cache and of the Kotlin JS store after the last changes on `master`.
+          labels: ancillary

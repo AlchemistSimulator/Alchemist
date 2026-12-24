@@ -344,11 +344,15 @@ jobs:
     runs-on: ubuntu-26.04
     outputs:
       winget-deploy: ${{ steps.check-released.outputs.has-released }}
+    # Skipped where secrets are unavailable: pull requests from forks, and runs triggered by Dependabot
     if: >-
       !github.event.repository.fork
       && (
         github.event_name != 'pull_request'
-        || github.event.pull_request.head.repo.full_name == github.repository
+        || (
+          github.event.pull_request.head.repo.full_name == github.repository
+          && github.actor != 'dependabot[bot]'
+        )
       )
     steps:
       - name: Checkout

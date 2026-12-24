@@ -12,6 +12,7 @@ import Libs.incarnation
 import com.github.spotbugs.snom.SpotBugsTask
 import com.sun.net.httpserver.HttpExchange
 import com.sun.net.httpserver.HttpServer
+import de.aaschmid.gradle.plugins.cpd.Cpd
 import dev.detekt.gradle.Detekt
 import io.ktor.util.reflect.typeInfo
 import it.unibo.alchemist.build.id
@@ -93,6 +94,25 @@ allprojects {
                 .map { "${File.separator}$it${File.separator}" }
                 .any { it in absolutePath }
         }
+    }
+
+    // QUICK CHECK
+
+    tasks.register("quickCheck") {
+        group = LifecycleBasePlugin.VERIFICATION_GROUP
+        description = "Runs the static analysis, and the JVM tests on a single JVM, skipping JS tests and packaging."
+        dependsOn(tasks.withType<Checkstyle>())
+        dependsOn(tasks.withType<Cpd>())
+        dependsOn(tasks.withType<Detekt>())
+        dependsOn(tasks.withType<SpotBugsTask>())
+        /*
+         * These tasks are selected by name, as their types do not fit:
+         * - ktlintCheck: KtLintCheckTask only collects the style violations, without failing.
+         *   The build is failed by GenerateReportsTask, but its instances include those that also format the code;
+         * - spotlessCheck: Spotless is applied in a single module, its types are not visible from this script;
+         * - test and jvmTest: selecting by type would also include the tests on the other JVMs.
+         */
+        dependsOn(tasks.named { it in setOf("jvmTest", "ktlintCheck", "spotlessCheck", "test") })
     }
 
     // PUBLISHING

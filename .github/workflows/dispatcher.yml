@@ -1,11 +1,9 @@
 name: CI/CD
 on:
   push:
-    # Disables the branch builds for some branches,
-    # the dispatcher for PRs should get triggered anyway
-    branches-ignore:
-      # Dependabot branch builds disabled as they do not access secrets
-      - 'dependabot/**'
+    # Pull requests are built through the pull_request event
+    branches:
+      - master
     paths-ignore:
       - '.gitignore'
       - '.mergify.yml'
@@ -15,37 +13,39 @@ on:
   pull_request:
   workflow_dispatch:
 
+# Shared with full-ci-on-label.yml, so that runs on the same pull request supersede each other
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event.number || github.ref }}
-  cancel-in-progress: ${{ !contains(github.ref, 'master') }}
+  group: ci-cd-${{ github.event.number || github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/master' }}
 
 jobs:
-  inspect:
+  # Quick CI: default for pull requests
+  quick-check:
+    if: >-
+      github.event_name == 'pull_request'
+      && !startsWith(github.head_ref, 'mergify/merge-queue/')
+      && !contains(github.event.pull_request.labels.*.name, 'full-ci')
     runs-on: ubuntu-26.04
-    if: false
+    timeout-minutes: 90
     steps:
-      - run: |
-          echo 'github.event_name = ${{ github.event_name }}'
-          echo 'github.event.pull_request.head.repo.full_name = ${{ github.event.pull_request.head.repo.full_name }}'
-          echo 'github.repository = ${{ github.repository }}'
-          echo 'github.head_ref = ${{ github.head_ref }}'
-  dispatcher:
-    runs-on: ubuntu-26.04
-    # This filter blocks all pull-request builds that also have a branch build.
-    # Called workflows inherit the event, so, internally the workflow can distinguish.
-    # If the event is not a pull request, then the build should run
-    # (it is either a branch push or a dispatched workflow).
-    # If the pull request comes from another repo, then the build should run.
-    # If the pull request is from a dependabot branch, it should run, as
-    # the dispatcher is disabled for dependabot branch builds.
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+      - name: Compute the Java version
+        id: java-version
+        run: ruby -e 'puts("java-version=#{/^minJavaVersion\s*=\s*(\d+)$/.match(File.read("gradle.properties"))[1]}")' >> $GITHUB_OUTPUT
+      - uses: DanySK/build-check-deploy-gradle-action@51381e61be6d527c330f3c69913b5c6256fa15ee # 4.0.52
+        with:
+          build-command: true
+          check-command: ./gradlew --parallel quickCheck
+          java-version: ${{ steps.java-version.outputs.java-version }}
+          should-run-codecov: false
+          should-deploy: false
+  # Full CI: pushes to master, manual dispatch, merge queue draft pull requests (mergify/merge-queue/*),
+  # and pull requests labeled `full-ci` (Mergify adds the label to pull requests that failed in the queue)
+  ci-cd:
     if: >-
       github.event_name != 'pull_request'
-      || github.event.pull_request.head.repo.full_name != github.repository
-      || startsWith(github.head_ref, 'dependabot/')
-    steps:
-      - run: 'true'
-  ci-cd:
-    needs:
-      - dispatcher
+      || startsWith(github.head_ref, 'mergify/merge-queue/')
+      || contains(github.event.pull_request.labels.*.name, 'full-ci')
     uses: ./.github/workflows/build-and-deploy.yml
     secrets: inherit

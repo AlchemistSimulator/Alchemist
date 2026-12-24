@@ -14,6 +14,7 @@ import it.unibo.alchemist.model.sapere.dsl.ITree;
 import it.unibo.alchemist.model.sapere.dsl.ITreeNode;
 import it.unibo.alchemist.model.sapere.dsl.parser.Exp;
 import it.unibo.alchemist.model.sapere.dsl.parser.ParseException;
+import it.unibo.alchemist.model.sapere.dsl.parser.TokenMgrError;
 import org.danilopianini.lang.HashString;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -323,7 +324,7 @@ public final class Expression implements IExpression {
             astType = rootNode.getType();
             astData = rootNode.getData();
             syntactic = ast.toHashString();
-        } catch (ParseException e) {
+        } catch (ParseException | TokenMgrError e) {
             throw new IllegalStateException("Unable to parse LSA <" + s + ">", e);
         }
     }

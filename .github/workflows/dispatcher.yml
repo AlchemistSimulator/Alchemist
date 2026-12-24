@@ -33,7 +33,7 @@ jobs:
       - name: Compute the Java version
         id: java-version
         run: ruby -e 'puts("java-version=#{/^minJavaVersion\s*=\s*(\d+)$/.match(File.read("gradle.properties"))[1]}")' >> $GITHUB_OUTPUT
-      - uses: DanySK/build-check-deploy-gradle-action@51381e61be6d527c330f3c69913b5c6256fa15ee # 4.0.52
+      - uses: DanySK/build-check-deploy-gradle-action@3172448c901458b160013a3370c48ff84ba14bec # 4.0.54
         with:
           build-command: true
           check-command: ./gradlew --parallel quickCheck

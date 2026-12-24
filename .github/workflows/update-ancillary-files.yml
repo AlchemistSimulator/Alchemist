@@ -32,7 +32,7 @@ jobs:
       # Goes through the merge queue like any other change: direct pushes to master reset the queue.
       # Uses a personal token: pull requests opened with GITHUB_TOKEN do not trigger the CI.
       - name: Open or update the pull request
-        uses: peter-evans/create-pull-request@v8.1.4
+        uses: peter-evans/create-pull-request@197560e40247a4a511e4a792e6dbcfbcabd37b03 # v8.1.4
         with:
           token: ${{ secrets.DEPLOYMENT_TOKEN }}
           base: master

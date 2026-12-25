@@ -1,3 +1,35 @@
+## [50.0.9](https://github.com/AlchemistSimulator/Alchemist/compare/50.0.8...50.0.9) (2026-12-25)
+
+### Dependency updates
+
+* **deps:** update danysk/makepkg docker tag to v2.1.3 ([6dfa7f6](https://github.com/AlchemistSimulator/Alchemist/commit/6dfa7f6500ae971c939146a463e7250a4502c303))
+* **deps:** update dependency io.ktor.plugin to v3.6.2 ([#5770](https://github.com/AlchemistSimulator/Alchemist/issues/5770)) ([c97225a](https://github.com/AlchemistSimulator/Alchemist/commit/c97225abc6ea9192943e05c4dfee98ed795f2638))
+* **deps:** update dependency org.mockito:mockito-core to v5.25.0 ([#5772](https://github.com/AlchemistSimulator/Alchemist/issues/5772)) ([3dbb2ee](https://github.com/AlchemistSimulator/Alchemist/commit/3dbb2ee286276322a84a0f13d1796b069f40e82a))
+* **deps:** update gradle to v9.9.3 ([#5773](https://github.com/AlchemistSimulator/Alchemist/issues/5773)) ([fb7f690](https://github.com/AlchemistSimulator/Alchemist/commit/fb7f6904ecd9873c1fe34f0d035bef7d8e5f6dda))
+* **deps:** update node.js to 26.14 ([#5818](https://github.com/AlchemistSimulator/Alchemist/issues/5818)) ([6a79c45](https://github.com/AlchemistSimulator/Alchemist/commit/6a79c45fd891a546d93ad17697167071de441e5f))
+
+### Bug Fixes
+
+* **maps:** add `@Nonnull` annotation to `LatLongPosition.minus` and `LatLongPosition.plus` ([#5823](https://github.com/AlchemistSimulator/Alchemist/issues/5823)) ([28ff7c9](https://github.com/AlchemistSimulator/Alchemist/commit/28ff7c934b9ab11105ad16e83d5996f6dbb6b7d3))
+* **swingui:** do not create molecules from blank specifications in effects ([#5819](https://github.com/AlchemistSimulator/Alchemist/issues/5819)) ([7a5a8b4](https://github.com/AlchemistSimulator/Alchemist/commit/7a5a8b496145c5e304590cf9fe00fc9371588764))
+
+### Build and continuous integration
+
+* **deps:** update danysk/build-check-deploy-gradle-action action to v4.1.0 ([5e0df36](https://github.com/AlchemistSimulator/Alchemist/commit/5e0df367ca187fa4d34fd56783005646ca2f6d39))
+* enable parallel tool execution in recent Gradle ([#5815](https://github.com/AlchemistSimulator/Alchemist/issues/5815)) ([d0dcb29](https://github.com/AlchemistSimulator/Alchemist/commit/d0dcb29228ca2aa22b365a4fdcf8ae819e773fdd))
+* keep the build artifacts for three days ([#5840](https://github.com/AlchemistSimulator/Alchemist/issues/5840)) ([edc683f](https://github.com/AlchemistSimulator/Alchemist/commit/edc683f04256d35ec8d38382a51ad2b16e942345))
+* merge the build and assemble jobs to use a single macOS runner per run ([a497690](https://github.com/AlchemistSimulator/Alchemist/commit/a49769010aa3022d3efe48e9fe081e4fdd26fa75))
+* pin create-pull-request to a full commit hash ([#5838](https://github.com/AlchemistSimulator/Alchemist/issues/5838)) ([b5d9256](https://github.com/AlchemistSimulator/Alchemist/commit/b5d9256cc5b9a8256e98fa5d57b6927c86300dec))
+* **renovate:** rebase pull requests only on conflicts, as the merge queue tests them on the latest master ([04288ee](https://github.com/AlchemistSimulator/Alchemist/commit/04288ee03845b92681bef57c8a76fd2c0850f758))
+* switch to Mergify merge queues (see [#5824](https://github.com/AlchemistSimulator/Alchemist/issues/5824)) ([63461b8](https://github.com/AlchemistSimulator/Alchemist/commit/63461b8cc72c8c2d5c16fbbf2d98b219f6f2a0c7))
+* treat job cancellation as failures ([be2c602](https://github.com/AlchemistSimulator/Alchemist/commit/be2c602bb9fe64969cc891b097513a139689b6fd))
+* update the Gradle daemon JVM to Java 25 ([#5822](https://github.com/AlchemistSimulator/Alchemist/issues/5822)) ([5e2c523](https://github.com/AlchemistSimulator/Alchemist/commit/5e2c52332ecfb744e43a659f3c66f826fd6e3137))
+* **website:** resolve relative links in Markdown files included from GitHub ([#5827](https://github.com/AlchemistSimulator/Alchemist/issues/5827)) ([3609bc1](https://github.com/AlchemistSimulator/Alchemist/commit/3609bc191b268ae0b999cf1f693313fb47971be3))
+
+### General maintenance
+
+* **build:** update the javadoc.io cache ([6f5d82a](https://github.com/AlchemistSimulator/Alchemist/commit/6f5d82a7329799a570f6d08bae9134b6645ef64a))
+
 ## [50.0.8](https://github.com/AlchemistSimulator/Alchemist/compare/50.0.7...50.0.8) (2026-11-24)
 
 ### Dependency updates

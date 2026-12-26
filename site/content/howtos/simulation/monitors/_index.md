@@ -7,21 +7,19 @@ summary = "Create custom monitors to track simulation progression and interact w
 
 In Alchemist, custom monitors provide a flexible way to observe the progression of simulations and respond to standard hooks. To set up a custom monitor, follow the steps below:
 
-1. **Extend the OutputMonitor Class:**
-   Create a new class extending the {{%api package="boundary" class="OutputMonitor" %}} class.
-    ```kotlin
-    package it.unibo.foo
-    import it.unibo.alchemist.model.boundary.OutputMonitor
-    import it.unibo.alchemist.model.interfaces.Position
+1. **Implement the OutputMonitor interface:**
+   Create a new class implementing {{% api package="boundary" class="OutputMonitor" %}},
+   and override the methods corresponding to the events of interest.
+   All of them are optional.
+   For instance, this monitor keeps track of whether the simulation has been initialized and whether it has finished:
 
-    class FooMonitor<T, P : Position<P>> : OutputMonitor<T, P>()
-    ```
+   {{< code path="alchemist-loading/src/test/kotlin/another/location/SimpleMonitor.kt" >}}
 
-2. **Update Simulation Configuration:**
-   Add your custom monitor to the simulation configuration file.
-    ```yaml
-    incarnation: protelis
+2. **Update the simulation configuration:**
+   Add your custom monitor to the simulation configuration file:
 
-    monitors:
-      - type: it.unibo.foo.FooMonitor
-    ```
+   {{< code path="alchemist-loading/src/test/resources/testmonitors.yml" >}}
+
+   When using the [Kotlin DSL](/reference/kotlin-dsl/), call `monitor(SimpleMonitor())` in the simulation block.
+
+[Write custom model components](/howtos/extensions/components/) explains how custom classes are found and loaded.

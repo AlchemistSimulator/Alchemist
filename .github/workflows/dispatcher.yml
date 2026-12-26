@@ -36,7 +36,7 @@ jobs:
       - uses: DanySK/build-check-deploy-gradle-action@26ec7d06953ccaa851ff420a562be1050939d450 # 4.1.0
         with:
           build-command: true
-          check-command: ./gradlew --parallel quickCheck
+          check-command: ./gradlew quickCheck
           java-version: ${{ steps.java-version.outputs.java-version }}
           should-run-codecov: false
           should-deploy: false

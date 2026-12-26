@@ -50,6 +50,7 @@ buildProfile/
 
 # Other
 dokka-cache/no-javadoc.json
+graphify-out/
 node_modules/
 .kotlintest/
 **/*.kotlintest*/*

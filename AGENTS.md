@@ -2,12 +2,12 @@
 
 Use repository-defined Gradle tasks from the repository root. Do not replace them with ad hoc shell commands or per-tool alternatives.
 
-Run `./gradlew --parallel build` as the final validation step for any non-trivial change. If that fails, keep fixing the change and rerun until it passes or you hit an external blocker.
+Run `./gradlew build` as the final validation step for any non-trivial change. If that fails, keep fixing the change and rerun until it passes or you hit an external blocker.
 
 Format before the final validation run:
-- If you changed Kotlin files, run `./gradlew --parallel ktlintFormat`.
-- If you changed Scala files in `alchemist-incarnation-scafi`, run `./gradlew --parallel alchemist-incarnation-scafi:spotlessApply`.
-- After formatting, rerun the relevant verification tasks and finish with `./gradlew --parallel build`.
+- If you changed Kotlin files, run `./gradlew ktlintFormat`.
+- If you changed Scala files in `alchemist-incarnation-scafi`, run `./gradlew alchemist-incarnation-scafi:spotlessApply`.
+- After formatting, rerun the relevant verification tasks and finish with `./gradlew build`.
 
 Use narrower Gradle tasks only to iterate faster while working. Do not stop at `assemble`, `test`, or module-local checks when the change affects shared code, build logic, or release behavior.
 
@@ -50,6 +50,10 @@ Apart from private helpers going last, do not sort by visibility, and do not reo
 Initialization order overrides every other ordering rule: fields, properties, and initializer blocks run in declaration order, so a member that reads another one during initialization must stay after it.
 Reorder members only in the classes a change already touches, in a separate `style` commit unless asked otherwise.
 
+Do not leave empty lines within method bodies: use them only to separate methods and classes.
+
+Prefer `kotlin.test` over Kotest when possible.
+
 Do not suppress warnings unless there is no real fix. Every suppression must be narrowly scoped and explained with a short justification next to the suppression site.
 
 Treat generated files, caches, and build outputs as non-source artifacts. Do not commit them unless the task explicitly requires it.
@@ -64,5 +68,9 @@ Prefer release-aware commit types:
 - Use `chore(core-deps)` for dependency updates expected to trigger a patch release.
 - Use `test`, `ci`, `build`, `style`, `refactor`, and other `chore(...)` scopes for non-release maintenance work.
 - Use `chore(...)` or `ci(...)`, not `docs(...)`, for changes to agent instructions, skills, or automation policy.
+
+Title pull requests as Conventional Commits: they are squash-merged, and the title becomes the commit message. Apply the `auto-update-rebase` label to the pull requests you open.
+
+To try a simulation without the graphical interface, build the project and run `CI=true java -jar ./build/shadow/alchemist-full-*-all.jar run <simulation-file>`. Example simulations are in the `src/test/resources` directory of the modules.
 
 If you touch the documentation site or Hugo pipeline, initialize submodules with `git submodule update --init --recursive` before running the relevant website tasks.

@@ -7,7 +7,7 @@ tags = ["simulation", "aggregate computing", "Self-adaptive Networks", "Self-org
 hidden = true
 +++
 
-From {{< cite doi="https://doi.org/10.1109/ACSOS66086.2025.00017" >}}
+From {{< cite doi="https://doi.org/10.1109/ACSOS66086.2025.00019" >}}
 
 Simulation and detailed description publicly available at [https://github.com/anitvam/experiment-2025-acsos-ship-clustered-comm](https://github.com/anitvam/experiment-2025-acsos-ship-clustered-comm) [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.18299761.svg)](https://doi.org/10.5281/zenodo.18299761).
 

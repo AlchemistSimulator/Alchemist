@@ -13,6 +13,17 @@ Use narrower Gradle tasks only to iterate faster while working. Do not stop at `
 
 Preserve the existing multi-module structure. Keep changes small, local, and consistent with the style already used in the touched module. Avoid mixing unrelated refactors into a focused fix.
 
+The website sources document the architecture. Before changing one of these areas, read the corresponding page, and update it in the same change if what it describes is no longer true:
+- Model entities and incarnations: `site/content/explanation/metamodel/_index.md`.
+- Reactions, conditions, and time distributions: `site/content/explanation/metamodel/reaction-scheduling/_index.md`.
+- Engine, scheduler, and simulation threading: `site/content/explanation/engine/_index.md`.
+- New loadable components (actions, conditions, exporters, and so on): `site/content/howtos/extensions/components/_index.md`.
+- New incarnations: `site/content/howtos/extensions/incarnation/_index.md`.
+
+The modules are listed in `settings.gradle.kts`.
+
+Keep a single source of truth for every piece of information: link to it or embed it, instead of duplicating it.
+
 Order the members of Java classes, interfaces, and enums as follows, extending the Checkstyle `DeclarationOrder` and `InnerTypeLast` checks:
 1. Static fields.
 2. Static initializers.

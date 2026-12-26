@@ -55,7 +55,7 @@ develocity {
 gitHooks {
     commitMsg { conventionalCommits() }
     preCommit {
-        tasks("ktlintCheck", "spotlessCheck", "--parallel")
+        tasks("ktlintCheck", "spotlessCheck")
     }
     createHooks(overwriteExisting = true)
 }

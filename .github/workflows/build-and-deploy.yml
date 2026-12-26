@@ -59,7 +59,7 @@ jobs:
           retries-on-failure: 5
           wait-between-retries: 120
           build-command: |
-            ./gradlew ${{ needs.ci-preparation.outputs.force-version }} hugoBuild performWebsiteStringReplacements --parallel && break
+            ./gradlew ${{ needs.ci-preparation.outputs.force-version }} hugoBuild performWebsiteStringReplacements && break
           check-command: true
           java-version: ${{ needs.ci-preparation.outputs.java-version }}
           should-run-codecov: false

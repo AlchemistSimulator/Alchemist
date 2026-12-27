@@ -456,7 +456,7 @@ jobs:
           .\wingetcreate.exe update $env:packageID --version $packageVersion --urls "$installerUrl" --submit --token $gitToken
 
   success:
-    runs-on: ubuntu-26.04
+    runs-on: ubuntu-slim
     needs:
       - build
       - build-website

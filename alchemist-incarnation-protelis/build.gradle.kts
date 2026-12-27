@@ -28,7 +28,11 @@ dependencies {
     // API
     api(alchemist("api"))
     api(alchemist("implementationbase"))
-    api(libs.bundles.protelis)
+    api(libs.bundles.protelis) {
+        // Only used by Xtext's ClasspathScanner; version 5 breaks other modules.
+        // Can be removed once all dependencies target clasgraph v5+.3
+        exclude(group = libs.classgraph.map { it.group }.get())
+    }
     // IMPLEMENTATION
     implementation(alchemist("maps"))
     implementation(alchemist("physics"))

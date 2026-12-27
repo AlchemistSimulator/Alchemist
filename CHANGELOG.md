@@ -1,3 +1,35 @@
+## [51.0.0](https://github.com/AlchemistSimulator/Alchemist/compare/50.0.9...51.0.0) (2026-12-27)
+
+### ⚠ BREAKING CHANGES
+
+* require Java 25+ (#5888)
+
+### Features
+
+* require Java 25+ ([#5888](https://github.com/AlchemistSimulator/Alchemist/issues/5888)) ([54dd7a5](https://github.com/AlchemistSimulator/Alchemist/commit/54dd7a52931fe52ca7d8d00280df0b609c306719))
+
+### Dependency updates
+
+* **deps:** update dependency io.mockk:mockk to v1.14.13 ([#5809](https://github.com/AlchemistSimulator/Alchemist/issues/5809)) ([ec0491e](https://github.com/AlchemistSimulator/Alchemist/commit/ec0491ea400ea37f27f330e826c2c9d653acb8e5))
+* **deps:** update node.js to 26.15 ([#5798](https://github.com/AlchemistSimulator/Alchemist/issues/5798)) ([cfd00c1](https://github.com/AlchemistSimulator/Alchemist/commit/cfd00c124acb2ea96156099b375afc6a62fb51cb))
+* **deps:** update plugin com.gradle.develocity to v4.6.2 ([#5793](https://github.com/AlchemistSimulator/Alchemist/issues/5793)) ([5839c9e](https://github.com/AlchemistSimulator/Alchemist/commit/5839c9e6a9be1472138910334d8a30cc234ca31a))
+* **deps:** update plugin jpackage to v2.1.1 ([#5816](https://github.com/AlchemistSimulator/Alchemist/issues/5816)) ([ef96c84](https://github.com/AlchemistSimulator/Alchemist/commit/ef96c84a263eea03982ac90a5e4f01bb97c9e568))
+* **deps:** update plugin multijvmtesting to v4.5.16 ([#5817](https://github.com/AlchemistSimulator/Alchemist/issues/5817)) ([05df725](https://github.com/AlchemistSimulator/Alchemist/commit/05df7259af2a2a51ff94bc9fec0d85fbd348ebbb))
+
+### Documentation
+
+* **website:** fix the monitors page, drop the  organization one, create pages to create custom components, custom incarnations, and Kotlin DSL scripts. Update the agent instructions accordingly. ([#5893](https://github.com/AlchemistSimulator/Alchemist/issues/5893)) ([fe91a4e](https://github.com/AlchemistSimulator/Alchemist/commit/fe91a4ec68391a572a5e35d38499d6fe8b7f0ecb))
+
+### Build and continuous integration
+
+* **agent:** make AGENTS.md the single source of agent instructions ([#5887](https://github.com/AlchemistSimulator/Alchemist/issues/5887)) ([a884b32](https://github.com/AlchemistSimulator/Alchemist/commit/a884b32492d6d940d15d06b6ef405264a5429129))
+* **deps:** update actions/setup-node action to v7.2.0 ([#5820](https://github.com/AlchemistSimulator/Alchemist/issues/5820)) ([667ee38](https://github.com/AlchemistSimulator/Alchemist/commit/667ee3864b1b56c44100bf62a377579ba7a9aa37))
+
+### General maintenance
+
+* **build:** update the ancillary files ([#5875](https://github.com/AlchemistSimulator/Alchemist/issues/5875)) ([255d94e](https://github.com/AlchemistSimulator/Alchemist/commit/255d94e774be196dda90cb0965a7d0186e79d630))
+* ignore the `graphify-out` folder ([#5894](https://github.com/AlchemistSimulator/Alchemist/issues/5894)) ([04359f6](https://github.com/AlchemistSimulator/Alchemist/commit/04359f6f3507f6c5781260857605e3150c6851dc))
+
 ## [50.0.9](https://github.com/AlchemistSimulator/Alchemist/compare/50.0.8...50.0.9) (2026-12-25)
 
 ### Dependency updates

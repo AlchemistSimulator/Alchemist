@@ -130,7 +130,10 @@ allprojects {
  */
 evaluationDependsOnChildren()
 
-val dokkaGlobalClasspath = configurations.create("dokkaGlobalClasspath")
+val dokkaGlobalClasspath = configurations.create("dokkaGlobalClasspath") {
+    // Dokka's bundled compiler cannot read the metadata of standard libraries newer than the Kotlin version in use
+    resolutionStrategy.force(libs.kotlin.stdlib)
+}
 dependencies {
     // Depend on subprojects whose presence is necessary to run
     listOf("api", "engine", "loading").forEach { api(alchemist(it)) } // Execution requirements

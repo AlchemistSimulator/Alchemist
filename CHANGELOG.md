@@ -1,3 +1,25 @@
+## [51.0.1](https://github.com/AlchemistSimulator/Alchemist/compare/51.0.0...51.0.1) (2026-12-27)
+
+### Dependency updates
+
+* **deps:** update dependency org.eclipse.jgit:org.eclipse.jgit to v8 ([#5821](https://github.com/AlchemistSimulator/Alchemist/issues/5821)) ([ee6fe27](https://github.com/AlchemistSimulator/Alchemist/commit/ee6fe2763c9b407e79b816a49070674fccc8b5eb))
+* **deps:** update dependency org.eclipse.jgit:org.eclipse.jgit to v8 ([#5901](https://github.com/AlchemistSimulator/Alchemist/issues/5901)) ([a1186c6](https://github.com/AlchemistSimulator/Alchemist/commit/a1186c677b8a7c3e4c203720477c2d1c5bd70a0f))
+* **deps:** update dependency site/themes/hugo-theme-relearn to v9 ([#5814](https://github.com/AlchemistSimulator/Alchemist/issues/5814)) ([3227f0a](https://github.com/AlchemistSimulator/Alchemist/commit/3227f0af718628954b81dbb48a25d02a3e36904d))
+
+### Performance improvements
+
+* **euclidean-geometry:** skip exact intersection for shapes with disjoint bounding boxes ([#5911](https://github.com/AlchemistSimulator/Alchemist/issues/5911)) ([725efaa](https://github.com/AlchemistSimulator/Alchemist/commit/725efaa3af60342351841ffd6a615e0ff38bdf82))
+
+### Build and continuous integration
+
+* **protelis:** exclude classgraph from the dependencies of Protelis, to avoid it pulling incompatible versions ([#5908](https://github.com/AlchemistSimulator/Alchemist/issues/5908)) ([77a2297](https://github.com/AlchemistSimulator/Alchemist/commit/77a2297a6940e69e8b2df3122d29eaa4690c0831))
+* switch `success` to ubuntu-slim ([#5909](https://github.com/AlchemistSimulator/Alchemist/issues/5909)) ([8461289](https://github.com/AlchemistSimulator/Alchemist/commit/8461289366aefe67094ab6ce554ad8c81a5cb4db))
+
+### General maintenance
+
+* **build:** update the ancillary files ([#5913](https://github.com/AlchemistSimulator/Alchemist/issues/5913)) ([e714fda](https://github.com/AlchemistSimulator/Alchemist/commit/e714fdaa280f55324ab468c44b404ad4f05f5748))
+* cleanup the `--parallel` flags around the code (the project is parallel by default) ([#5886](https://github.com/AlchemistSimulator/Alchemist/issues/5886)) ([8856fe5](https://github.com/AlchemistSimulator/Alchemist/commit/8856fe5af5bdc06275e8f71e47762eaebdbf73c6))
+
 ## [51.0.0](https://github.com/AlchemistSimulator/Alchemist/compare/50.0.9...51.0.0) (2026-12-27)
 
 ### ⚠ BREAKING CHANGES

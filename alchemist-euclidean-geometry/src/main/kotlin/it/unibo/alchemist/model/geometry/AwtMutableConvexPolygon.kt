@@ -122,11 +122,15 @@ open class AwtMutableConvexPolygon(
 
     /**
      * Delegated to [java.awt.geom.Area], this is accurate and does not consider adjacent
-     * shapes to be intersecting.
+     * shapes to be intersecting. Since building [Area]s is expensive, shapes whose bounding boxes
+     * do not overlap are ruled out first.
      */
-    override fun intersects(shape: Shape): Boolean = with(Area(asAwtShape())) {
-        intersect(Area(shape))
-        !isEmpty
+    override fun intersects(shape: Shape): Boolean = asAwtShape().let { thisShape ->
+        thisShape.bounds2D.intersects(shape.bounds2D) &&
+            with(Area(thisShape)) {
+                intersect(Area(shape))
+                !isEmpty
+            }
     }
 
     /**

@@ -45,6 +45,25 @@ jobs:
         id: makepkg-image
         run: echo "image-name=$(grep 'FROM danysk/makepkg' < deps-utils/Dockerfile | sed 's/FROM //')" >> $GITHUB_OUTPUT
 
+  # Computes the operating systems to leave out of the build: macOS runs only on master
+  compute-exclusions:
+    runs-on: ubuntu-slim
+    outputs:
+      exclude: ${{ steps.macos.outputs.exclude || '[]' }}
+    steps:
+      - name: Checkout
+        if: github.ref != 'refs/heads/master'
+        uses: actions/checkout@v7.0.1
+      - name: Exclude macOS outside master
+        id: macos
+        if: github.ref != 'refs/heads/master'
+        run: |
+          exclude=$(
+            grep -oE 'macos-[0-9.]+' .github/workflows/build-and-deploy.yml |
+              jq -cnR '[inputs] | unique | map({ os: . })'
+          )
+          echo "exclude=$exclude" >> "$GITHUB_OUTPUT"
+
   # Builds the website and verifies link sanity
   build-website:
     needs:
@@ -98,14 +117,16 @@ jobs:
           done
 
   # Assembles all artifacts, runs the tests and the static analysis, and uploads the artifacts.
-  # A single job per operating system, as macOS runners are scarce.
+  # A single job per operating system, and macOS only on master, as macOS runners are scarce.
   build:
     needs:
       - ci-preparation
+      - compute-exclusions
     strategy:
       fail-fast: false
       matrix:
         os: [ windows-2025, macos-26, ubuntu-24.04 ]
+        exclude: ${{ fromJSON(needs.compute-exclusions.outputs.exclude) }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 180
     steps:
@@ -461,6 +482,7 @@ jobs:
       - build
       - build-website
       - ci-preparation
+      - compute-exclusions
       - release
       - release-winget
       - verify-aur-package

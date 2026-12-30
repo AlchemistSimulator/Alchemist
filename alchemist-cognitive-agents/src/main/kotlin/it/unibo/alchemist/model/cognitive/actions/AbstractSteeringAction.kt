@@ -37,9 +37,7 @@ abstract class AbstractSteeringAction<T, P, A>(
     protected val pedestrian: PedestrianProperty<T>,
 ) : AbstractMoveNode<T, P>(environment, reaction),
     SteeringAction<T, P>
-    where P : Position<P>,
-          P : Vector<P>,
-          A : Transformation<P> {
+    where P : Position<P>, P : Vector<P>, A : Transformation<P> {
     /**
      * The maximum distance the node can walk, this is a length.
      */

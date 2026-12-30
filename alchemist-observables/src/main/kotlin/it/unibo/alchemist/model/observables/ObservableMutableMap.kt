@@ -13,7 +13,6 @@ import arrow.core.Option
 import arrow.core.getOrNone
 import arrow.core.none
 import arrow.core.some
-import it.unibo.alchemist.model.observables.AbstractObservable
 import it.unibo.alchemist.model.observables.util.Observables.currentOrNull
 import it.unibo.alchemist.model.observation.Observable
 import it.unibo.alchemist.model.observation.ObservableMap

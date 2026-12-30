@@ -46,7 +46,7 @@ class TestVariables {
             val rate: Double by variable(LinearVariable(5.0, 1.0, 10.0, 1.0))
             environment {
                 deployments {
-                    assertion(rate)
+                    val _ = assertion(rate)
                 }
             }
         }

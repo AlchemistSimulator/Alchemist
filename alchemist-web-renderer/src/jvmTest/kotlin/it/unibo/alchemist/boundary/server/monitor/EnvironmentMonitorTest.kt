@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2010-2022, Danilo Pianini and contributors
+ * Copyright (C) 2010-2026, Danilo Pianini and contributors
  * listed, for each module, in the respective subproject's build.gradle.kts file.
  *
  * This file is part of Alchemist, and is distributed under the terms of the
@@ -24,7 +24,7 @@ class EnvironmentMonitorTest :
             val initialEnvironment = ServerStore.store.state.environmentSurrogate
             action()
             initialEnvironment shouldNotBe ServerStore.store.state.environmentSurrogate
-            ServerStore.store.dispatch(SetEnvironmentSurrogate(EnvironmentSurrogate.uninitializedEnvironment()))
+            val _ = ServerStore.store.dispatch(SetEnvironmentSurrogate(EnvironmentSurrogate.uninitializedEnvironment()))
         }
 
         "EnvironmentMonitor stepDone should work as expected" {

@@ -21,7 +21,8 @@ import it.unibo.alchemist.model.physics.PhysicsEnvironment
  */
 interface PhysicalProperty<T, P, A, F> :
     Capability<T>
-    where P : Position<P>, P : Vector<P>,
+    where P : Position<P>,
+          P : Vector<P>,
           A : Transformation<P>,
           F : GeometricShapeFactory<P, A> {
     /**

@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2010-2023, Danilo Pianini and contributors
+ * Copyright (C) 2010-2026, Danilo Pianini and contributors
  * listed, for each module, in the respective subproject's build.gradle.kts file.
  *
  * This file is part of Alchemist, and is distributed under the terms of the
@@ -44,7 +44,7 @@ class ClientStoreTest {
     @Test
     fun `can be updated with SetPlayButton action`() {
         listOf(Action.PLAY, Action.PAUSE).forEach { expected ->
-            clientStore.dispatch(SetPlayButton(expected))
+            val _ = clientStore.dispatch(SetPlayButton(expected))
             assertEquals(expected, clientStore.state.playButton)
         }
     }
@@ -52,7 +52,7 @@ class ClientStoreTest {
     @Test
     fun `can be updated with SetRenderMode action`() {
         listOf(RenderMode.CLIENT, RenderMode.SERVER, RenderMode.AUTO).forEach { expected ->
-            clientStore.dispatch(SetRenderMode(expected))
+            val _ = clientStore.dispatch(SetRenderMode(expected))
             assertEquals(expected, clientStore.state.renderMode)
         }
     }
@@ -63,7 +63,7 @@ class ClientStoreTest {
             Bitmap32(1, 1, premultiplied = false),
             Bitmap32(2, 2, premultiplied = false),
         ).forEach { bitmap ->
-            clientStore.dispatch(SetBitmap(bitmap))
+            val _ = clientStore.dispatch(SetBitmap(bitmap))
             assertEquals(bitmap, clientStore.state.bitmap)
         }
     }
@@ -77,7 +77,7 @@ class ClientStoreTest {
             StatusSurrogate.TERMINATED,
             StatusSurrogate.INIT,
         ).forEach { expected ->
-            clientStore.dispatch(SetStatusSurrogate(expected))
+            val _ = clientStore.dispatch(SetStatusSurrogate(expected))
             assertEquals(expected, clientStore.state.statusSurrogate)
         }
     }

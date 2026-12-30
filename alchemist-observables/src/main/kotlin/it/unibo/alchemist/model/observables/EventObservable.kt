@@ -9,7 +9,6 @@
 
 package it.unibo.alchemist.model.observables
 
-import it.unibo.alchemist.model.observables.AbstractObservable
 import it.unibo.alchemist.model.observation.Observable
 
 /**

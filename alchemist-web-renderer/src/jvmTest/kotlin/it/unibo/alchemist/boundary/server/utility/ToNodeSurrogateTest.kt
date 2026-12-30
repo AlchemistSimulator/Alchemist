@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2010-2022, Danilo Pianini and contributors
+ * Copyright (C) 2010-2026, Danilo Pianini and contributors
  * listed, for each module, in the respective subproject's build.gradle.kts file.
  *
  * This file is part of Alchemist, and is distributed under the terms of the
@@ -51,7 +51,7 @@ fun <T, P, TS, PS> checkToNodeSurrogate(
     node.contents.current.forAllKeys { molecule ->
         val surrogateContentKey = molecule.toMoleculeSurrogate()
         checkToMoleculeSurrogate(molecule, surrogateContentKey)
-        nodeSurrogate.contents.containsKey(surrogateContentKey)
+        nodeSurrogate.contents.containsKey(surrogateContentKey) shouldBe true
         nodeSurrogate.contents[surrogateContentKey] shouldBe EmptyConcentrationSurrogate
     }
     node.contents.current.size shouldBe nodeSurrogate.contents.size

@@ -45,7 +45,7 @@ class TestCopernicusDataStoreProvider {
             // the payload is not a ZIP archive, so it is kept as it is, whatever its name
             assertContentEquals(payload, target.resolve(fake.store.assetName).readBytes())
             // the download must NOT carry the token, while every other request must
-            val (download, others) = fake.server.requests.partition { it.route == fake.store.assetPath }
+            val [download, others] = fake.server.requests.partition { it.route == fake.store.assetPath }
             assertNull(download.single().header(TOKEN_HEADER))
             others.forEach { assertEquals(TOKEN, it.header(TOKEN_HEADER)) }
         }
@@ -281,7 +281,7 @@ class TestCopernicusDataStoreProvider {
           "processID": "${store.dataset}",
           "jobID": "${store.jobId}",
           "status": "$status",
-          ${message?.let { "\"message\": \"$it\"," }.orEmpty()}
+          ${message?.let { """"message": "$it",""" }.orEmpty()}
           "links": $links
         }
     """.trimIndent()

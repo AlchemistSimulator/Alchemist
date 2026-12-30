@@ -144,9 +144,9 @@ internal class FakeDataStore(val store: CapturedStore = CapturedStore.CDS) : Aut
      */
     private fun replayResults(sizeBytes: Int, checksum: String?) {
         val body = store.body("results")
-            .replace(Regex("\"file:size\": *\\d+")) { "\"file:size\": $sizeBytes" }
-            .replace(Regex("\"file:checksum\": *\"[^\"]*\"")) { _ ->
-                "\"file:checksum\": ${checksum?.let { "\"$it\"" } ?: "null"}"
+            .replace(Regex(""""file:size": *\d+""")) { "\"file:size\": $sizeBytes" }
+            .replace(Regex(""""file:checksum": *"[^"]*"""")) { _ ->
+                """"file:checksum": ${checksum?.let { "\"$it\"" } ?: "null"}"""
             }
         answerResults(200, body)
     }
@@ -266,7 +266,7 @@ internal class FakeDataStore(val store: CapturedStore = CapturedStore.CDS) : Aut
          */
         fun zipOf(vararg entries: Pair<String, ByteArray>): ByteArray = ByteArrayOutputStream().also { bytes ->
             ZipOutputStream(bytes).use { zip ->
-                entries.forEach { (name, content) ->
+                entries.forEach { [name, content] ->
                     zip.putNextEntry(ZipEntry(name))
                     zip.write(content)
                     zip.closeEntry()

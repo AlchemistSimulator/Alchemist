@@ -1,6 +1,6 @@
 /*
- * Copyright (C) 2010-2021, Danilo Pianini and contributors
- * listed in the main project's alchemist/build.gradle.kts file.
+ * Copyright (C) 2010-2026, Danilo Pianini and contributors
+ * listed, for each module, in the respective subproject's build.gradle.kts file.
  *
  * This file is part of Alchemist, and is distributed under the terms of the
  * GNU General Public License, with a linking exception,
@@ -8,8 +8,6 @@
  */
 
 package org.apache.commons.math3.distribution
-
-import org.apache.commons.math3.random.RandomGenerator
 
 /**
  * Models a Real Distribution backed by a Dirac Delta Function.
@@ -22,9 +20,7 @@ import org.apache.commons.math3.random.RandomGenerator
  * they work with a constant value (e.g., random walks with a constant step).
  *
  */
-class DiracDeltaDistribution constructor(val value: Double) :
-    RealDistribution,
-    java.io.Serializable {
+class DiracDeltaDistribution(val value: Double) : RealDistribution {
 
     override fun probability(x: Double) = if (x == value) 1.0 else 0.0
 

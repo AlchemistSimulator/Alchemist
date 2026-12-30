@@ -47,7 +47,9 @@ abstract class AbstractNavigationAction<T, P, A, L, R, N, E>(
     pedestrian: PedestrianProperty<T>,
 ) : AbstractSteeringAction<T, P, A>(environment, reaction, pedestrian),
     NavigationAction<T, P, A, L, R, N, E>
-    where P : Position<P>, P : Vector<P>,
+    where
+          P : Position<P>,
+          P : Vector<P>,
           A : Transformation<P>,
           L : ConvexShape<P, A>,
           N : ConvexShape<P, A> {

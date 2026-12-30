@@ -158,6 +158,7 @@ open class WeibullTime<T> private constructor(
          *            the random generator
          * @return a new {@link WeibullDistribution}
          */
+        @JvmStatic
         protected fun weibullFromMean(mean: Double, deviation: Double, random: RandomGenerator?): WeibullDistribution {
             val t = FastMath.log(deviation * deviation / (mean * mean) + 1.0)
             var kmin = 0.0

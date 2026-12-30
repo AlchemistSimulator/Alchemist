@@ -1,0 +1,72 @@
+name: Rerun jobs that never got a runner
+# When GitHub has no machine available (typically macOS), it cancels the job before it starts, failing the whole CI.
+# This workflow reacts to the end of every CI run, and restarts those failed only for this reason.
+# The restarted run triggers it again when it ends, and so on until a machine is found.
+# Runs with genuine failures are left alone.
+on:
+  workflow_run:
+    workflows:
+      - CI/CD
+      - CI/CD (full, on escalation)
+    types: [ completed ]
+
+permissions:
+  actions: read
+  checks: read
+  contents: read
+
+jobs:
+  rerun:
+    # GitHub does not allow more than 50 attempts per run.
+    # Mergify closes its draft pull requests as soon as they fail: restarting them is pointless.
+    if: >-
+      github.event.workflow_run.conclusion == 'failure'
+      && github.event.workflow_run.run_attempt < 50
+      && !startsWith(github.event.workflow_run.head_branch, 'mergify/merge-queue/')
+    runs-on: ubuntu-slim
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RUN: repos/${{ github.repository }}/actions/runs/${{ github.event.workflow_run.id }}
+    steps:
+      - name: Check that the only failures are jobs that never got a runner
+        id: check
+        shell: bash
+        run: |
+          # The `success` job only summarizes the others.
+          failed=$(gh api --paginate "$RUN/jobs?per_page=100" --jq '
+            .jobs[]
+            | select(.conclusion != "success" and .conclusion != "skipped" and (.name | endswith("/ success") | not))
+            | "\(.runner_id // 0) \(.check_run_url)"')
+          unassigned=true
+          [[ -n "$failed" ]] || unassigned=false
+          while read -r runner check; do
+            [[ "$unassigned" == true ]] || break
+            if [[ "$runner" != 0 ]] || ! gh api "$check/annotations" --jq '.[].message' \
+              | grep 'not acquired by Runner' > /dev/null; then
+              unassigned=false
+            fi
+          done <<< "$failed"
+          echo "Failed only for lack of runners: $unassigned"
+          echo "unassigned=$unassigned" >> "$GITHUB_OUTPUT"
+      - name: Give GitHub some time to free a machine
+        if: steps.check.outputs.unassigned == 'true'
+        run: sleep 10m
+      - name: Restart the failed jobs, unless the branch has moved on
+        if: steps.check.outputs.unassigned == 'true'
+        env:
+          HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
+          HEAD_REPO: ${{ github.event.workflow_run.head_repository.full_name }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          # Personal token: the events caused by GITHUB_TOKEN do not trigger workflows, and this one would run only once.
+          RERUN_TOKEN: ${{ secrets.DEPLOYMENT_TOKEN }}
+        shell: bash
+        run: |
+          # Restarting an outdated run would cancel the current one, as they share the concurrency group.
+          branch=$(jq -rn '$ENV.HEAD_BRANCH | @uri')
+          current=$(gh api "repos/$HEAD_REPO/branches/$branch" --jq .commit.sha || echo 'none: the branch is gone')
+          if [[ "$current" == "$HEAD_SHA" ]]; then
+            GH_TOKEN="$RERUN_TOKEN" gh api --silent -X POST "$RUN/rerun-failed-jobs"
+          else
+            echo "Outdated: the run is for $HEAD_SHA, the branch is at $current"
+          fi

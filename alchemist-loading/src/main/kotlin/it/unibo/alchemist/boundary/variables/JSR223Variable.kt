@@ -114,7 +114,9 @@ constructor(
     private fun evalScala(variables: Map<String, Any?>): Any? {
         scalaBindings.clear()
         scalaBindings.putAll(variables)
-        val definitions = variables.keys.joinToString("") { "val `$it`: AnyRef = alchemistBindings.get(\"$it\")\n" }
+        val definitions = variables.keys.joinToString("") {
+            """val `$it`: AnyRef = alchemistBindings.get("$it")${'\n'}"""
+        }
         /*
          * The Scala 3 engine does not throw ScriptExceptions: a script that does not compile surfaces as a missing
          * wrapper class (or a null result), and a script failing at runtime as an InvocationTargetException.

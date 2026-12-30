@@ -33,7 +33,7 @@ private fun <T> Iterable<T>.ebeEquals(other: Iterable<T>, elementComparator: (T,
     val thisList = this.toList()
     val otherList = other.toList()
     assertEquals(otherList.size, thisList.size)
-    otherList.zip(thisList).forEach { (expected, actual) ->
+    otherList.zip(thisList).forEach { [expected, actual] ->
         elementComparator(expected, actual)
     }
 }
@@ -95,14 +95,14 @@ infix fun <T, P : Position<P>> Environment<T, P>.shouldEqual(other: Environment<
         actual shouldEqual expected
     }
     reactions.current.ebeEquals(other.reactions.current) { expected, actual -> actual shouldEqual expected }
-    layers.toList().sortedBy { (molecule, _) -> molecule.toString() }.ebeEquals(
-        other.layers.toList().sortedBy { (molecule, _) -> molecule.toString() },
-    ) { expected, actual ->
-        assertEquals(expected.first, actual.first, "Layer molecules don't match")
+    layers.toList().sortedBy { [molecule, _] -> molecule.toString() }.ebeEquals(
+        other.layers.toList().sortedBy { [molecule, _] -> molecule.toString() },
+    ) { [expectedFirst, expectedSecond], (val first, val second) ->
+        assertEquals(expectedFirst, first, "Layer molecules don't match")
         positions.forEach { position ->
             assertEquals(
-                expected.second.currentValueAt(position),
-                actual.second.currentValueAt(position),
+                expectedSecond.currentValueAt(position),
+                second.currentValueAt(position),
                 "Layer values at position $position don't match",
             )
         }
@@ -140,6 +140,6 @@ fun <T, P : Position<P>> Simulation<T, P>.equalsForSteps(other: Simulation<T, P>
     expectedThread.start()
     other.play()
     runInCurrentThread()
-    error.map { throw it }
-    other.error.map { throw it }
+    error.onSome { throw it }
+    other.error.onSome { throw it }
 }

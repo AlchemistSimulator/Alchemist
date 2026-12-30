@@ -9,7 +9,6 @@
 
 package it.unibo.alchemist.model.timedistributions
 
-import edu.umd.cs.findbugs.annotations.SuppressFBWarnings
 import it.unibo.alchemist.model.Node
 import it.unibo.alchemist.model.Time
 import it.unibo.alchemist.model.TimeDistribution
@@ -24,7 +23,6 @@ import org.apache.commons.math3.util.FastMath
  * @param start initial scheduling time
  * @param randomGenerator simulation random generator
  */
-@SuppressFBWarnings(value = ["EI_EXPOSE_REP2"], justification = "The simulation intentionally shares its RNG")
 open class ExponentialTime<T>(open val lambda: Double, start: Time, protected val randomGenerator: RandomGenerator) :
     AbstractDistribution<T>(start) {
 

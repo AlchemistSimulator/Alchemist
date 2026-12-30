@@ -55,7 +55,7 @@ private class FakeLoader(private val behavior: (key: TestKey, target: Path) -> U
     val calls: Int get() = counter.load()
 
     override fun load(key: TestKey, target: Path) {
-        counter.incrementAndFetch()
+        val _ = counter.incrementAndFetch()
         behavior(key, target)
     }
 }

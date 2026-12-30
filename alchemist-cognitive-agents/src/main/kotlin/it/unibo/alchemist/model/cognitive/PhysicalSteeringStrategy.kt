@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2010-2023, Danilo Pianini and contributors
+ * Copyright (C) 2010-2026, Danilo Pianini and contributors
  * listed, for each module, in the respective subproject's build.gradle.kts file.
  *
  * This file is part of Alchemist, and is distributed under the terms of the
@@ -28,7 +28,8 @@ import it.unibo.alchemist.model.geometry.Vector
  */
 interface PhysicalSteeringStrategy<T, P, A, F> :
     SteeringStrategy<T, P>
-    where P : Position<P>, P : Vector<P>,
+    where P : Position<P>,
+          P : Vector<P>,
           A : Transformation<P>,
           F : GeometricShapeFactory<P, A> {
     /** The node to be moved. */

@@ -36,7 +36,9 @@ abstract class AbstractSteeringActionWithTarget<T, P, A>(
     private val targetSelectionStrategy: TargetSelectionStrategy<T, P>,
 ) : AbstractSteeringAction<T, P, A>(environment, reaction, pedestrian),
     SteeringActionWithTarget<T, P>
-    where P : Position<P>, P : Vector<P>,
+    where
+          P : Position<P>,
+          P : Vector<P>,
           A : Transformation<P> {
     constructor(
         environment: Environment<T, P>,

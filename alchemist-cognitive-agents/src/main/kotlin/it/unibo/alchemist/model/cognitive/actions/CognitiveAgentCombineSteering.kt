@@ -38,8 +38,7 @@ class CognitiveAgentCombineSteering<T, P, A>(
     private val actions: List<SteeringAction<T, P>>,
     private val steerStrategy: SteeringStrategy<T, P>,
 ) : AbstractSteeringAction<T, P, A>(environment, reaction, pedestrian)
-    where P : Position<P>, P : Vector<P>,
-          A : Transformation<P> {
+    where P : Position<P>, P : Vector<P>, A : Transformation<P> {
     override fun cloneOnNodeReaction(newReaction: NodeReaction<T>): CognitiveAgentCombineSteering<T, P, A> =
         CognitiveAgentCombineSteering(
             environment,

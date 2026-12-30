@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2010-2025, Danilo Pianini and contributors
+ * Copyright (C) 2010-2026, Danilo Pianini and contributors
  * listed, for each module, in the respective subproject's build.gradle.kts file.
  *
  * This file is part of Alchemist, and is distributed under the terms of the
@@ -16,7 +16,6 @@ import it.unibo.alchemist.boundary.graphql.schema.model.surrogates.toGraphQLEnvi
 import it.unibo.alchemist.boundary.graphql.schema.model.surrogates.toGraphQLNodeSurrogate
 import it.unibo.alchemist.model.Neighborhood
 import it.unibo.alchemist.model.Position
-import it.unibo.alchemist.model.Time
 import it.unibo.alchemist.model.geometry.Vector
 import java.util.concurrent.TimeUnit
 import kotlin.test.assertEquals

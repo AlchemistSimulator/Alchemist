@@ -161,6 +161,6 @@ class TestCopernicusRequest {
             assertTrue(regex.matches(actual), "Expected '$actual' to match $regex")
         }
 
-        private fun emptyRequest(endpoint: String) = CopernicusRequest(endpoint, "dataset-name", mapOf())
+        private fun emptyRequest(endpoint: String) = CopernicusRequest(endpoint, "dataset-name", emptyMap())
     }
 }

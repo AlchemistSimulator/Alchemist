@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2010-2023, Danilo Pianini and contributors
+ * Copyright (C) 2010-2026, Danilo Pianini and contributors
  * listed, for each module, in the respective subproject's build.gradle.kts file.
  *
  * This file is part of Alchemist, and is distributed under the terms of the
@@ -15,29 +15,22 @@ import it.unibo.alchemist.boundary.webui.client.state.ClientStore.store
 import it.unibo.alchemist.boundary.webui.common.model.surrogate.StatusSurrogate
 import react.FC
 import react.Props
-import react.useState
+import react.useSyncExternalStore
 
 /**
  * The application Navbar.
  */
-val AppNavbar: FC<Props> =
-    FC {
-
-        var statusSurrogate: StatusSurrogate by useState { StatusSurrogate.INIT }
-
-        store.subscribe {
-            statusSurrogate = store.state.statusSurrogate
+val AppNavbar: FC<Props> = FC {
+    val statusSurrogate: StatusSurrogate = useSyncExternalStore(store.subscribe, { store.state.statusSurrogate })
+    Navbar {
+        bg = "dark"
+        variant = "dark"
+        NavbarBrand {
+            +"Alchemist Web Renderer"
         }
-
-        Navbar {
-            bg = "dark"
-            variant = "dark"
-            NavbarBrand {
-                +"Alchemist Web Renderer"
-            }
-            RenderModeButtons()
-            PlayButton {
-                status = statusSurrogate
-            }
+        RenderModeButtons()
+        PlayButton {
+            status = statusSurrogate
         }
     }
+}

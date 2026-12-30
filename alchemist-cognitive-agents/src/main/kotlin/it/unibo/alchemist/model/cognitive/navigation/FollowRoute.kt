@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2010-2023, Danilo Pianini and contributors
+ * Copyright (C) 2010-2026, Danilo Pianini and contributors
  * listed, for each module, in the respective subproject's build.gradle.kts file.
  *
  * This file is part of Alchemist, and is distributed under the terms of the
@@ -29,7 +29,7 @@ import it.unibo.alchemist.model.positions.Euclidean2DPosition
  * @param action the navigation action driving this strategy.
  * @property route the route to follow as a list of waypoints.
  */
-open class FollowRoute<T, L : Euclidean2DConvexShape, R> constructor(
+open class FollowRoute<T, L : Euclidean2DConvexShape, R>(
     action: NavigationAction2D<T, L, R, ConvexPolygon, Euclidean2DPassage>,
     /** The route to follow. */
     protected open val route: List<Euclidean2DPosition>,

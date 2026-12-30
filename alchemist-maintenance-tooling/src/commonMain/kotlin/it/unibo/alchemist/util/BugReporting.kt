@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2010-2022, Danilo Pianini and contributors
+ * Copyright (C) 2010-2026, Danilo Pianini and contributors
  * listed, for each module, in the respective subproject's build.gradle.kts file.
  *
  * This file is part of Alchemist, and is distributed under the terms of the
@@ -22,7 +22,7 @@ object BugReporting {
      */
     @JvmStatic
     @JvmOverloads
-    fun reportBug(message: String, debugInformation: Map<String, Any?> = mapOf()): Nothing {
+    fun reportBug(message: String, debugInformation: Map<String, Any?> = emptyMap()): Nothing {
         val description =
             """
             |

@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2010-2022, Danilo Pianini and contributors
+ * Copyright (C) 2010-2026, Danilo Pianini and contributors
  * listed, for each module, in the respective subproject's build.gradle.kts file.
  *
  * This file is part of Alchemist, and is distributed under the terms of the
@@ -22,28 +22,27 @@ import it.unibo.alchemist.boundary.webui.server.surrogates.utility.toEnvironment
 import org.reduxkotlin.Store
 import org.reduxkotlin.threadsafe.createThreadSafeStore
 
-class ServerStoreTest :
-    StringSpec({
+class ServerStoreTest : StringSpec({
 
-        val serverStore: Store<ServerState> = createThreadSafeStore(::rootReducer, ServerState())
+    val serverStore: Store<ServerState> = createThreadSafeStore(::rootReducer, ServerState())
 
-        "ServerStore should be empty at the beginning" {
-            serverStore.state.simulation shouldBe null
-            serverStore.state.environmentSurrogate shouldBe uninitializedEnvironment()
+    "ServerStore should be empty at the beginning" {
+        serverStore.state.simulation shouldBe null
+        serverStore.state.environmentSurrogate shouldBe uninitializedEnvironment()
+    }
+
+    "ServerState can be updated with a SetSimulation action" {
+        webRendererTestEnvironments<Any, Nothing>().forEach {
+            val _ = serverStore.dispatch(SetSimulation(it))
+            serverStore.state.simulation shouldBe it
         }
+    }
 
-        "ServerState can be updated with a SetSimulation action" {
-            webRendererTestEnvironments<Any, Nothing>().forEach {
-                serverStore.dispatch(SetSimulation(it))
-                serverStore.state.simulation shouldBe it
-            }
+    "ServerStore can be updated with a SetEnvironmentSurrogate action" {
+        webRendererTestEnvironments<Any, Nothing>().forEach {
+            val envSurrogate = it.environment.toEnvironmentSurrogate(toEmptyConcentration)
+            val _ = serverStore.dispatch(SetEnvironmentSurrogate(envSurrogate))
+            serverStore.state.environmentSurrogate shouldBe envSurrogate
         }
-
-        "ServerStore can be updated with a SetEnvironmentSurrogate action" {
-            webRendererTestEnvironments<Any, Nothing>().forEach {
-                val envSurrogate = it.environment.toEnvironmentSurrogate(toEmptyConcentration)
-                serverStore.dispatch(SetEnvironmentSurrogate(envSurrogate))
-                serverStore.state.environmentSurrogate shouldBe envSurrogate
-            }
-        }
-    })
+    }
+})

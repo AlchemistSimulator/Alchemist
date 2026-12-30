@@ -65,8 +65,8 @@ kotlin {
                 implementation(libs.bundles.ktor.client)
                 implementation(libs.bundles.kotlin.react)
                 implementation(libs.kotlinx.atomicfu.runtime)
-                implementation(npm("react-bootstrap", "2.5.0"))
                 implementation(libs.kotlin.coroutines.test)
+                npm("react-bootstrap", "2.5.0")
             }
         }
     }

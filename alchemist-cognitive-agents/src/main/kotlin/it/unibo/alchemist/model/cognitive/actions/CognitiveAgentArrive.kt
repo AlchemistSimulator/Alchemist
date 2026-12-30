@@ -43,9 +43,7 @@ open class CognitiveAgentArrive<T, P, A>(
     protected val arrivalTolerance: Double,
     protected val target: P,
 ) : AbstractSteeringActionWithTarget<T, P, A>(environment, reaction, pedestrian, target)
-    where P : Position<P>,
-          P : Vector<P>,
-          A : Transformation<P> {
+    where P : Position<P>, P : Vector<P>, A : Transformation<P> {
     constructor(
         environment: Environment<T, P>,
         reaction: NodeReaction<T>,

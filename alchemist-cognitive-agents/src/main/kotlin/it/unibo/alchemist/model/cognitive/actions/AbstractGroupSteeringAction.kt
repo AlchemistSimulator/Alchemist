@@ -26,9 +26,7 @@ abstract class AbstractGroupSteeringAction<T, P, A>(
     pedestrian: PedestrianProperty<T>,
 ) : AbstractSteeringAction<T, P, A>(environment, reaction, pedestrian),
     GroupSteeringAction<T, P>
-    where P : Position<P>,
-          P : Vector<P>,
-          A : Transformation<P> {
+    where P : Position<P>, P : Vector<P>, A : Transformation<P> {
     /**
      * Computes the centroid of the [group] in absolute coordinates.
      */

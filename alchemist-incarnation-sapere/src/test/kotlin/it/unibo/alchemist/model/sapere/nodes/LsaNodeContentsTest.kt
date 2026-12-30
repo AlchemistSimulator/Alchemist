@@ -37,7 +37,12 @@ class LsaNodeContentsTest {
         node.removeOneMatchedLsa(molecule)
         node.removeOneMatchedLsa(molecule)
         assertEquals(
-            listOf(mapOf(molecule to 1.0), mapOf(molecule to 2.0), mapOf(molecule to 1.0), emptyMap()),
+            listOf<Map<Molecule, Any?>>(
+                mapOf(molecule to 1.0),
+                mapOf(molecule to 2.0),
+                mapOf(molecule to 1.0),
+                emptyMap(),
+            ),
             received,
         )
     }

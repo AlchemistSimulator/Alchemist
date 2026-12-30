@@ -32,7 +32,7 @@ class ProtelisDevice<P : Position<P>>
 constructor(
     val environment: Environment<Any, P>,
     override val node: Node<Any>,
-    networkManagers: Map<RunProtelisProgram<*>, AlchemistNetworkManager> = mapOf(),
+    networkManagers: Map<RunProtelisProgram<*>, AlchemistNetworkManager> = emptyMap(),
 ) : Capability<Any>,
     ExecutionEnvironment,
     DeviceUID {
@@ -54,7 +54,7 @@ constructor(
     /**
      * All the [AlchemistExecutionContext]s in this node.
      */
-    private var executionContexts: Map<RunProtelisProgram<*>, AlchemistExecutionContext<P>> = mapOf()
+    private var executionContexts: Map<RunProtelisProgram<*>, AlchemistExecutionContext<P>> = emptyMap()
 
     /**
      * Gets or creates the [AlchemistNetworkManager] for the given program.
@@ -178,9 +178,7 @@ constructor(
     /**
      * Return all stored variables names.
      */
-    override fun keySet(): Set<String> = node.contents.current.keys
-        .mapNotNull { it.name }
-        .toSet()
+    override fun keySet(): Set<String> = node.contents.current.keys.map { it.name }.toSet()
 
     /**
      * Called just after the VM is executed, to finalize information of the execution for the environment.

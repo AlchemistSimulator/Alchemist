@@ -280,7 +280,7 @@ class EngineSchedulingSubscriptionTest {
         engine.initializeForTest()
         val transientNode = GenericNode(environment)
         val reactions = listOf(mockReaction(), mockReaction(hostedBy = environment), mockReaction(transientNode))
-        val (nodeReaction, environmentReaction, transientNodeReaction) = reactions
+        val [nodeReaction, environmentReaction, transientNodeReaction] = reactions
         transientNode.addReaction(transientNodeReaction)
         engine.schedule {
             node.addReaction(nodeReaction)
@@ -408,9 +408,9 @@ class EngineSchedulingSubscriptionTest {
         mutate { environment.moveNodeTo(peer, environment.makePosition(0.5, 0)) }
         assertScheduling(finite = true, samples = 2, updates = 3)
         // The neighbor's concentration changes while topology stays the same.
-        mutate { peer.set(molecule, 2.0) }
+        mutate { peer[molecule] = 2.0 }
         assertScheduling(finite = false, samples = 2, updates = 4)
-        mutate { peer.set(molecule, 1.0) }
+        mutate { peer[molecule] = 1.0 }
         assertScheduling(finite = true, samples = 3, updates = 5)
         // Node removal and addition.
         mutate { environment.removeNode(peer) }

@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2010-2023, Danilo Pianini and contributors
+ * Copyright (C) 2010-2026, Danilo Pianini and contributors
  * listed, for each module, in the respective subproject's build.gradle.kts file.
  *
  * This file is part of Alchemist, and is distributed under the terms of the
@@ -31,7 +31,7 @@ class WebRendererLauncher : DefaultLauncher() {
      */
     override fun launch(loader: Loader) {
         val simulation: Simulation<Any, Nothing> = loader.getDefault()
-        store.dispatch(SetSimulation(simulation))
+        val _ = store.dispatch(SetSimulation(simulation))
         simulation.addOutputMonitor(makeEnvironmentMonitor(simulation.environment))
         startServer(simulation)
     }

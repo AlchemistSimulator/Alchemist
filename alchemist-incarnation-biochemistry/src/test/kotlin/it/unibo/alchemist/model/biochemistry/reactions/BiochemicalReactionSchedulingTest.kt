@@ -73,7 +73,7 @@ class BiochemicalReactionSchedulingTest {
     fun `a cloned reaction follows only its destination quantities and stops after disposal`() {
         val randomGenerator = mockk<RandomGenerator>(relaxed = true)
         every { randomGenerator.nextDouble() } returns 0.5
-        val (environment, source, molecule, _, reaction) = createFixture(randomGenerator)
+        (val environment, val node, val molecule, val reaction) = createFixture(randomGenerator)
         val destination = BiochemistryIncarnation().createNode(randomGenerator, environment, null)
         destination[molecule] = 1.0
         assertTrue(environment.addNode(destination, Euclidean2DPosition(5.0, 0.0)))
@@ -83,7 +83,7 @@ class BiochemicalReactionSchedulingTest {
         verify(exactly = 2) { randomGenerator.nextDouble() }
         val sourceOccurrence = reaction.nextOccurrence.current
         val cloneOccurrence = clone.nextOccurrence.current
-        source[molecule] = 2.0
+        node[molecule] = 2.0
         assertEquals(sourceOccurrence * 0.5, reaction.nextOccurrence.current)
         assertEquals(cloneOccurrence, clone.nextOccurrence.current)
         destination[molecule] = 2.0
@@ -92,7 +92,7 @@ class BiochemicalReactionSchedulingTest {
         clone.dispose()
         destination[molecule] = 4.0
         assertEquals(cloneOccurrence * 0.5, clone.nextOccurrence.current)
-        source[molecule] = 4.0
+        node[molecule] = 4.0
         assertEquals(sourceOccurrence * 0.25, reaction.nextOccurrence.current)
         verify(exactly = 2) { randomGenerator.nextDouble() }
     }
@@ -101,8 +101,7 @@ class BiochemicalReactionSchedulingTest {
     fun `a quantity change updates rate while condition validity remains true`() {
         val randomGenerator = mockk<RandomGenerator>(relaxed = true)
         every { randomGenerator.nextDouble() } returns 0.5
-        val fixture = createFixture(randomGenerator)
-        val (environment, node, molecule, condition, reaction) = fixture
+        (val environment, val node, val molecule, val condition, val reaction) = createFixture(randomGenerator)
         reaction.initializationComplete(Time.ZERO, environment)
         val initialOccurrence = reaction.nextOccurrence.current
         verify(exactly = 1) { randomGenerator.nextDouble() }
@@ -146,7 +145,7 @@ class BiochemicalReactionSchedulingTest {
 
     @Test
     fun `a time-varying layer drives the extracellular rate of a biochemical reaction`() {
-        val (randomGenerator, environment, _, level, condition, reaction) = layerFixture()
+        (val randomGenerator, val environment, val level, val condition, val reaction) = layerFixture()
         reaction.initializationComplete(Time.ZERO, environment)
         val initialOccurrence = reaction.nextOccurrence.current
         level.current = 4.0
@@ -163,7 +162,7 @@ class BiochemicalReactionSchedulingTest {
             { node, reaction, _ -> node.removeReaction(reaction) },
             { node, _, environment -> environment.removeNode(node) },
         ).forEach { remove ->
-            val (randomGenerator, environment, node, level, _, reaction) = layerFixture()
+            (val randomGenerator, val environment, val node, val level, val reaction) = layerFixture()
             reaction.initializationComplete(Time.ZERO, environment)
             assertTrue(level.isObserved)
             val occurrence = reaction.nextOccurrence.current
@@ -185,7 +184,7 @@ class BiochemicalReactionSchedulingTest {
             Int.MAX_VALUE.toDouble() + 1.0,
         ).forEach { invalidQuantity ->
             val randomGenerator = mockk<RandomGenerator>(relaxed = true)
-            val (environment, node, molecule, _, reaction) = createFixture(randomGenerator)
+            (val environment, val node, val molecule, val reaction) = createFixture(randomGenerator)
             reaction.initializationComplete(Time.ZERO, environment)
             assertFailsWith<IllegalArgumentException> { node[molecule] = invalidQuantity }
         }
@@ -194,7 +193,7 @@ class BiochemicalReactionSchedulingTest {
     @Test
     fun `fractional stoichiometry is rejected when configuring mass action`() {
         val randomGenerator = mockk<RandomGenerator>(relaxed = true)
-        val (_, _, molecule, _, reaction) = createFixture(randomGenerator)
+        (val molecule, val reaction) = createFixture(randomGenerator)
         assertFailsWith<IllegalArgumentException> {
             reaction.conditions = listOf(GenericMoleculePresent(reaction, molecule, 1.5))
         }
@@ -226,7 +225,7 @@ class BiochemicalReactionSchedulingTest {
             )
         }
         reaction.initializationComplete(Time.ZERO, environment)
-        assertFailsWith<IllegalArgumentException> { node.set(malformedMolecule, Double.NaN) }
+        assertFailsWith<IllegalArgumentException> { node[malformedMolecule] = Double.NaN }
     }
 
     @Test

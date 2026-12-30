@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2010-2023, Danilo Pianini and contributors
+ * Copyright (C) 2010-2026, Danilo Pianini and contributors
  * listed, for each module, in the respective subproject's build.gradle.kts file.
  *
  * This file is part of Alchemist, and is distributed under the terms of the
@@ -52,10 +52,10 @@ class RESTUpdateStateStrategy : UpdateStateStrategy {
      * the [it.unibo.alchemist.boundary.webui.client.state.ClientStore].
      */
     override suspend fun retrieveSimulationStatus() {
-        store.dispatch(SetStatusSurrogate(getSimulationStatus()))
+        val _ = store.dispatch(SetStatusSurrogate(getSimulationStatus()))
     }
 
     private fun storeBitmap(bitmap: Bitmap) {
-        store.dispatch(SetBitmap(bitmap))
+        val _ = store.dispatch(SetBitmap(bitmap))
     }
 }

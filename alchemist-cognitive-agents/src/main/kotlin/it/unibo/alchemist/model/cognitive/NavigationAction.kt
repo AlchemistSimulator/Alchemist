@@ -33,7 +33,8 @@ import it.unibo.alchemist.model.geometry.Vector
  */
 interface NavigationAction<T, P, A, L, R, N, E> :
     SteeringAction<T, P>
-    where P : Position<P>, P : Vector<P>,
+    where P : Position<P>,
+          P : Vector<P>,
           A : Transformation<P>,
           L : ConvexShape<P, A>,
           N : ConvexShape<P, A> {

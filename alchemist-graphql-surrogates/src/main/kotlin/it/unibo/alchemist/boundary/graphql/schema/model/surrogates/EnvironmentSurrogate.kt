@@ -17,7 +17,6 @@ import it.unibo.alchemist.model.Environment
 import it.unibo.alchemist.model.Layer
 import it.unibo.alchemist.model.Molecule
 import it.unibo.alchemist.model.Position
-import it.unibo.alchemist.model.times.DoubleTime
 import kotlinx.coroutines.sync.Semaphore
 
 /**

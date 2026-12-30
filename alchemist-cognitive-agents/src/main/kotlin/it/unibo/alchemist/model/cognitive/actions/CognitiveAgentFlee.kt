@@ -30,8 +30,7 @@ open class CognitiveAgentFlee<T, P, A>(
     pedestrian: PedestrianProperty<T>,
     vararg coords: Double,
 ) : AbstractSteeringAction<T, P, A>(environment, reaction, pedestrian)
-    where P : Position<P>, P : Vector<P>,
-          A : Transformation<P> {
+    where P : Position<P>, P : Vector<P>, A : Transformation<P> {
     private val danger: P = environment.makePosition(*coords.toTypedArray())
 
     override fun cloneOnNodeReaction(newReaction: NodeReaction<T>): CognitiveAgentFlee<T, P, A> = CognitiveAgentFlee(

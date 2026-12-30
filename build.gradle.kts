@@ -28,6 +28,7 @@ import org.gradle.api.tasks.testing.logging.TestExceptionFormat
 import org.jetbrains.dokka.gradle.tasks.DokkaBaseTask
 
 plugins {
+    id("dokka-aggregation-convention")
     id("kotlin-jvm-convention")
     alias(libs.plugins.gitSemVer)
     alias(libs.plugins.multiJvmTesting)
@@ -130,10 +131,6 @@ allprojects {
  */
 evaluationDependsOnChildren()
 
-val dokkaGlobalClasspath = configurations.create("dokkaGlobalClasspath") {
-    // Dokka's bundled compiler cannot read the metadata of standard libraries newer than the Kotlin version in use
-    resolutionStrategy.force(libs.kotlin.stdlib)
-}
 dependencies {
     // Depend on subprojects whose presence is necessary to run
     listOf("api", "engine", "loading").forEach { api(alchemist(it)) } // Execution requirements
@@ -149,7 +146,6 @@ dependencies {
     testRuntimeOnly(incarnation("biochemistry"))
     testRuntimeOnly(alchemist("cognitive-agents"))
     testRuntimeOnly(alchemist("physics"))
-    dokkaGlobalClasspath(alchemist("full"))
 }
 
 val checkMavenCentralPortalPluginClasspath = tasks.register("checkMavenCentralPortalPluginClasspath") {
@@ -241,23 +237,6 @@ tasks.matching { it.name == "kotlinStoreYarnLock" }.configureEach {
 
 tasks.matching { it.name == "kotlinWasmStoreYarnLock" }.configureEach {
     dependsOn(rootProject.tasks.named("kotlinWasmUpgradeYarnLock"))
-}
-
-dokka {
-    dokkaSourceSets.register("alldocs") {
-        val submodules = checkNotNull(project.rootDir.listFiles { it.name.startsWith("alchemist-") })
-        val allSourceDirs = submodules.asSequence()
-            .map { it.resolve("src") }
-            .onEach { check(it.isDirectory) { "Expected a directory, found a file: ${it.absolutePath}" } }
-            .flatMap { sourceFolder ->
-                sourceFolder.listFiles { it.name.contains("main", ignoreCase = true) }.orEmpty().asSequence()
-            }.onEach { check(it.isDirectory) }
-            .flatMap { sourceSetFolder ->
-                sourceSetFolder.listFiles { it.name in listOf("java", "kotlin") }.orEmpty().asSequence()
-            }.toList()
-        sourceRoots.setFrom(allSourceDirs)
-        classpath.from(dokkaGlobalClasspath)
-    }
 }
 
 // WEBSITE

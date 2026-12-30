@@ -62,7 +62,7 @@ class PhysicalPedestrian2D<T>(
         }
     }
 
-    private var fallenAgentListeners: List<(Node<T>) -> Unit> = listOf()
+    private var fallenAgentListeners: List<(Node<T>) -> Unit> = emptyList()
 
     override val comfortArea: Euclidean2DShape get() =
         environment

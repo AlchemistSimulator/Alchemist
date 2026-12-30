@@ -33,8 +33,7 @@ class CognitiveAgentFollowScalarField<T, P, A>(
      */
     private val valueIn: (P) -> Double,
 ) : AbstractSteeringAction<T, P, A>(environment, reaction, pedestrian)
-    where P : Position2D<P>, P : Vector2D<P>,
-          A : Transformation<P> {
+    where P : Position2D<P>, P : Vector2D<P>, A : Transformation<P> {
     /**
      * @returns the next relative position reached by the node. The set of reachable positions is discretized
      * using [Vector2D.surrounding] from the current position (radius is [maxWalk]). If the scalar field has a

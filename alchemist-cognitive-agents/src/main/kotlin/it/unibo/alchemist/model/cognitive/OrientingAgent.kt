@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2010-2023, Danilo Pianini and contributors
+ * Copyright (C) 2010-2026, Danilo Pianini and contributors
  * listed, for each module, in the respective subproject's build.gradle.kts file.
  *
  * This file is part of Alchemist, and is distributed under the terms of the
@@ -22,7 +22,8 @@ import it.unibo.alchemist.model.geometry.navigationgraph.NavigationGraph
  * @param L the type of landmarks stored in the cognitive map.
  * @param R the type of edges in the cognitive map, representing relations between landmarks.
  */
-interface OrientingAgent<V, A, L, R> where
+interface OrientingAgent<V, A, L, R>
+    where
           V : Vector<V>,
           A : Transformation<V>,
           L : ConvexShape<V, A> {

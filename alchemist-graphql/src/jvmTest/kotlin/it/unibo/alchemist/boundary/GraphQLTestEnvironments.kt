@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2010-2023, Danilo Pianini and contributors
+ * Copyright (C) 2010-2026, Danilo Pianini and contributors
  * listed, for each module, in the respective subproject's build.gradle.kts file.
  *
  * This file is part of Alchemist, and is distributed under the terms of the
@@ -9,11 +9,11 @@
 
 package it.unibo.alchemist.boundary
 
-import it.unibo.alchemist.boundary.graphql.monitor.EnvironmentSubscriptionMonitor
 import it.unibo.alchemist.boundary.monitors.GraphQLMonitor
 import it.unibo.alchemist.model.Environment
 import it.unibo.alchemist.model.Position
 import it.unibo.alchemist.util.ClassPathScanner
+import kotlin.test.assertTrue
 
 object GraphQLTestEnvironments {
     fun <T, P : Position<P>> loadTests(test: (Environment<T, P>) -> Unit) = ClassPathScanner
@@ -22,8 +22,7 @@ object GraphQLTestEnvironments {
         .map { LoadAlchemist.from(it) }
         .map { it.getDefault<T, P>() }
         .forEach { simulation ->
-            simulation.outputMonitors.find { it is GraphQLMonitor<*, *> }
-            simulation.outputMonitors.find { it is EnvironmentSubscriptionMonitor<*, *> }
+            assertTrue(simulation.outputMonitors.any { it is GraphQLMonitor<*, *> }, "No GraphQL monitor is attached")
             test(simulation.environment)
         }
 }

@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2010-2023, Danilo Pianini and contributors
+ * Copyright (C) 2010-2026, Danilo Pianini and contributors
  * listed, for each module, in the respective subproject's build.gradle.kts file.
  *
  * This file is part of Alchemist, and is distributed under the terms of the
@@ -78,8 +78,8 @@ internal interface SyntaxElement {
 
     data class ValidDescriptor(
         val mandatoryKeys: Set<String>,
-        val optionalKeys: Set<String> = setOf(),
-        val forbiddenKeys: Set<String> = setOf(),
+        val optionalKeys: Set<String> = emptySet(),
+        val forbiddenKeys: Set<String> = emptySet(),
     ) {
         override fun toString(): String {
             fun Set<String>.lines() = joinToString(prefix = "\n  - ", separator = "\n  - ")

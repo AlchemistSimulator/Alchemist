@@ -1,3 +1,18 @@
+## [51.0.2](https://github.com/AlchemistSimulator/Alchemist/compare/51.0.1...51.0.2) (2026-12-30)
+
+### Dependency updates
+
+* **core-deps:** update protelis to v20.2.0 ([#5790](https://github.com/AlchemistSimulator/Alchemist/issues/5790)) ([f107415](https://github.com/AlchemistSimulator/Alchemist/commit/f107415dece5db87046cd409995c849f9f4c9f5d))
+* **deps:** update dependency io.github.classgraph:classgraph to v4.8.202 ([#5919](https://github.com/AlchemistSimulator/Alchemist/issues/5919)) ([0b0b0da](https://github.com/AlchemistSimulator/Alchemist/commit/0b0b0da159eecdfb62efc801013ec5f2d7f24519))
+
+### Build and continuous integration
+
+* enforce Kotlin stdlib version for Dokka ([#5907](https://github.com/AlchemistSimulator/Alchemist/issues/5907)) ([64c1601](https://github.com/AlchemistSimulator/Alchemist/commit/64c1601c15a5eebb542273f795c9c22714c83c8e))
+
+### General maintenance
+
+* **build:** update the ancillary files ([#5921](https://github.com/AlchemistSimulator/Alchemist/issues/5921)) ([f308c12](https://github.com/AlchemistSimulator/Alchemist/commit/f308c12e55af3d030ca7330bcb74c4e03316a7b9))
+
 ## [51.0.1](https://github.com/AlchemistSimulator/Alchemist/compare/51.0.0...51.0.1) (2026-12-27)
 
 ### Dependency updates

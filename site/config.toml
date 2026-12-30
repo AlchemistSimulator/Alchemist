@@ -1,6 +1,6 @@
 baseURL = "https://alchemistsimulator.github.io/"
 canonifyURLs = true
-languageCode = "en"
+locale = "en"
 defaultContentLanguage = "en"
 timeout = "5m"
 
@@ -48,7 +48,7 @@ relativeURLs = true
   [Languages.en]
     title = "Documentation for the Alchemist Simulator"
     weight = 1
-    languageName = "English"
+    label = "English"
 
 
   [[Languages.en.menu.shortcuts]]

@@ -1,3 +1,9 @@
+## [51.0.3](https://github.com/AlchemistSimulator/Alchemist/compare/51.0.2...51.0.3) (2026-12-30)
+
+### Documentation
+
+* **deps:** update gohugoio/hugo action to v0.173.2 ([#5804](https://github.com/AlchemistSimulator/Alchemist/issues/5804)) ([48a39e9](https://github.com/AlchemistSimulator/Alchemist/commit/48a39e9238ee2d9fb6fb08330708ba8c10a9aa86))
+
 ## [51.0.2](https://github.com/AlchemistSimulator/Alchemist/compare/51.0.1...51.0.2) (2026-12-30)
 
 ### Dependency updates

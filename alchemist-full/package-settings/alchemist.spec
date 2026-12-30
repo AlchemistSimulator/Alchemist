@@ -20,6 +20,8 @@ Autoreq: 0
 Requires: xdg-utils 
 %endif
 
+# The payload is mostly made of already compressed jars: higher levels are much slower, with negligible gains
+%global _binary_payload w9T0.zstdio
 %define __jar_repack %{nil}
 %define package_filelist %{_tmppath}/%{name}.files
 %define app_filelist %{_tmppath}/%{name}.app.files

@@ -33,8 +33,7 @@ class CognitiveAgentCohesion<T, P, A>(
     reaction: NodeReaction<T>,
     pedestrian: PedestrianProperty<T>,
 ) : AbstractGroupSteeringAction<T, P, A>(environment, reaction, pedestrian)
-    where P : Position<P>, P : Vector<P>,
-          A : Transformation<P> {
+    where P : Position<P>, P : Vector<P>, A : Transformation<P> {
     private val socialGroup = targetNode.asProperty<T, SocialProperty<T>>().group.members
 
     override fun cloneOnNodeReaction(newReaction: NodeReaction<T>): CognitiveAgentCohesion<T, P, A> =

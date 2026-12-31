@@ -35,8 +35,7 @@ open class CognitiveAgentSeek2D<T, P, A>(
     private val target: P,
 ) : AbstractSteeringAction<T, P, A>(environment, reaction, pedestrian),
     SteeringActionWithTarget<T, P>
-    where P : Position2D<P>, P : Vector2D<P>,
-          A : Transformation<P> {
+    where P : Position2D<P>, P : Vector2D<P>, A : Transformation<P> {
     constructor(
         environment: EuclideanEnvironment<T, P>,
         reaction: NodeReaction<T>,

@@ -10,7 +10,6 @@
 package it.unibo.alchemist.model.reactions
 
 import it.unibo.alchemist.model.Node
-import it.unibo.alchemist.model.Time
 import it.unibo.alchemist.model.TimeDistribution
 
 /**

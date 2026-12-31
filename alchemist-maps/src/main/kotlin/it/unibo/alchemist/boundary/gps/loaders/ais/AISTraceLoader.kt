@@ -9,7 +9,6 @@
 
 package it.unibo.alchemist.boundary.gps.loaders.ais
 
-import it.unibo.alchemist.boundary.gps.loaders.AISLoader.Companion.toTraces
 import it.unibo.alchemist.boundary.gps.loaders.TraceLoader
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
@@ -37,7 +36,7 @@ class AISTraceLoader(
         require(rawTraces.size == alignedTraces.size) {
             "AIS metadata traces (${rawTraces.size}) and GPS traces (${alignedTraces.size}) differ for $path"
         }
-        return rawTraces.zip(alignedTraces).map { (aisTrace, gpsTrace) ->
+        return rawTraces.zip(alignedTraces).map { [aisTrace, gpsTrace] ->
             val shift = gpsTrace.startTime.toDouble() -
                 aisTrace.firstPositionTimestamp().toEpochMilliseconds() / 1_000.0
             aisTrace.shiftedBy(shift.seconds)

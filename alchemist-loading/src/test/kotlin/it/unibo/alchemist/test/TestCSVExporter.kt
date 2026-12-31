@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2010-2022, Danilo Pianini and contributors
+ * Copyright (C) 2010-2026, Danilo Pianini and contributors
  * listed, for each module, in the respective subproject's build.gradle.kts file.
  *
  * This file is part of Alchemist, and is distributed under the terms of the
@@ -50,7 +50,7 @@ class TestCSVExporter<T, P : Position<P>> :
             }
             "header should be like \"var1 = val1, var2 = val2\"" {
                 val fileContents = outputFile.readText()
-                val match = Regex("([^\\s=,]+)\\s*=\\s*([^,\\s]+)").findAll(fileContents).toList()
+                val match = Regex("""([^\s=,]+)\s*=\s*([^,\s]+)""").findAll(fileContents).toList()
                 require(match.isNotEmpty()) {
                     "Unmatched header regex in ${outputFile.absolutePath}:\n$fileContents"
                 }

@@ -25,7 +25,6 @@ import it.unibo.alchemist.model.Node.Companion.asPropertyOrNull
 import it.unibo.alchemist.model.NodeReaction
 import it.unibo.alchemist.model.Position
 import it.unibo.alchemist.model.Reaction
-import it.unibo.alchemist.model.Time
 import it.unibo.alchemist.model.TimeDistribution
 import it.unibo.alchemist.model.molecules.SimpleMolecule
 import it.unibo.alchemist.model.nodes.GenericNode
@@ -70,7 +69,7 @@ class ProtelisIncarnation<P : Position<P>> : Incarnation<Any, P> {
             .expireAfterAccess(Duration.ofMinutes(10))
             .build(
                 object : CacheLoader<CacheKey, SynchronizedVM>() {
-                    override fun load(@Nonnull key: CacheKey): SynchronizedVM = SynchronizedVM(requireNotNull(key))
+                    override fun load(@Nonnull key: CacheKey): SynchronizedVM = SynchronizedVM(key)
                 },
             )
 
@@ -158,20 +157,18 @@ class ProtelisIncarnation<P : Position<P>> : Incarnation<Any, P> {
                 .filter { c: Condition<Any> -> c is ComputationalRoundComplete }
                 .map { c: Condition<Any> -> (c as ComputationalRoundComplete).program }
                 .toSet()
-            val pList: List<RunProtelisProgram<*>> = getIncomplete(node, alreadyDone)
-            check(!pList.isEmpty()) {
-                "There is no program requiring a " +
-                    ComputationalRoundComplete::class.java.simpleName +
-                    " condition"
+            val protelisProgramsWithNoSend: List<RunProtelisProgram<*>> = getIncomplete(node, alreadyDone)
+            check(protelisProgramsWithNoSend.isNotEmpty()) {
+                "There is no program requiring a ${ComputationalRoundComplete::class.java.simpleName} condition"
             }
-            check(pList.size <= 1) {
-                "There are too many programs requiring a " + ComputationalRoundComplete::class.java.simpleName +
-                    " condition: " + pList
+            check(protelisProgramsWithNoSend.size <= 1) {
+                "There are too many programs requiring a ${ComputationalRoundComplete::class.java.simpleName}" +
+                    " condition: $protelisProgramsWithNoSend"
             }
-            return ComputationalRoundComplete(reaction as NodeReaction<Any>, pList[0])
+            return ComputationalRoundComplete(reaction as NodeReaction<Any>, protelisProgramsWithNoSend[0])
         }
         throw IllegalArgumentException(
-            "The provided actionable should be an instance of " + NodeReaction::class.java.simpleName,
+            "The provided actionable should be an instance of ${NodeReaction::class.java.simpleName}",
         )
     }
 

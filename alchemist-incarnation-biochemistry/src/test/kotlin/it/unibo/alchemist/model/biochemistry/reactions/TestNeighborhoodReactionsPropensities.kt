@@ -61,12 +61,11 @@ class TestNeighborhoodReactionsPropensities {
         centralNode = INCARNATION.createNode(RANDOM, environment, null)
         centralNode[BIOMOLECULE] = 100.0
         environment.addNode(centralNode, POSITION)
-        neighbors =
-            (1..10)
-                .map { Pair(it * 10.0, INCARNATION.createNode(RANDOM, environment, null)) }
-                .onEach { it.second.set(BIOMOLECULE, it.first) }
-                .map { it.second }
-                .onEach { environment.addNode(it, POSITION) }
+        neighbors = (1..10)
+            .map { Pair(it * 10.0, INCARNATION.createNode(RANDOM, environment, null)) }
+            .onEach { (val first, val second) -> second[BIOMOLECULE] = first }
+            .map { it.second }
+            .onEach { environment.addNode(it, POSITION) }
         assertEquals(neighbors.toList(), environment.neighborhoodOf(centralNode).current.neighbors.toList())
     }
 
@@ -79,9 +78,7 @@ class TestNeighborhoodReactionsPropensities {
     fun `the propensity of a reaction requiring a junction should consider the junctions count`() {
         for (i in 0..9) {
             repeat(i + 1) {
-                centralNode
-                    .asProperty<Double, CellProperty<Euclidean2DPosition>>()
-                    .addJunction(JUNCTION, neighbors[i])
+                centralNode.asProperty<Double, CellProperty<Euclidean2DPosition>>().addJunction(JUNCTION, neighbors[i])
             }
         }
         testSimulation(JUNCTION_PRESENT_REACTION)
@@ -110,12 +107,10 @@ private fun testSimulation(reactionText: String) {
     centralNode.addReaction(reaction)
     environment.startSimulationWithoutParameters(
         stepDone = {
-            val checks =
-                reaction.conditions
-                    .filterIsInstance<AbstractNeighborCondition<Double>>()
-                    .flatMap { condition ->
-                        condition.getValidNeighbors().map { (node, value) -> Container(condition, node, value) }
-                    }
+            val checks = reaction.conditions.filterIsInstance<AbstractNeighborCondition<Double>>()
+                .flatMap { condition ->
+                    condition.getValidNeighbors().map { [node, value] -> Container(condition, node, value) }
+                }
             for (it in checks) {
                 assertEquals(it.expectedPropensity, it.propensity)
             }

@@ -45,7 +45,7 @@ class EnvironmentMonitor<T, P, TS, PS>(
     override fun stepDone(environment: Environment<T, P>, reaction: Reaction<T>?, time: Time, step: Long) {
         val newEnvironmentSurrogate: EnvironmentSurrogate<Any, PositionSurrogate> =
             environment.toEnvironmentSurrogate(toConcentrationSurrogate, toPositionSurrogate)
-        store.dispatch(SetEnvironmentSurrogate(newEnvironmentSurrogate))
+        val _ = store.dispatch(SetEnvironmentSurrogate(newEnvironmentSurrogate))
     }
 
     /**

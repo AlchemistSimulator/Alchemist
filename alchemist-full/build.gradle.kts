@@ -275,6 +275,14 @@ abstract class OutputReportingJPackageTask : JPackageTask() {
     }
 }
 
+// jpackage bundles the whole input directory, while the one of the shadow jar also retains the jars of older versions
+val stageShadowJar = tasks.register<Sync>("stageShadowJar") {
+    group = "Distribution"
+    description = "Copies the current shadow jar alone in the directory whose contents are packaged by jpackage"
+    from(tasks.shadowJar.flatMap { it.archiveFile })
+    into(layout.buildDirectory.dir("jpackage-input"))
+}
+
 val packageTasks = validFormats.filterIsInstance<ValidPackaging>().map { packaging: ValidPackaging ->
     val packageSpecificVersion = baseVersion.map { packaging.format.formatVersion(it) }
     val packagingTaskNameSuffix = packaging.name.replaceFirstChar { it.titlecase() } +
@@ -283,7 +291,7 @@ val packageTasks = validFormats.filterIsInstance<ValidPackaging>().map { packagi
         group = "Distribution"
         description = "Creates application bundle through jpackage using $packaging"
         // Dependencies
-        dependsOn(tasks.shadowJar)
+        dependsOn(stageShadowJar)
         // General info
         resourceDir = projectDir.resolve("package-settings")
         appName = rootProject.name
@@ -293,7 +301,7 @@ val packageTasks = validFormats.filterIsInstance<ValidPackaging>().map { packagi
         appDescription = rootProject.description
         licenseFile = rootProject.projectDir.resolve("LICENSE.md")
         type = packaging.format
-        input = tasks.shadowJar.flatMap { shadowTask -> shadowTask.archiveFile.map { it.asFile.parentFile } }
+        input = stageShadowJar.map { it.destinationDir }
         // Packaging settings
         destination = packageDestinationDir
         mainJar = tasks.shadowJar.flatMap { it.archiveFileName }

@@ -1,5 +1,6 @@
 /*
- * Copyright (C) 2010-2019, Danilo Pianini and contributors listed in the main project's alchemist/build.gradle file.
+ * Copyright (C) 2010-2026, Danilo Pianini and contributors
+ * listed, for each module, in the respective subproject's build.gradle.kts file.
  *
  * This file is part of Alchemist, and is distributed under the terms of the
  * GNU General Public License, with a linking exception,
@@ -22,7 +23,7 @@ import org.apache.commons.math3.util.Pair
  * Higher [variance] implies higher dispersion.
  * Subclasses must identify the [sources]
  */
-abstract class AbstractCloseTo<T, P : Position<P>> constructor(
+abstract class AbstractCloseTo<T, P : Position<P>>(
     protected val randomGenerator: RandomGenerator,
     protected val environment: Environment<T, P>,
     protected val nodeCount: Int,

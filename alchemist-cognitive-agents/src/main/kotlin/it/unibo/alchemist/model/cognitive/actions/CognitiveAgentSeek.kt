@@ -33,8 +33,7 @@ open class CognitiveAgentSeek<T, P, A>(
     pedestrian: PedestrianProperty<T>,
     target: P,
 ) : CognitiveAgentArrive<T, P, A>(environment, reaction, pedestrian, 0.0, 0.0, target)
-    where P : Position<P>, P : Vector<P>,
-          A : Transformation<P> {
+    where P : Position<P>, P : Vector<P>, A : Transformation<P> {
     constructor(
         environment: Environment<T, P>,
         reaction: NodeReaction<T>,

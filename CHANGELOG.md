@@ -1,3 +1,19 @@
+## [51.1.0](https://github.com/AlchemistSimulator/Alchemist/compare/51.0.3...51.1.0) (2026-12-31)
+
+### Dependency updates
+
+* **api-deps:** update Kotlin to 2.5.0 and dokka to 2.3.1 ([#5943](https://github.com/AlchemistSimulator/Alchemist/issues/5943)) ([3080d02](https://github.com/AlchemistSimulator/Alchemist/commit/3080d02f027ecdb3e456c7a221752b823a6850bf))
+* **deps:** update dependency org.danilopianini.gradle-java-qa:org.danilopianini.gradle-java-qa.gradle.plugin to v1.201.0 ([#5932](https://github.com/AlchemistSimulator/Alchemist/issues/5932)) ([7071d2b](https://github.com/AlchemistSimulator/Alchemist/commit/7071d2bfee3abb4602ba8d27f241d50ac7e18cfb))
+* **deps:** update dependency org.danilopianini.gradle-kotlin-qa:org.danilopianini.gradle-kotlin-qa.gradle.plugin to v1.11.5 ([#5933](https://github.com/AlchemistSimulator/Alchemist/issues/5933)) ([7075fdf](https://github.com/AlchemistSimulator/Alchemist/commit/7075fdf862c7f8c757be56ef38b86f8a7625f933))
+
+### Build and continuous integration
+
+* add workflow to rerun jobs that failed due to lack of runners ([#5926](https://github.com/AlchemistSimulator/Alchemist/issues/5926)) ([5aa1a9b](https://github.com/AlchemistSimulator/Alchemist/commit/5aa1a9b14cd4608f7185e1f3d6a0006d977561bd))
+* **deps-dev:** bump js-yaml from 4.3.1 to 4.3.3 ([#5947](https://github.com/AlchemistSimulator/Alchemist/issues/5947)) ([7edb7af](https://github.com/AlchemistSimulator/Alchemist/commit/7edb7af6475b30293f06b107c0854324297d270d))
+* exclude the website themes from the SonarCloud analysis ([#5945](https://github.com/AlchemistSimulator/Alchemist/issues/5945)) ([5e76e25](https://github.com/AlchemistSimulator/Alchemist/commit/5e76e256959b253ff426fed6604688a267d3b1a2))
+* **rpm:** find a better compression / cost ratio, compress the RPM with zstd multi-threaded ([#5941](https://github.com/AlchemistSimulator/Alchemist/issues/5941)) ([983c4e0](https://github.com/AlchemistSimulator/Alchemist/commit/983c4e06741d361661332ef5569ab9118b31b3e4))
+* run macos only on master to reduce failures ([#5925](https://github.com/AlchemistSimulator/Alchemist/issues/5925)) ([77fd973](https://github.com/AlchemistSimulator/Alchemist/commit/77fd973b72654fda602c229c80c216c099d76d34))
+
 ## [51.0.3](https://github.com/AlchemistSimulator/Alchemist/compare/51.0.2...51.0.3) (2026-12-30)
 
 ### Documentation

@@ -1,3 +1,14 @@
+## [51.1.1](https://github.com/AlchemistSimulator/Alchemist/compare/51.1.0...51.1.1) (2026-12-31)
+
+### Documentation
+
+* **deps:** update gohugoio/hugo action to v0.174.0 ([#5949](https://github.com/AlchemistSimulator/Alchemist/issues/5949)) ([6ed3a45](https://github.com/AlchemistSimulator/Alchemist/commit/6ed3a45c986af2ab009f290995e293e038084b99))
+
+### Build and continuous integration
+
+* **deps-dev:** bump cross-spawn from 7.0.6 to 7.1.2 ([#5800](https://github.com/AlchemistSimulator/Alchemist/issues/5800)) ([cd8c8e6](https://github.com/AlchemistSimulator/Alchemist/commit/cd8c8e6296f6d58a2843adcd8713bc5d03d54c9e))
+* **deps:** update peter-evans/create-pull-request action to v8.1.5 ([#5917](https://github.com/AlchemistSimulator/Alchemist/issues/5917)) ([bd491f4](https://github.com/AlchemistSimulator/Alchemist/commit/bd491f48862a4b0f4b6f42811533e8f2bd5ffe89))
+
 ## [51.1.0](https://github.com/AlchemistSimulator/Alchemist/compare/51.0.3...51.1.0) (2026-12-31)
 
 ### Dependency updates

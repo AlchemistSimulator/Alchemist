@@ -15,6 +15,7 @@ import com.google.common.io.ByteStreams
 import com.graphhopper.GHRequest
 import com.graphhopper.GraphHopper
 import com.graphhopper.routing.ev.BooleanEncodedValue
+import com.graphhopper.routing.ev.DefaultImportRegistry
 import com.graphhopper.routing.util.AccessFilter
 import com.graphhopper.routing.weighting.custom.CustomModelParser
 import com.graphhopper.util.Constants
@@ -154,9 +155,11 @@ constructor(
 
         private val encodedValues: String = GraphHopperOptions.allCustomModels
             .asSequence()
-            .flatMap { model -> CustomModelParser.findVariablesForEncodedValuesString(model, { true }) { it } }
+            .flatMap { model -> CustomModelParser.findVariablesForEncodedValuesString(model, ::isEncodedValue) { it } }
             .distinct()
             .joinToString(separator = ", ")
+
+        private fun isEncodedValue(name: String): Boolean = DefaultImportRegistry().createImportUnit(name) != null
 
         private fun newNavigationSystem(mapFile: Path, graphDirectory: Path): GraphHopper = GraphHopper()
             .setOSMFile(mapFile.toAbsolutePath().toString())

@@ -88,12 +88,12 @@ class GraphHopperOptions private constructor(val profile: Profile, val vehicleCl
                 "car" to "car",
                 "car4wd" to "car",
                 "foot" to "foot",
-                "hike" to "hike",
-                "motorcycle" to "motorcycle",
-                "mtb" to "mtb",
-                "racingbike" to "racingbike",
-                "truck" to "truck",
-            ).map { (name, vehicleClass) -> GraphHopperCustomModel(name, vehicleClass) }
+                "hike" to "foot",
+                "motorcycle" to "car",
+                "mtb" to "bike",
+                "racingbike" to "bike",
+                "truck" to "hgv",
+            ).map { [name, vehicleClass] -> GraphHopperCustomModel(name, vehicleClass) }
 
         /**
          * All the available [Profile]s in the runtime.

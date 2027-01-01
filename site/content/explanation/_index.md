@@ -1,6 +1,6 @@
 ---
 chapter: true
-pre: "<b>3. </b>"
+menuPre: "<b>3. </b>"
 title: "Explanation"
 weight: 300
 summary: >-
@@ -14,4 +14,4 @@ summary: >-
 
 ## Contents
 
-{{% children description="true" depth="30" %}}
+{{% pages description="true" display="tree" levels="30" %}}

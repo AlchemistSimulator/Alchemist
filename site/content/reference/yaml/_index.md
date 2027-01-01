@@ -1,22 +1,22 @@
 +++
-pre = "<strong>"
+menuPre = "<strong>"
 title = "YAML simulation specification"
-post = "</strong>"
+menuPost = "</strong>"
 weight = 1
 summary = "Specification of the YAML-based language simulations are configured with."
 tags = ["yaml", "simulations", "specification", "environment", "extension", "programming"]
 +++
 
-{{% notice warning %}}
+{{% callout warning %}}
 This reference guide assumes that the reader knows the basics of [YAML](https://yaml.org/).
 A good resource to learn it quickly is  [Learn X in Y minutes where X = YAML](https://learnxinyminutes.com/docs/yaml/)
-{{% /notice %}}
+{{% /callout %}}
 
-{{% notice info "Reading this document" %}}
+{{% callout info "Reading this document" %}}
 The key words **MUST**, **MUST NOT**, **REQUIRED**, **SHALL**, **SHALL NOT**, **SHOULD**, **SHOULD NOT**,
 **RECOMMENDED**,  **MAY**, and **OPTIONAL** in this document are to be interpreted as described in
 [RFC 2119](https://datatracker.ietf.org/doc/html/rfc2119).
-{{% /notice %}}
+{{% /callout %}}
 
 ## Simulation document structure
 
@@ -745,11 +745,11 @@ instead of a SpecMap, are loaded as constants with their YAML value, without JSR
 
 {{<code path="alchemist-loading/src/test/resources/regression/testScalarVariable.yml" >}}
 
-{{% notice info %}}
+{{% callout info %}}
 YAML constants are supported for dependent variables when `formula` is a YAML number, list, or `null`; in those
 cases, the loader creates a constant directly without JSR-223 evaluation. Only string formulas are evaluated through
 a JSR-223 language (Groovy by default). YAML maps are rejected because their meaning would be ambiguous.
-{{% /notice %}}
+{{% /callout %}}
 
 ### `variable.type`
 

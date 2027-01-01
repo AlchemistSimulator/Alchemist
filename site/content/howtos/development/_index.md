@@ -1,6 +1,6 @@
 +++
 chapter = true
-pre = ""
+menuPre = ""
 title = "Developing Alchemist"
 weight = 6
 summary = "How to work on Alchemist itself and contribute to the project, hence achieving eternal glory"
@@ -10,4 +10,4 @@ summary = "How to work on Alchemist itself and contribute to the project, hence 
 
 ## Contents
 
-{{% children description="true" depth="30" %}}
+{{% pages description="true" display="tree" levels="30" %}}

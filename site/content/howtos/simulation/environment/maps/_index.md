@@ -26,7 +26,7 @@ we recommend using the
 [protocol buffer binary format (pbf)](https://wiki.openstreetmap.org/wiki/PBF_Format)
 to save time and space.
 
-{{% notice tip "OpenStreetMap extracts" %}}
+{{% callout tip "OpenStreetMap extracts" %}}
 It is likely that you do not need a simulation that requires navigation capabilities on
 [the whole planet](https://planet.openstreetmap.org/),
 especially considering that, even in binary format,
@@ -35,12 +35,12 @@ We recommend thus to use an **extract** with the data relative to the area you a
 One great way to obtain an extract is through [**BBBike**](https://extract.bbbike.org/).
 
 If you rely on their service, consider donating to the project.
-{{% /notice %}}
+{{% /callout %}}
 
-{{% notice tip "Deploying nodes using GPS traces" %}}
+{{% callout tip "Deploying nodes using GPS traces" %}}
 We prepared [a dedicated page](../../deploy/gps) on the argument
-{{% /notice  %}}
+{{% /callout  %}}
 
-{{% notice tip "Navigate nodes in map environment" %}}
+{{% callout tip "Navigate nodes in map environment" %}}
 We prepared [a dedicated page](../../program/move-on-maps/) on the argument
-{{% /notice %}}
+{{% /callout %}}

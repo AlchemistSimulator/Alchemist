@@ -1,5 +1,5 @@
 +++
-pre = ""
+menuPre = ""
 title = "Alchemist stand-alone"
 weight = 5
 tags = ["gradle", "run", "launch", "example", "jar", "shadowjar", "fatjar"]

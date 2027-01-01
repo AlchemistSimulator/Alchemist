@@ -1,5 +1,5 @@
 +++
-pre = ""
+menuPre = ""
 title = "2024: Field-Based Coordination for Federated Learning"
 weight = 6
 summary = "Simulations demonstrating field-based and proximity-based approaches to decentralized federated learning in large-scale distributed systems."

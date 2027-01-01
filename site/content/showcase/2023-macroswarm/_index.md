@@ -1,5 +1,5 @@
 +++
-pre = ""
+menuPre = ""
 title = "2023: MacroSwarm - A Field-based Compositional Framework for Swarm Programming"
 weight = 5
 summary = "Simulations demonstrating MacroSwarm, a field-based library for expressing swarm behaviors in a declarative way, presented at COORDINATION 2023."
@@ -37,7 +37,7 @@ The experiment presents a case study highlighting MacroSwarm's ability to expres
 through a compositional and declarative API.
 
 In the proposed scenario,
-a fleet of drones is deployed to patrol a spatial area of {{< math >}}$1 \text{ km}^2${{< /math >}}.
+a fleet of drones is deployed to patrol a spatial area of {{< math displayMode="false" >}}1 \text{ km}^2{{< /math >}}.
 Within this environment,
 dangerous situations may arise randomly,
 such as fires breaking out or people getting injured.
@@ -50,10 +50,10 @@ The explorers assist healers in identifying alarm situations across the patrolle
 The simulation begins with 50 explorer drones and 5 healer drones randomly positioned within the area.
 
 Each drone operates with the following constraints:
-- Maximum speed of approximately {{< math >}}$20 \text{ km/h}${{< /math >}} ({{< math >}}$\sim 5.5 \text{ m/s}${{< /math >}})
-- Communication range of {{< math >}}$100 \text{ m}${{< /math >}}
+- Maximum speed of approximately {{< math displayMode="false" >}}20 \text{ km/h}{{< /math >}} ({{< math displayMode="false" >}}\sim 5.5 \text{ m/s}{{< /math >}})
+- Communication range of {{< math displayMode="false" >}}100 \text{ m}{{< /math >}}
 
-Alarm situations are generated randomly at different times within a {{< math >}}$[0, 50]${{< /math >}}-minute (simulated) timeframe.
+Alarm situations are generated randomly at different times within a {{< math displayMode="false" >}}[0, 50]{{< /math >}}-minute (simulated) timeframe.
 Each simulation run lasts 90 simulated minutes,
 during which the swarm coordination mechanisms are evaluated based on their effectiveness
 in detecting and resolving emergencies while maintaining efficient area coverage.

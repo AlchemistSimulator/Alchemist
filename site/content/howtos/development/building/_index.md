@@ -1,5 +1,5 @@
 +++
-pre = ""
+menuPre = ""
 title = "Build and run the QA"
 weight = 30
 tags = ["build", "report", "IntelliJ", "Gradle", "Javadoc"]

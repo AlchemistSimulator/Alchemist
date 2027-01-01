@@ -26,11 +26,11 @@ and a 5, 10, 15 meters circle radius:
 
 {{< code path="src/test/resources/website-snippets/batch-pedestrian-simulation.yml" >}}
 
-{{% notice info %}}
+{{% callout info %}}
 To understand how variables work refer to [this page](/howtos/simulation/variables/). 
 You may also want to learn how to [export data](/howtos/simulation/export/) 
 and specifying [termination criteria](/howtos/execution/termination/).
-{{% /notice %}}
+{{% /callout %}}
 
 ## Running batch simulations
 

@@ -1,5 +1,5 @@
 +++
-pre = ""
+menuPre = ""
 title = "2025: FieldVMC: An Asynchronous Model and Platform for Self-Organising Morphogenesis of Artificial Structures"
 weight = 5
 summary = "Simulations related to the generalization of the Vascular Morphogenesis algorithm using the Aggregate Computing paradigm, presented at ACSOS 2024."

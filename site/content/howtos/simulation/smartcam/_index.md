@@ -32,14 +32,14 @@ with the
 {{% api package="model.actions" class=CameraSee %}}
 action.
 
-{{% notice warning %}}
+{{% callout warning %}}
 Note: the
 {{% api package="model.actions" class=CameraSee %}}
 action currently
 only works in 2D environments supporting euclidean geometry,
 for example
 {{% api package="model.environments" class=Continuous2DEnvironment %}}.
-{{% /notice %}}
+{{% /callout %}}
 
 {{% api package="model.actions" class=CameraSee %}}
 requires the following parameters:

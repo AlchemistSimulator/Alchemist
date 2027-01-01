@@ -1,6 +1,6 @@
 +++
 chapter = true
-pre = ""
+menuPre = ""
 title = "Create rich environments"
 weight = 5
 summary = "How to create complex environments (obstacles, and so on)"
@@ -10,4 +10,4 @@ summary = "How to create complex environments (obstacles, and so on)"
 
 ## Contents
 
-{{% children description="true" depth="30" %}}
+{{% pages description="true" display="tree" levels="30" %}}

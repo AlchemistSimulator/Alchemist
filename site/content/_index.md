@@ -1,6 +1,6 @@
 +++
 chapter = false
-pre = ""
+menuPre = ""
 title = "The Alchemist Simulator"
 description = "The Alchemist Simulator"
 weight = 1
@@ -39,4 +39,4 @@ Here is a BibTeX for LaTeX users:
 
 ## Index of contents
 
-{{% children description="true" depth="30" %}}
+{{% pages description="true" display="tree" levels="30" %}}

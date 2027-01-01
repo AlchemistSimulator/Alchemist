@@ -1,5 +1,5 @@
 +++
-pre = ""
+menuPre = ""
 title = "2020: Optimal resilient distributed data collection in mobile edge environments"
 weight = 5
 summary = "Simulation of crowd control with mobile in Turin."

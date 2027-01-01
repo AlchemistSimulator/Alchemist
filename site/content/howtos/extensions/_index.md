@@ -1,6 +1,6 @@
 +++
 chapter = true
-pre = ""
+menuPre = ""
 title = "Extending Alchemist"
 weight = 5
 summary = "Custom changes or additions to the simulator behavior"
@@ -10,4 +10,4 @@ summary = "Custom changes or additions to the simulator behavior"
 
 ## Contents
 
-{{% children description="true" depth="30" %}}
+{{% pages description="true" display="tree" levels="30" %}}

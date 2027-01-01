@@ -1,5 +1,5 @@
 +++
-pre = ""
+menuPre = ""
 title = "Import Alchemist in an IDE"
 weight = 20
 tags = ["import", "IDE", "IntelliJ Idea"]

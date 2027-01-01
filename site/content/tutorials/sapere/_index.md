@@ -14,15 +14,15 @@ Reference descriptions of the SAPERE LSA language inside the simulator are avail
 The tutorial can be found on [GitHub](https://github.com/AlchemistSimulator/Sapere-Incarnation-tutorial).
 The `README.md` file of the project explains the use and the steps to follow.
 
-{{% expand "Show README.md" %}}
+{{< details summary="Show README.md" >}}
 {{% github repo="Sapere-Incarnation-tutorial" highlight="false" %}}
-{{% /expand %}}
+{{< /details >}}
 
-{{% notice note %}}
+{{% callout note %}}
 Something went wrong along the line? Drop us an
 [issue report](https://github.com/AlchemistSimulator/Sapere-Incarnation-tutorial/issues/new/choose)
 and we'll get back to you.
-{{% /notice %}}
+{{% /callout %}}
 
 ## LSAs
 

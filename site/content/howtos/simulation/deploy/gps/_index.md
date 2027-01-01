@@ -5,9 +5,9 @@ tags = ["deployment", "node", "nodes", "gps", "traces", "gpx", "ais", "nmea"]
 summary = "Deployment of nodes on map-based environments using GPS and AIS data."
 +++
 
-{{% notice tip "Importing maps" %}}
+{{% callout tip "Importing maps" %}}
 GPS traces require a **geospatial environment**. We prepared [a dedicated page](../../environment/maps) on the topic.
-{{% /notice  %}}
+{{% /callout  %}}
 
 GPS traces can be used to deploy nodes on a map.
 {{% api package="model.maps.deployments" class="FromGPSTrace" %}}
@@ -32,14 +32,14 @@ Alchemist recognizes AIS files with the `.ais`, `.nmea`, and `.txt` extensions.
 Timestamp marker lines in the form `!DATE-TIME,HH:mm:ss` are supported;
 when no AIS timestamp is available, they are anchored to January 1, 1970.
 
-{{% notice tip "Get GPS data for your experiments" %}}
+{{% callout tip "Get GPS data for your experiments" %}}
 The great folks at [OpenStreetMap](https://openstreetmap.org) release GPS data for
 [the whole planet](https://planet.openstreetmap.org/gps/).
 As per the map information,
 regional extracts
 are available
 (the full data pack is otherwise larger than 50GB uncompressed).
-{{% /notice %}}
+{{% /callout %}}
 
 ### Alignment of time
 

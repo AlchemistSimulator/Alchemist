@@ -1,6 +1,6 @@
 +++
 chapter = true
-pre = ""
+menuPre = ""
 title = "Migration"
 weight = 7
 summary = "How to port simulations and their extensions across Alchemist versions"
@@ -10,4 +10,4 @@ summary = "How to port simulations and their extensions across Alchemist version
 
 ## Contents
 
-{{% children description="true" depth="30" %}}
+{{% pages description="true" display="tree" levels="30" %}}

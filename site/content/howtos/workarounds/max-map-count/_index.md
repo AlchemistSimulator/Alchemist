@@ -1,5 +1,5 @@
 +++
-pre = ""
+menuPre = ""
 title = "Memory leaks under Linux"
 weight = 5
 tags = ["linux", "memory leak", "memory pressure", "max_map_count", "batch"]
@@ -9,10 +9,10 @@ summary = "Known issue of some Java Virtual Machine implementations when request
 When Alchemist is used on computers with a large amount of memory and parallelism,
 additional configuration might be required.
 
-{{% notice info %}}
+{{% callout info %}}
 These problems have more to do with the way memory allocation on Linux and the JVM works than with Alchemist itself.
 They are not memory leaks in Alchemist (hence the reason why they do not happen with smaller memory sizes).
-{{% /notice %}}
+{{% /callout %}}
 
 ## Symptoms
 
@@ -30,9 +30,9 @@ They are not memory leaks in Alchemist (hence the reason why they do not happen 
 
 ## Solution
 
-{{% notice warning %}}
+{{% callout warning %}}
 The file `/proc/sys/vm/max_map_count` could be changed manually, but these changes won't persist reboots.
-{{% /notice %}}
+{{% /callout %}}
 
 A persistent solution to the problem is to instruct the system to always load the correct configuration.
 One possible way is to instruct `sysctl` through a configuration file
@@ -46,12 +46,12 @@ sudo sh -c 'echo "vm.max_map_count=<custom max_map_count>" > /etc/sysctl.d/99-vm
 sudo sysctl --system
 ```
 
-{{% notice tip "Computing a \"good\" value for max_map_count" %}}
+{{% callout tip "Computing a \"good\" value for max_map_count" %}}
 A reasonable estimation of the value is **four times the amount of system RAM expressed in Megabytes** 
 (for instance vm.max_map_count=524288 for a system with 128GB RAM).
 
 When in doubt, select a higher value, [apparently the negative effects are negligible](https://archive.is/xyaA6).
-{{% /notice %}}
+{{% /callout %}}
 
 ### Ready-to-use commands
 

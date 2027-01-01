@@ -54,17 +54,17 @@ navigating from point to point in "straight lines"
 This kind of navigation can be realized using
 {{% api package="model.maps.actions" class="ReproduceGPSTrace" %}}.
 
-{{% notice tip "Deploying nodes using GPS traces" %}}
+{{% callout tip "Deploying nodes using GPS traces" %}}
 You probably want your nodes to *start* from the position that marks the beggining of a trace.
 We discussed [how to do so here](/howtos/simulation/deploy/gps).
-{{% /notice %}}
+{{% /callout %}}
 
-{{% notice warning "Time alignment of GPS traces" %}}
+{{% callout warning "Time alignment of GPS traces" %}}
 Navigation with GPS traces usually require that they get correctly aligned with time,
 especially if they come from samples taken at different times.
 We discussed the alignment of GPS traces [here](/howtos/simulation/deploy/gps/#alignment-of-time),
 the same alignment system used for importing traces is used for using them during navigation.
-{{% /notice %}}
+{{% /callout %}}
 
 ### Examples
 

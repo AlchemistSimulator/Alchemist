@@ -1,6 +1,6 @@
 +++
 chapter = true
-pre = ""
+menuPre = ""
 title = "Execution"
 weight = 3
 summary = "Execution of multiple simulations, locally or in a distributed environment"
@@ -10,4 +10,4 @@ summary = "Execution of multiple simulations, locally or in a distributed enviro
 
 ## Contents
 
-{{% children description="true" depth="30" %}}
+{{% pages description="true" display="tree" levels="30" %}}

@@ -1,6 +1,6 @@
 +++
 chapter = true
-pre = ""
+menuPre = ""
 title = "Program Nodes"
 weight = 5
 summary = "How to define the behavior of nodes"
@@ -10,4 +10,4 @@ summary = "How to define the behavior of nodes"
 
 ## Contents
 
-{{% children description="true" depth="30" %}}
+{{% pages description="true" display="tree" levels="30" %}}

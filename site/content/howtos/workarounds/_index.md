@@ -1,6 +1,6 @@
 +++
 chapter = true
-pre = ""
+menuPre = ""
 title = "Workarounds"
 weight = 4
 summary = "Pre-concocted solutions to well-known issues"
@@ -16,12 +16,12 @@ it may still be known and a discussion/workaround could be available
 
 Other issues you may experience are listed below.
 
-{{% notice warning "" %}}
+{{% callout warning "" %}}
 
 => {{% button href="https://github.com/AlchemistSimulator/Alchemist/issues/new/choose" icon="fas fa-exclamation-triangle" %}}HELP! My issue is not on the tracker nor in this list!{{% /button %}}
 
-{{% /notice %}}
+{{% /callout %}}
 
 ## Contents
 
-{{% children description="true" depth="30" %}}
+{{% pages description="true" display="tree" levels="30" %}}

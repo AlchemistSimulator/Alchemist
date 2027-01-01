@@ -1,5 +1,5 @@
 +++
-pre = ""
+menuPre = ""
 title = "2022: Dynamic Decentralization Domains for the Internet of Things"
 weight = 5
 summary = "Simulation of collective distributed sensing and acting using Toronto rain gauge's data."

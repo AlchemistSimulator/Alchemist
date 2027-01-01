@@ -1,6 +1,6 @@
 +++
 chapter = true
-pre = ""
+menuPre = ""
 title = "Simulation"
 weight = 2
 summary = "Guides on how to create simulation environments, configure node behaviour, and control the simulation details"
@@ -10,4 +10,4 @@ summary = "Guides on how to create simulation environments, configure node behav
 
 ## Contents
 
-{{% children description="true" depth="30" %}}
+{{% pages description="true" display="tree" levels="30" %}}

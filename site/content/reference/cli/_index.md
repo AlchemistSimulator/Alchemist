@@ -1,5 +1,5 @@
 +++
-pre = ""
+menuPre = ""
 title = "Command Line interface"
 weight = 5
 summary = "Available CLI options."

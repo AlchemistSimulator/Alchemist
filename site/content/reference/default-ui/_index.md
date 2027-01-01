@@ -1,5 +1,5 @@
 +++
-pre = ""
+menuPre = ""
 title = "Default Graphical User Interface"
 weight = 5
 summary = "Redirect page for the current default graphical interface"

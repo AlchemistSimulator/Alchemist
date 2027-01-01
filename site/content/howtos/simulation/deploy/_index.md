@@ -1,6 +1,6 @@
 +++
 chapter = true
-pre = ""
+menuPre = ""
 title = "Deploy Nodes"
 weight = 5
 summary = "How to place nodes within Alchemist environments"
@@ -12,4 +12,4 @@ summary = "How to place nodes within Alchemist environments"
 
 ## Contents
 
-{{% children description="true" depth="30" %}}
+{{% pages description="true" display="tree" levels="30" %}}

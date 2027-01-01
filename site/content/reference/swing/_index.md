@@ -1,5 +1,5 @@
 +++
-pre = ""
+menuPre = ""
 title = "Swing GUI"
 weight = 100
 summary = "Key mappings for the Java Swing-based graphical interface"

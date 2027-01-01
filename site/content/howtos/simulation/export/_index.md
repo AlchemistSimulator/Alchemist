@@ -40,6 +40,23 @@ This is the classic way data is exported from the simulator, and relies on
 * Export of the output of a Protelis program, values generated from nodes get accumulated into mean, max, min, variance, and median:
   {{< code path="alchemist-loading/src/test/resources/testCSVExporter.yml" >}}
 
+### Control the number of digits
+
+Two options limit the digits written to the file:
+
+* `precision` belongs to the single [extractor](/reference/yaml/#extractor),
+  and counts the digits starting from the first non-zero one, regardless of the magnitude of the value.
+* `decimalPlacesCount` belongs to the {{% api package="boundary.exporters" class="CSVExporter" %}},
+  applies to all its columns, and counts the digits after the decimal point (at most 3, by default).
+
+| Value       | `precision: 2` | `decimalPlacesCount: 2` |
+|-------------|----------------|-------------------------|
+| `12.3456`   | `12`           | `12.35`                 |
+| `0.0012345` | `0.0012`       | `0.00`                  |
+
+When both are present, the extractor rounds first, and the exporter then rounds the result.
+Exporting small values thus requires a `decimalPlacesCount` large enough to represent them.
+
 ## Export data to a MongoDB instance
 
 Alchemist can send data directly to a pre-existing MongoDB instance through its

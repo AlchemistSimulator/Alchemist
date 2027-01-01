@@ -41,7 +41,8 @@ deployments:
   - type: Point
     parameters: [1, 0, 0]
     programs:
-      - program: "0"
+      - time-distribution: 1
+        program: "0"
 
 terminate:
   - type: AfterTime

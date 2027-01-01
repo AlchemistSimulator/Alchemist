@@ -9,6 +9,7 @@
 
 package it.unibo.alchemist.boundary.exporters
 
+import it.unibo.alchemist.boundary.extractors.AbstractDoubleExtractor
 import it.unibo.alchemist.model.Environment
 import it.unibo.alchemist.model.Position
 import it.unibo.alchemist.model.Reaction
@@ -17,6 +18,7 @@ import it.unibo.alchemist.model.times.DoubleTime
 import it.unibo.alchemist.util.BugReporting
 import java.io.File
 import java.io.PrintStream
+import java.math.RoundingMode
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -25,6 +27,7 @@ import java.util.TimeZone
 import kotlin.io.path.absolutePathString
 import kotlin.io.path.createTempDirectory
 import kotlin.reflect.KClass
+import kotlin.reflect.full.isSuperclassOf
 import org.slf4j.LoggerFactory
 
 /**
@@ -34,30 +37,32 @@ import org.slf4j.LoggerFactory
  * @param P the position type
  * @property fileNameRoot the starting name of the file to export data to
  * @property interval the sampling time; defaults to [AbstractExporter.DEFAULT_INTERVAL]
+ * @property decimalPlacesCount the maximum number of digits after the decimal point (default: 3).
+ * Values with more decimal places are rounded, the others are written as they are.
+ * It applies to every exported column, after the formatting performed by the extractors.
+ * It differs from the precision of an extractor (see [AbstractDoubleExtractor]), which counts significant digits:
+ * decimal places do not depend on the magnitude of the value, hence small values may be rounded to zero.
  * @property exportPath the directory to write exported files (temporary folder is used when omitted)
  * @property appendTime if true a timestamp is appended to the file name to avoid overwriting
  * @property fileExtension the extension for the exported files (default: 'csv')
- * @property decimalPlacesCount the count of places after decimal
  */
-class CSVExporter<T, P : Position<P>>
-@JvmOverloads
-constructor(
+class CSVExporter<T, P : Position<P>> @JvmOverloads constructor(
     private val fileNameRoot: String = "",
     val interval: Double = DEFAULT_INTERVAL,
-    val decimalPlacesCount: Int = 2,
-    val exportPath: String =
-        createTempDirectory("alchemist-export")
-            .absolutePathString()
-            .also {
-                logger.warn(
-                    "No output folder specified but export required. Alchemist will export data in $it",
-                )
-            },
+    val decimalPlacesCount: Int = 3,
+    val exportPath: String = createTempDirectory("alchemist-export").absolutePathString()
+        .also { logger.warn("No output folder specified but export required. Alchemist will export data in $it") },
     val fileExtension: String = "csv",
     private val appendTime: Boolean = false,
 ) : AbstractExporter<T, P>(interval) {
 
     private lateinit var outputPrintStream: PrintStream
+
+    init {
+        require(decimalPlacesCount >= 0) {
+            "The number of decimal places must not be negative, but it was $decimalPlacesCount"
+        }
+    }
 
     override fun setup(environment: Environment<T, P>) {
         if (!File(exportPath).exists()) {
@@ -85,13 +90,10 @@ constructor(
             println('#')
             println("# The columns have the following meaning: ")
             print("# ")
-            dataExtractors
-                .flatMap {
-                    it.columnNames
-                }.forEach {
-                    print(it)
-                    print(" ")
-                }
+            dataExtractors.flatMap { it.columnNames }.forEach {
+                print(it)
+                print(" ")
+            }
             outputPrintStream.println()
         }
         exportData(environment, null, DoubleTime(), 0)
@@ -102,8 +104,7 @@ constructor(
             val data = extractor.extractDataAsText(environment, reaction, time, step)
             val names = extractor.columnNames
             when {
-                data.size <= 1 ->
-                    roundValues(data.values, decimalPlacesCount).joinToString(" ")
+                data.size <= 1 -> roundValues(data.values).joinToString(" ")
                 // Labels and keys match
                 data.size == names.size && data.keys.containsAll(names) ->
                     roundValues(
@@ -115,7 +116,6 @@ constructor(
                                 )
                             }
                         },
-                        decimalPlacesCount,
                     ).joinToString(" ")
                 // If the labels do not match keys, require predictable iteration order
                 else -> {
@@ -128,7 +128,7 @@ constructor(
                             """.trimIndent(),
                         )
                     }
-                    roundValues(data.values, decimalPlacesCount).joinToString(" ")
+                    roundValues(data.values).joinToString(" ")
                 }
             }
         }
@@ -146,13 +146,12 @@ constructor(
         }
     }
 
-    private fun roundValues(values: Collection<String>, decimalsNumber: Int): Collection<String> = values.map { raw ->
-        val number = raw.toDoubleOrNull()
-        if (number == null || !number.isFinite() || number % 1.0 == 0.0) {
-            raw
-        } else {
-            String.format(Locale.US, "%.${decimalsNumber}f", number)
-        }
+    private fun roundValues(values: Collection<String>): List<String> = values.map { raw ->
+        raw.toBigDecimalOrNull()
+            ?.takeIf { it.scale() > decimalPlacesCount }
+            ?.setScale(decimalPlacesCount, RoundingMode.HALF_UP)
+            ?.toPlainString()
+            ?: raw
     }
 
     private companion object {
@@ -163,10 +162,9 @@ constructor(
 
         private val logger = LoggerFactory.getLogger(CSVExporter::class.java)
 
-        private val dateFormat =
-            SimpleDateFormat("yyyy-MM-dd'T'HH:mmZ", Locale.US).apply {
-                timeZone = TimeZone.getTimeZone("UTC")
-            }
+        private val dateFormat = SimpleDateFormat("yyyy-MM-dd'T'HH:mmZ", Locale.US).apply {
+            timeZone = TimeZone.getTimeZone("UTC")
+        }
 
         private fun now(): String = dateFormat.format(Date())
 
@@ -174,15 +172,13 @@ constructor(
          * Types listed here are supported as featuring a predictable iteration order.
          * New types that feature such support should be allow-listed here.
          */
-        private val mapsWithPredictableIteration: List<KClass<out Map<*, *>>> =
-            listOf(
-                LinkedHashMap::class,
-                SortedMap::class,
-            )
+        private val mapsWithPredictableIteration: List<KClass<out Map<*, *>>> = listOf(
+            LinkedHashMap::class,
+            SortedMap::class,
+        )
 
-        private val Map<String, Any>.hasPredictableIteration get() =
-            mapsWithPredictableIteration.any { kclass ->
-                kclass.java.isAssignableFrom(this::class.java)
-            }
+        private val Map<String, Any>.hasPredictableIteration get() = mapsWithPredictableIteration.any { kclass ->
+            kclass.isSuperclassOf(this::class)
+        }
     }
 }

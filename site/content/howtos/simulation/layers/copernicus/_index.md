@@ -98,13 +98,13 @@ as in the examples above.
 
 A string is read as a file if there is a file with that name, and as JSON otherwise.
 
-{{% notice note "Requests with a type field" %}}
+{{% callout note "Requests with a type field" %}}
 Requests of some datasets have a `type` field,
 which would clash with the `type` keyword that Alchemist uses to
 [load classes](/reference/yaml/#arbitrary-class-loading-system),
 so these requests cannot be written as YAML mappings:
 write them as a JSON string, e.g., in a block scalar (`|`) as in the example above, or in a JSON file.
-{{% /notice %}}
+{{% /callout %}}
 
 ### Credentials
 

@@ -1,5 +1,5 @@
 +++
-pre = ""
+menuPre = ""
 title = "Write custom model components"
 weight = 1
 tags = ["extension", "custom", "action", "condition", "exporter", "extractor", "class loading", "yaml", "kotlin dsl"]
@@ -34,12 +34,12 @@ Components are referred to by name, and they are discovered by scanning the clas
 How names get resolved and how constructor parameters are provided is described in the reference of the
 [arbitrary class loading system](/reference/yaml/#arbitrary-class-loading-system).
 
-{{% notice warning "Simple names must be unique" %}}
+{{% callout warning "Simple names must be unique" %}}
 Classes in `it.unibo.alchemist` and its subpackages can be referred to by their simple name.
 If two implementations of the same interface share the same simple name, using it causes a loading failure,
 and the qualified name must be used instead.
 Classes in any other package must always be referred to by their qualified name.
-{{% /notice %}}
+{{% /callout %}}
 
 ### From the Kotlin DSL
 

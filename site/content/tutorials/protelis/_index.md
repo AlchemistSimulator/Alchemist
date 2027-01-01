@@ -23,10 +23,10 @@ with increasingly rich examples and focused on the Protelis incarnation
 can be found on [GitHub](https://github.com/AlchemistSimulator/Protelis-Incarnation-tutorial).
 The `README.md` file of the project explains the use and the steps to follow.
 
-{{% notice note %}}
+{{% callout note %}}
 Something went wrong along the line? Drop us an
 [issue report](https://github.com/AlchemistSimulator/Protelis-Incarnation-tutorial/issues/new/choose)
 and we'll get back to you.
-{{% /notice %}}
+{{% /callout %}}
 
 {{% github repo="Protelis-Incarnation-tutorial" highlight="false" %}}

@@ -17,10 +17,13 @@ relativeURLs = true
   disableLandingPageButton = false
   mermaid = true
   titleSeparator = "::"
-  themeVariant = "relearn"
+  themeVariant = "relearn-light"
   disableSeoHiddenPages = true
   disableLanguageSwitchingButton = true
   version = "!development preview!"
+
+[build]
+  noJSConfigInAssets = true
 
 [outputs]
   home = ['html', 'rss', 'print']

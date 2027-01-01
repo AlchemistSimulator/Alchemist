@@ -1,5 +1,5 @@
 +++
-pre = ""
+menuPre = ""
 title = "Enrich the GraphQL API"
 weight = 10
 tags = ["graphql", "query", "subscription"]
@@ -46,12 +46,12 @@ query Node($id: Int!) {
 }
 ```
 
-{{% notice tip "Use GraphiQL to build client's operations files" %}}
+{{% callout tip "Use GraphiQL to build client's operations files" %}}
 You can test the structure of the data that you need inside the GraphiQL
 playground, in order to get predicable results when compiling your operations.
 GraphiQL also notices you if you are writing incorrect operations with useful
 explanation about the errors.
-{{% /notice %}}
+{{% /callout %}}
 
 3. Run the Gradle task `./gradlew
    :alchemist-graphql:generateApolloSources` in order to

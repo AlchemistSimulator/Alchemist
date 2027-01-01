@@ -22,13 +22,13 @@ Open the terminal and follow these steps
 5. A GUI pops up
 6. Press the <kbd>P</kbd> button to start the simulation. Other relevant buttons are described [here](/reference/default-ui)
 
-{{% notice note "Something went wrong along the line?" %}}
+{{% callout note "Something went wrong along the line?" %}}
 [Open an issue](https://github.com/AlchemistSimulator/Alchemist/issues/new/choose) and we'll get back to you.
-{{% /notice %}}
+{{% /callout %}}
 
 You are now  ready to proceed with our tutorials!
 
-{{% notice info %}}
+{{% callout info %}}
 If you want to understand right now what is happening under the hood,
 consider learning instead about [the Alchemist meta-model](/explanation/metamodel/)
-{{% /notice %}}
+{{% /callout %}}

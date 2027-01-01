@@ -9,4 +9,4 @@ hidden = true
 
 ## Contents
 
-{{% children description="true" depth="30" showhidden="true" %}}
+{{% pages description="true" display="tree" levels="30" hidden="true" %}}

@@ -1,5 +1,5 @@
 +++
-pre = ""
+menuPre = ""
 title = "2025: A Field-Based Approach for Runtime Replanning in Swarm Robotics Missions"
 weight = 5
 summary = "Experimental evaluation of a decentralized replanning mechanism grounded in Aggregate Computing to handle robot failures and environmental changes in real-time."

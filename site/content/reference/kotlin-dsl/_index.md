@@ -1,7 +1,7 @@
 +++
-pre = "<strong>"
+menuPre = "<strong>"
 title = "Kotlin DSL simulation specification"
-post = "</strong>"
+menuPost = "</strong>"
 weight = 1
 summary = "Configure simulations with type-safe Kotlin scripts, as an alternative to YAML."
 tags = ["kotlin", "dsl", "kts", "script", "simulations", "specification"]
@@ -17,10 +17,10 @@ Scripts must be stored in files whose name ends in `.alchemist.kts`,
 and they are launched [as any other simulation](/reference/cli/).
 Their support is provided by the `alchemist-kotlinscript` module, which is included in the complete distribution.
 
-{{% notice warning "Overrides are not supported" %}}
+{{% callout warning "Overrides are not supported" %}}
 The `--override` option of the command line interface only affects YAML simulations:
 it is ignored when launching a Kotlin script.
-{{% /notice %}}
+{{% /callout %}}
 
 ## Structure of a script
 

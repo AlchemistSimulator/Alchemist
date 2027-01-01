@@ -1,5 +1,5 @@
 +++
-pre = ""
+menuPre = ""
 title = "Graphical Glitches in Swing"
 weight = 5
 tags = ["swing", "gui", "artefacts", "opengl", "driver", "video"]
@@ -9,11 +9,11 @@ summary = "Known issues with Swing and OpenGL acceleration, especially with lega
 Under some combination of hardware and drivers, the Swing interface may render uncorrectly.
 This is due to Alchemist using OpenGL as rendering backend for Swing, in order to increase performance.
 
-{{% expand "Examples of graphical glitches, on a VirtualBox instance with Ubuntu" %}}
+{{< details summary="Examples of graphical glitches, on a VirtualBox instance with Ubuntu" >}}
 ![Graphical glitch example](vbox-glitch-1.png)
 ![Graphical glitch example](vbox-glitch-2.png)
 ![Graphical glitch example](vbox-glitch-3.png)
-{{% /expand %}}
+{{< /details >}}
 
 ## Solution
 

@@ -1,6 +1,6 @@
 ---
 chapter: true
-pre: "<b>2. </b>"
+menuPre: "<b>2. </b>"
 title: "How-to Guides"
 weight: 2
 summary: >-
@@ -17,4 +17,4 @@ summary: >-
 
 ## Contents
 
-{{% children description="true" depth="30" %}}
+{{% pages description="true" display="tree" levels="30" %}}

@@ -1,5 +1,5 @@
 +++
-pre = ""
+menuPre = ""
 title = "2025: Robust Communication through Collective Adaptive Relay Schemes for Maritime Vessels"
 weight = 6
 summary = "Multi-Relay Self-Adaptive Communication Network in Maritime Context for International Conference on Autonomic Computing and Self-Organizing Systems (2025)."

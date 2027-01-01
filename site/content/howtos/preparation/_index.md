@@ -1,6 +1,6 @@
 +++
 chapter = true
-pre = ""
+menuPre = ""
 title = "Preparation"
 weight = 1
 summary = "Preliminary operations for using Alchemist: installation, setup"
@@ -10,4 +10,4 @@ summary = "Preliminary operations for using Alchemist: installation, setup"
 
 ## Contents
 
-{{% children description="true" depth="30" %}}
+{{% pages description="true" display="tree" levels="30" %}}

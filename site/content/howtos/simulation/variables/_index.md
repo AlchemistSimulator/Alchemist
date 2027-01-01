@@ -82,7 +82,7 @@ If a compatible JSR-223 implementation of the language is available in the class
 Alchemist will load and use it transparently.
 By default, `groovy`, `kotlin` (or `kts`), and `scala` are available as scripting languages for dependent variables.
 
-{{% notice info %}}
+{{% callout info %}}
 The [JSR-223 specification](https://jcp.org/en/jsr/detail?id=223) defines mechanisms
 allowing scripting language programs to access information developed in the Java Platform.
 
@@ -90,7 +90,7 @@ Many languages (including [Groovy](https://groovy-lang.org/integrating.html#jsr2
 Python (Jython),
 [Kotlin](https://github.com/Kotlin/kotlin-script-examples/blob/master/jvm/jsr223/jsr223.md),
 and Scala provide bindings for JSR-223).
-{{% /notice %}}
+{{% /callout %}}
 
 Variables can be defined in any order.
 Alchemist figures out the dependencies automatically, as far as there are no cyclic dependencies (e.g. variable `a` requires `b`, and `b` requires `a`).
@@ -99,7 +99,7 @@ so even though the problem has a well-formed mathematical solution, the actual v
 e.g. if `a` is defined as `2 * b + 1`, and `b` is defined as `4 - a`, the system **won't** bind `a` to `3` and `b` to `1`,
 but will simply fail complaining about circular dependencies.
 
-{{% notice tip "Multiline programs" %}}
+{{% callout tip "Multiline programs" %}}
 Sometimes data manipulation can get tricky and trivial scripting may no longer be enough.
 In such cases, and especially with modern languages that allow for a reduced usage of cerimonial semicolons
 (such as Kotlin and Scala), it can be useful to write multiline programs.
@@ -110,7 +110,7 @@ multiline-string: |
   needs to be indented.
   Newlines will be preserved!
 ```
-{{% /notice %}}
+{{% /callout %}}
 
 #### Examples
 

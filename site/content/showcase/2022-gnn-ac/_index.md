@@ -1,5 +1,5 @@
 +++
-pre = ""
+menuPre = ""
 title = "2023: Field-informed Reinforcement Learning of Collective Tasks with Graph Neural Networks"
 weight = 5
 summary = "Simulations demonstrating field-informed reinforcement learning for collective tasks using graph neural networks and aggregate computing."

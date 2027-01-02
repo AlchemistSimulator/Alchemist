@@ -447,10 +447,10 @@ Creates instances of {{% api package="boundary" class="Extractor" %}}.
 
 **(Multi)Spec**
 
-| Mandatory keys | Optional keys                             |
-|----------------|-------------------------------------------|
-| `type`         | `parameters`                              |
-| `molecule`     | `property`, `aggregators`, `value-filter` |
+| Mandatory keys | Optional keys                                          |
+|----------------|--------------------------------------------------------|
+| `type`         | `parameters`                                           |
+| `molecule`     | `property`, `aggregators`, `precision`, `value-filter` |
 
 ### `extractor.type`
 
@@ -489,6 +489,15 @@ they get loaded transparently as far as their package matches the one of Apache 
 
 If the aggregators are specified, only one value per aggregator gets exported,
 instead of one value for each node.
+
+### `extractor.precision`
+
+**Type**: Integer greater than zero
+
+Number of significant digits used to write the exported values.
+If omitted, the extractor does not round values.
+See [how to control the number of digits](/howtos/simulation/export/#control-the-number-of-digits)
+for the difference with the decimal places of the CSV exporter.
 
 ### `extractor.value-filter`
 

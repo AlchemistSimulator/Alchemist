@@ -33,11 +33,9 @@ import kotlin.math.min
  *            the names of the [org.apache.commons.math3.stat.descriptive.UnivariateStatistic] to use for
  *            aggregating data. If an empty list is passed, then the values
  *            will be logged independently for each node.
- * @param precision the number of decimal digits to use when writing the output, null for no rounding
+ * @param precision the number of significant digits to use when writing the output, null for no rounding
  */
-class MoleculeReader
-@JvmOverloads
-constructor(
+class MoleculeReader @JvmOverloads constructor(
     private val moleculeName: String,
     private val property: String?,
     incarnation: Incarnation<*, *>,
@@ -45,24 +43,12 @@ constructor(
     aggregatorNames: List<String>,
     precision: Int? = null,
 ) : AbstractAggregatingDoubleExtractor(filter, aggregatorNames, precision) {
-    private companion object {
-        private const val SHORT_NAME_MAX_LENGTH = 5
-    }
-
     override val columnName: String
 
     init {
-        val propertyText =
-            if (property.isNullOrEmpty()) {
-                ""
-            } else {
-                property.replace("\\W*".toRegex(), "")
-            }
-
-        val shortProp: String =
-            propertyText.takeIf(String::isEmpty)
-                ?: "${propertyText.substring(0..<min(propertyText.length, SHORT_NAME_MAX_LENGTH))}@"
-
+        val propertyText = if (property.isNullOrEmpty()) "" else property.replace("\\W*".toRegex(), "")
+        val shortProp: String = propertyText.takeIf(String::isEmpty)
+            ?: "${propertyText.substring(0..<min(propertyText.length, SHORT_NAME_MAX_LENGTH))}@"
         columnName = "$shortProp$moleculeName"
     }
 
@@ -73,8 +59,11 @@ constructor(
         reaction: Reaction<T>?,
         time: Time,
         step: Long,
-    ): Map<Node<T>, Double> {
-        fun Node<T>.extractData() = environment.incarnation.readConcentration(this, molecule, property.orEmpty())
-        return environment.nodes.current.associateWith { it.extractData() }.toMap()
+    ): Map<Node<T>, Double> = environment.nodes.current.associateWith {
+        environment.incarnation.readConcentration(it, molecule, property.orEmpty())
+    }
+
+    private companion object {
+        private const val SHORT_NAME_MAX_LENGTH = 5
     }
 }
